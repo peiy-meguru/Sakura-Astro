@@ -27,11 +27,13 @@
 
 ## 模板、样式与交互
 
-[astro.config.mjs](../astro.config.mjs) 只设置 `trailingSlash: 'always'`，与站内链接和静态目录索引统一。其余使用 Astro 7 默认行为。
+[astro.config.mjs](../astro.config.mjs) 设置 `trailingSlash: 'always'`，与站内链接和静态目录索引统一，并通过 `fonts` 注册数学字体。
 
 - **模板**使用 Rust 编译器。正确闭合非空元素，保持合法的 HTML 嵌套。默认 `compressHTML: 'jsx'` 会移除跨行缩进，行内文字需要的空格留在同一行，或用 `{' '}` 显式表达。检查评论数、日期、标签等紧邻图标和链接的位置。
 - **正文**使用默认的 [Sätteri Markdown 处理器](https://docs.astro.build/en/guides/markdown-content/)和 [Shiki 代码高亮](https://docs.astro.build/en/guides/syntax-highlighting/)。文章目录直接来自 `render()` 返回的 `headings`。搜索页的 HTML 文本提取只在构建阶段执行。
 - **样式**使用[组件作用域](https://docs.astro.build/en/guides/styling/)。基础排版和主题变量由布局引入，Markdown 生成的元素用正文容器限定 `:global()`。Vite 8 通过 Lightning CSS 压缩生产样式，因此要在正式构建中复查透明度、换行和响应式断点。
+- **中日文字体**在布局中[导入 npm 包的样式](https://docs.astro.build/en/guides/styling/#import-a-stylesheet-from-an-npm-package)。[Noto CJK](https://github.com/notofonts/noto-cjk) 的简中和日文可变字体使用 Fontsource 提供的 `unicode-range` 分片。浏览器可跨页面缓存样式表，按文字和阅读偏好请求对应的 WOFF2 文件。
+- **数学字体**按 [Astro 字体指南](https://docs.astro.build/en/guides/fonts/)用 `fontProviders.local()` 读取 [STIX Two Math](https://github.com/stipub/stixfonts) 的 WOFF2 文件。包内的默认样式限制了字符范围，无法覆盖公式中的希腊字母等符号。布局中的 `<Font>` 声明 `--math` 并保留系统数学字体回退，普通页面无需预加载公式字体。
 - **图片**优先放入 `src/assets/`，使用 [`astro:assets`](https://docs.astro.build/en/reference/modules/astro-assets/) 的 `Image` 生成带尺寸的图片。按[图片指南](https://docs.astro.build/en/guides/images/)仅为首屏关键图设置 `priority`。需要固定 URL 的头像放在 `public/`。
 - **交互**按[客户端脚本指南](https://docs.astro.build/en/guides/client-side-scripts/)使用普通 `<script>`，由 Astro 处理 TypeScript、打包并按页去重。每个壁纸区域独立绑定操作。唯一的 `is:inline` 脚本在首次绘制前恢复字体和纸张偏好，存储不可用时保留默认样式。
 

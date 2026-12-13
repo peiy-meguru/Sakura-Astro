@@ -14,7 +14,9 @@ const extras = [
 
 <header class:list={['mast', { home: Astro.props.home }]}>
   <a class="brand" href="/">
-    {site.name}
+    {site.nameParts.map(({ lang, text }) => (
+      <span lang={lang}>{text}</span>
+    ))}
   </a>
   <nav aria-label="主导航">
     {menu.map((item) => (

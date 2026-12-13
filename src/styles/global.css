@@ -9,9 +9,20 @@
   --soft: #eee;
   --accent: #e67474;
   --orange: #ffa500;
-  --serif: Georgia, 'Songti SC', 'SimSun', serif;
-  --sans: Arial, 'PingFang SC', 'Microsoft Yahei', sans-serif;
+  --serif:
+    Georgia, 'Noto Serif SC Variable', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
+    'Noto Serif CJK SC', SimSun, serif;
+  --sans:
+    Arial, 'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans CJK SC', sans-serif;
+  --serif-ja:
+    Georgia, 'Noto Serif JP Variable', 'Noto Serif JP', 'Yu Mincho', 'Hiragino Mincho ProN',
+    'Noto Serif CJK JP', var(--serif);
+  --sans-ja:
+    Arial, 'Noto Sans JP Variable', 'Noto Sans JP', 'Yu Gothic', 'Hiragino Sans',
+    'Noto Sans CJK JP', Meiryo, var(--sans);
   --font: var(--serif);
+  --font-ja: var(--serif-ja);
   --bar: 75px;
   --shadow: 0 1px 20px -6px rgba(0, 0, 0, 0.5);
   --pattern: none;
@@ -23,6 +34,30 @@
 }
 :root[data-font='sans'] {
   --font: var(--sans);
+  --font-ja: var(--sans-ja);
+}
+[lang|='ja'] {
+  font-family: var(--font-ja);
+  line-break: strict;
+}
+:lang(ja) [lang|='zh'] {
+  font-family: var(--font);
+}
+math,
+.math {
+  font-family: var(--math);
+  font-weight: 400;
+  font-size: 1.125em;
+}
+.math math {
+  font-size: inherit;
+}
+math[display='block'] {
+  margin-block: 1em;
+  overflow-x: auto;
+}
+time {
+  font-variant-numeric: lining-nums tabular-nums;
 }
 :root[data-paper='cream'] {
   --paper: #fdf6e3;
@@ -174,9 +209,11 @@ dialog::backdrop {
   :root {
     --bar: 43px;
     --font: var(--sans);
+    --font-ja: var(--sans-ja);
   }
   :root[data-font='serif'] {
     --font: var(--serif);
+    --font-ja: var(--serif-ja);
   }
   .page {
     padding-top: 40px;

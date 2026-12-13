@@ -21,6 +21,10 @@ function star(context, x, y, radius) {
 }
 ```
 
+每颗星都是一个小圆，面积是 <math aria-label="圆的面积等于圆周率乘以半径的平方"><mi>A</mi><mo>=</mo><mi>π</mi><msup><mi>r</mi><mn>2</mn></msup></math>。半径加倍，亮点就会铺开到原来的四倍大。我喜欢先定下每颗星要占多大一片天空，再算出半径。
+
+<math display="block" aria-label="半径等于面积除以圆周率的平方根"><mi>r</mi><mo>=</mo><msqrt><mfrac><mi>A</mi><mi>π</mi></mfrac></msqrt></math>
+
 ## 留白
 
 密集的星群旁边留下一小块空白。站远一点看，眼睛会自然地沿着那条小路望向远山。

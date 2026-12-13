@@ -1,4 +1,9 @@
 ---
+import { Font } from 'astro:assets';
+import '@fontsource-variable/noto-serif-sc/index.css';
+import '@fontsource-variable/noto-serif-jp/index.css';
+import '@fontsource-variable/noto-sans-sc/index.css';
+import '@fontsource-variable/noto-sans-jp/index.css';
 import 'font-awesome/css/font-awesome.min.css';
 import '@/styles/global.css';
 import Header from '@/components/Header.astro';
@@ -22,6 +27,7 @@ const { title, description = site.description, home = false, standalone = false 
     <meta name="referrer" content="no-referrer" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/cat.svg" type="image/svg+xml" />
+    <Font cssVariable="--math" />
     <title>{title ? `${title} – ${site.name}` : site.name}</title>
     <script is:inline>
       // 在首次绘制前恢复阅读偏好。禁用存储时使用默认样式。

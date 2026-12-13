@@ -3,8 +3,14 @@ import comet from '@/assets/comet.webp';
 import harbor from '@/assets/harbor.webp';
 import dusk from '@/assets/dusk.webp';
 
+const nameParts = [
+  { lang: 'ja', text: '桜の' },
+  { lang: 'zh-CN', text: '小窝' },
+];
+
 export const site = {
-  name: '桜の小窝',
+  name: nameParts.map(({ text }) => text).join(''),
+  nameParts,
   greeting: 'HI, SAKURA!',
   author: 'Sakura',
   motto: 'You got to put the past behind you before you can move on.',

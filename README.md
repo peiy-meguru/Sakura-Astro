@@ -63,6 +63,13 @@ format: post
 - 分类和标签可包含文字、数字、下划线和连字符。归档及分类页在构建时自动生成。调整示例内容后检查推荐链接中引用的示例路径。
 - 独立页面放在 `src/content/pages/`，需要 `title` 和 `description`。文件名应避开已有路由。字段定义见 [内容模型](src/content.config.ts)。
 
+## 中文、日文与公式
+
+桌面默认使用 Noto Serif SC 和 Noto Serif JP，手机默认使用 Noto Sans SC 和 Noto Sans JP。右下角的齿轮可以切换两种风格。西文优先沿用 Georgia 或 Arial。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
+
+- 写日文时用 `<span lang="ja">桜の季節</span>` 标明语言，日文汉字也会使用日本字形。站名按语言分段配置在 `src/site.ts` 的 `nameParts` 中。中日混排示例见 [关于页](src/content/pages/about.md)。
+- 数学符号可写为 `<span class="math">∑</span>`。带分数、根号或上下标的公式使用原生 MathML，独立公式加 `display="block"`，见[星光手记](src/content/posts/starlight.md)。公式使用 STIX Two Math，切换阅读字体时保持不变。
+
 ## 代码组织
 
 | 位置                    | 职责                                                                               |
