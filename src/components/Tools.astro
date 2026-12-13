@@ -112,21 +112,25 @@ const papers = [
     padding: 6px;
     line-height: 24px;
     border-radius: 8px;
-    background: var(--surface);
   }
   summary::-webkit-details-marker {
     display: none;
   }
   details:not([open], [data-floating]) summary {
     color: white;
-    background: transparent;
     text-shadow: 0 1px 4px #0007;
+  }
+  details[open],
+  details[data-floating]:not([open]) summary {
+    background-color: var(--tool-paper, var(--paper));
+    background-image: var(--pattern);
+    background-size: var(--pattern-size);
+    background-attachment: fixed;
   }
   details[open] {
     padding: 8px 15px 16px;
     box-shadow: var(--shadow);
     border-radius: 10px;
-    background: var(--surface);
   }
   .palette {
     display: grid;

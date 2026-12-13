@@ -26,9 +26,13 @@
   --bar: 75px;
   --shadow: 0 1px 20px -6px rgba(0, 0, 0, 0.5);
   --pattern: none;
+  --pattern-size: auto;
   font: 15px/1.5 var(--font);
   color: var(--ink);
-  background: var(--paper) var(--pattern) fixed;
+  background-color: var(--paper);
+  background-image: var(--pattern);
+  background-size: var(--pattern-size);
+  background-attachment: fixed;
   scroll-padding-top: calc(var(--bar) + 14px);
   scroll-behavior: smooth;
 }
@@ -73,18 +77,19 @@ time {
 }
 :root[data-paper='dots'] {
   --pattern: radial-gradient(#ccc 0.8px, transparent 1px);
-  background-size: 12px 12px;
+  --pattern-size: 12px 12px;
 }
 :root[data-paper='grid'] {
   --pattern:
     linear-gradient(#dfebf5 1px, transparent 1px),
     linear-gradient(90deg, #dfebf5 1px, transparent 1px);
-  background-size: 22px 22px;
+  --pattern-size: 22px 22px;
 }
 :root[data-paper='night'] {
   color-scheme: dark;
   --paper: #232327;
   --surface: #323238;
+  --tool-paper: var(--surface);
   --ink: #e3e3e3;
   --title: #f2eded;
   --body: #ccc;
