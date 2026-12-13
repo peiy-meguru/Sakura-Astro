@@ -1,13 +1,7 @@
 ---
 import { Image } from 'astro:assets';
-import { site } from '@/site';
+import { site, socialLinks } from '@/site';
 import Icon from './Icon.astro';
-const shortcuts = [
-  ['book', '文章归档', '/archive/', '#ffbcce'],
-  ['picture-o', '风景集', '/gallery/', '#72daff'],
-  ['heart', '友人帐', '/links/', '#ff8178'],
-  ['envelope', '留言板', '/guestbook/', '#ffdc94'],
-];
 ---
 
 <section class="hero" aria-label={site.greeting}>
@@ -30,8 +24,15 @@ const shortcuts = [
         <button data-requires-js data-step="-1" aria-label="上一张背景">
           <Icon name="chevron-left" />
         </button>
-        {shortcuts.map(([icon, label, url, color]) => (
-          <a href={url} aria-label={label} title={label} style={{ color }}>
+        {socialLinks.map(({ icon, label, url, color }) => (
+          <a
+            href={url}
+            target="_blank"
+            rel="external noopener noreferrer"
+            aria-label={label}
+            title={label}
+            style={{ color }}
+          >
             <Icon name={icon} />
           </a>
         ))}
@@ -147,7 +148,7 @@ const shortcuts = [
     line-height: 35px;
     transition: transform 0.3s;
   }
-  .shortcuts > *:hover {
+  .shortcuts > *:is(:hover, :focus-visible) {
     transform: translateY(-3px);
   }
   .down {

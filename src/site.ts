@@ -18,6 +18,13 @@ export const site = {
   notice: '',
   wallpapers: [sakura, harbor, comet, dusk],
 };
+// 示例链接使用平台首页，避免公开个人账号。
+export const socialLinks = [
+  { icon: 'github', label: 'GitHub', url: 'https://github.com/', color: '#f5f0ff' },
+  { icon: 'telegram', label: 'Telegram', url: 'https://telegram.org/', color: '#77d9ff' },
+  { icon: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/', color: '#ffaccc' },
+  { icon: 'weibo', label: '微博', url: 'https://weibo.com/', color: '#ffb28a' },
+];
 export const menu = [
   { label: '首页', icon: 'home', url: '/' },
   { label: '归档', icon: 'archive', url: '/archive/' },

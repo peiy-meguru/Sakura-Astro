@@ -39,7 +39,9 @@ npm run preview
 
 ## 写作和定制
 
-编辑 [`src/site.ts`](src/site.ts) 调整站名、导航、推荐、壁纸和每页数量。`greeting` 设置首页标题，`notice` 留空时隐藏公告。插图放入 `src/assets/`，由 Astro 在构建期生成不同尺寸。图标通过本地 Font Awesome 4.7 字体提供。
+编辑 [`src/site.ts`](src/site.ts) 调整站名、导航、推荐、壁纸和每页数量。`greeting` 设置首页标题，`notice` 留空时隐藏公告。插图放入 `src/assets/`，由 Astro 在构建期生成不同尺寸。图标使用本地 [Font Awesome 4.7](https://fontawesome.com/v4/icons/) 开源字体。
+
+桌面首页短句下方的社交链接由 `socialLinks` 配置，按数组顺序显示。每项的 `icon` 填图标名（省略 `fa-` 前缀），`label` 提供提示和无障碍名称，`url` 填目标网址，`color` 控制颜色。示例使用平台首页，点击后在新标签页打开。
 
 在 `src/content/posts/` 新建 `rain.md` 即可生成 `/posts/rain/`。使用不重复的文件名，日期用引号包裹，图片路径相对当前 Markdown 文件解析。以下示例可以直接保存。
 
