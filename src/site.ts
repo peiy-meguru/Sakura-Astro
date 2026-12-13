@@ -12,12 +12,10 @@ export const site = {
   name: nameParts.map(({ text }) => text).join(''),
   nameParts,
   greeting: 'HI, SAKURA!',
-  author: 'Sakura',
   motto: 'You got to put the past behind you before you can move on.',
   description: '关于旅行、创作与日常的小小手帖。',
   pageSize: 4,
   notice: '',
-  heroStyle: 'title' as 'title' | 'avatar',
   wallpapers: [sakura, harbor, comet, dusk],
 };
 export const menu = [

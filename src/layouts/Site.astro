@@ -54,7 +54,12 @@ const { title, description = site.description, home = false, standalone = false 
     {!standalone && (
       <Fragment>
         <footer>
-          <p>© {site.author}</p>
+          <p>
+            ©{' '}
+            {site.nameParts.map(({ lang, text }) => (
+              <span lang={lang}>{text}</span>
+            ))}
+          </p>
           <p>
             Theme <a href="/about/">Sakura</a> · Built with Astro
           </p>

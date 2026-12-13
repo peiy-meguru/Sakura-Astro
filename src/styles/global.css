@@ -141,9 +141,6 @@ button {
   padding: 0;
   border: 0;
 }
-button:disabled {
-  cursor: default;
-}
 input {
   background: transparent;
   border: 1px solid var(--line);

@@ -7,8 +7,6 @@ interface Props {
 const extras = [
   { label: '风景集', url: '/gallery/', icon: 'picture-o' },
   { label: '留言板', url: '/guestbook/', icon: 'comments-o' },
-  { label: '作者', url: '/author/sakura/', icon: 'user' },
-  { label: '登录', url: '/login/', icon: 'sign-in' },
 ];
 ---
 
@@ -38,9 +36,6 @@ const extras = [
     <a class="search-link" href="/search/" aria-label="搜索">
       <Icon name="search" />
     </a>
-    <a class="profile" aria-label="作者主页" href="/author/sakura/">
-      <img src="/cat.svg" width="30" height="30" alt="" />
-    </a>
   </nav>
   <a class="menu" href="/archive/" aria-label="浏览归档">
     <span></span>
@@ -52,9 +47,6 @@ const extras = [
       <Icon name="times" />
     </button>
   </form>
-  <a href="/author/sakura/">
-    <img src="/cat.svg" alt={site.author} width="90" height="90" />
-  </a>
   <form action="/search/" role="search">
     <input type="search" name="q" aria-label="搜索文章" placeholder="Search..." />
   </form>
@@ -121,7 +113,7 @@ const extras = [
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 20px 0 49px;
+    padding: 0 49px;
     z-index: 10;
     background: var(--surface);
     transition:
@@ -221,9 +213,6 @@ const extras = [
     from {
       transform: translateX(-100%);
     }
-  }
-  #drawer img {
-    margin: auto;
   }
   #drawer input {
     width: 100%;

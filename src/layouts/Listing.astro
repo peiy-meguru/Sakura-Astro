@@ -2,30 +2,18 @@
 import Site from '@/layouts/Site.astro';
 import Results from '@/components/Results.astro';
 import { type Post } from '@/lib/posts';
-import { site } from '@/site';
 interface Props {
   title: string;
   posts: Post[];
-  author?: boolean;
 }
-const { title, posts, author } = Astro.props;
+const { title, posts } = Astro.props;
 ---
 
 <Site title={title}>
   <div class="wrap page">
-    {author ? (
-      <header>
-        <h1>
-          <img src="/cat.svg" width="44" height="44" alt="" />
-          {site.author}
-        </h1>
-        <p>{site.motto}</p>
-      </header>
-    ) : (
-      <h1 class="page-title">
-        <span>{title}</span>
-      </h1>
-    )}
+    <h1 class="page-title">
+      <span>{title}</span>
+    </h1>
     <Results posts={posts} />
   </div>
 </Site>
@@ -39,19 +27,6 @@ const { title, posts, author } = Astro.props;
   }
   .page-title {
     margin-bottom: 73.5px;
-  }
-  header {
-    font-family: var(--sans);
-    padding: 24px 0 40px;
-    border-bottom: 1px solid var(--soft);
-    margin-bottom: 50px;
-  }
-  header h1 {
-    display: flex;
-    align-items: center;
-    gap: 16px;
-    font-size: 20px;
-    margin-bottom: 4px;
   }
   @media (max-width: 860px) {
     .page {
