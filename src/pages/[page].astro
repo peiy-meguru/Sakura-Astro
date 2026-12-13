@@ -1,0 +1,33 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { getCollection, render } from 'astro:content';
+import Site from '@/layouts/Site.astro';
+import Prose from '@/components/Prose.astro';
+
+export const getStaticPaths = (async () => {
+  const pages = await getCollection('pages');
+  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { page } = Astro.props;
+const { Content } = await render(page);
+---
+
+<Site title={page.data.title} description={page.data.description}>
+  <article class="wrap page">
+    <h1 class="page-title">{page.data.title}</h1>
+    <Prose>
+      <Content />
+    </Prose>
+  </article>
+</Site>
+<style>
+  .page-title {
+    text-align: left;
+    margin-bottom: 26px;
+  }
+  .page {
+    padding-bottom: 24px;
+  }
+</style>

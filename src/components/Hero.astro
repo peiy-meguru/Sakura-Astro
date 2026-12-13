@@ -1,0 +1,187 @@
+---
+import { Image } from 'astro:assets';
+import { site } from '@/site';
+import Icon from './Icon.astro';
+const shortcuts = [
+  ['book', '文章归档', '/archive/', '#ffbcce'],
+  ['picture-o', '风景集', '/gallery/', '#72daff'],
+  ['heart', '友人帐', '/links/', '#ff8178'],
+  ['envelope', '留言板', '/guestbook/', '#ffdc94'],
+];
+---
+
+<section class="hero" aria-label={site.greeting}>
+  {site.wallpapers.map((src, index) => (
+    <Image
+      class:list={['scene', { active: index === 0 }]}
+      src={src}
+      alt=""
+      priority={index === 0}
+      widths={[960, 1440, 1920]}
+      sizes="(max-aspect-ratio: 8/5) 160vh, 100vw"
+      quality={90}
+    />
+  ))}
+  <div class="intro">
+    <h1>
+      {site.heroStyle === 'title' ? (
+        site.greeting
+      ) : (
+        <img src="/cat.svg" alt={site.name} width="120" height="120" />
+      )}
+    </h1>
+    <div class="motto">
+      <p>{site.motto}</p>
+      <div class="shortcuts">
+        <button data-requires-js data-step="-1" aria-label="上一张背景">
+          <Icon name="chevron-left" />
+        </button>
+        {shortcuts.map(([icon, label, url, color]) => (
+          <a href={url} aria-label={label} title={label} style={{ color }}>
+            <Icon name={icon} />
+          </a>
+        ))}
+        <button data-requires-js data-step="1" aria-label="下一张背景">
+          <Icon name="chevron-right" />
+        </button>
+      </div>
+    </div>
+  </div>
+  <a class="down" href="#discovery" aria-label="浏览文章">
+    <Icon name="chevron-down" />
+  </a>
+</section>
+<script>
+  document.querySelectorAll<HTMLElement>('.hero').forEach((hero) => {
+    const scenes = hero.querySelectorAll<HTMLImageElement>('.scene');
+    if (scenes.length < 2) return;
+    let current = 0;
+    async function cycle(step: number) {
+      current = (current + step + scenes.length) % scenes.length;
+      const scene = scenes[current];
+      scene.loading = 'eager';
+      try {
+        await scene.decode();
+      } catch {
+        return; // Keep the previous scene if the next image is unavailable.
+      }
+      if (scenes[current] !== scene) return;
+      scenes.forEach((img) => img.classList.toggle('active', img === scene));
+    }
+    hero
+      .querySelectorAll<HTMLButtonElement>('[data-step]')
+      .forEach((button) =>
+        button.addEventListener('click', () => cycle(Number(button.dataset.step))),
+      );
+    let start: Touch | undefined;
+    hero.addEventListener(
+      'touchstart',
+      (event) => {
+        start = event.touches[0];
+      },
+      { passive: true },
+    );
+    hero.addEventListener('touchend', (event) => {
+      if (!start) return;
+      const end = event.changedTouches[0];
+      const dx = end.clientX - start.clientX;
+      if (Math.abs(dx) > Math.max(65, Math.abs(end.clientY - start.clientY) * 2))
+        cycle(dx > 0 ? -1 : 1);
+      start = undefined;
+    });
+  });
+</script>
+<style>
+  .hero {
+    height: 100vh;
+    isolation: isolate;
+    background: #344a74;
+    position: relative;
+    text-align: center;
+    display: grid;
+    place-items: center;
+    color: white;
+    font-family: var(--sans);
+  }
+  .scene {
+    position: absolute;
+    inset: 0;
+    object-fit: cover;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    transition: opacity 0.8s;
+    z-index: -1;
+  }
+  .scene[loading='lazy'] {
+    display: none;
+  }
+  .scene.active {
+    opacity: 1;
+  }
+  .intro {
+    width: 780px;
+    height: 244px;
+  }
+  .intro h1 {
+    font:
+      700 80px/120px Arial,
+      sans-serif;
+  }
+  .intro h1 img {
+    margin: auto;
+    border-radius: 50%;
+    border: 4px solid white;
+    transition: transform 0.6s;
+  }
+  .intro h1 img:hover {
+    transform: rotate(360deg);
+  }
+  .motto {
+    position: relative;
+    width: 522px;
+    min-height: 90px;
+    margin: 22px auto 0;
+    padding: 15px 15px 6px;
+    background: #0000007f;
+    border-radius: 10px;
+    color: #eaeadf;
+    font-size: 16px;
+    font-weight: bold;
+    line-height: 30px;
+  }
+
+  .shortcuts {
+    display: flex;
+    gap: 13px;
+    justify-content: center;
+    margin-top: 4px;
+  }
+  .shortcuts > * {
+    width: 35px;
+    height: 35px;
+    font-size: 23px;
+    line-height: 35px;
+    transition: transform 0.3s;
+  }
+  .shortcuts > *:hover {
+    transform: translateY(-3px);
+  }
+  .down {
+    position: absolute;
+    bottom: 18px;
+    font-size: 27px;
+    animation: bob 1.8s ease-in-out infinite;
+  }
+  @keyframes bob {
+    50% {
+      transform: translateY(6px);
+    }
+  }
+  @media (max-width: 860px) {
+    .intro,
+    .down {
+      display: none;
+    }
+  }
+</style>

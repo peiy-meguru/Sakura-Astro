@@ -1,0 +1,91 @@
+# Sakura · Astro 7
+
+一个以文字和插画为主的中文静态博客主题。在满屏风景中切换季节，沿时间轴翻阅手记，或从文章里的插图进入大图阅读。示例站点随仓库提供，可直接在本地运行。
+
+![樱树、秋千与月光下的首页](docs/images/home.jpg)
+
+[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [视觉验收](docs/visual-review.md)
+
+## 快速开始
+
+推荐使用与持续集成一致的 Node.js 24。最低要求为 Node.js 22.23.4 和 npm 9.6.5，Astro 不支持奇数主版本的 Node.js。进入仓库根目录后运行
+
+```sh
+npm ci
+npm run dev
+```
+
+打开终端显示的本地地址。示例文章和图片已包含在仓库中，无需配置数据库、环境变量或第三方账号。
+
+```sh
+npm run build
+npm run preview
+```
+
+将 `dist/` 的内容发布到静态站点根路径。站内链接和资源以 `/` 为基准，托管服务应支持目录索引和自定义 `404.html`。`preview` 只供本地检查。
+
+## 浏览示例
+
+| 页面                                                   | 可以尝试的操作                                                   |
+| ------------------------------------------------------ | ---------------------------------------------------------------- |
+| `/`、`/2/`                                             | 切换壁纸、向下浏览推荐、追加下一页。手机上可以左右滑动首屏。     |
+| `/posts/spring/`、`/posts/coast/`、`/posts/starlight/` | 查看目录、打开插图、复制代码或文章链接、阅读相邻文章。           |
+| `/archive/`、`/timeline/`、`/author/sakura/`           | 展开月份，按日期、作者、分类和标签浏览。                         |
+| `/search/?q=海边`                                      | 在标题、摘要、正文、分类和标签中检索。空格分隔的词需要同时命中。 |
+| `/gallery/`、`/links/`、`/bangumi/`                    | 用方向键浏览四幅插画，查看友人帐或按进度筛选剧集。               |
+| `/about/`、`/guestbook/`、`/login/`、`/register/`      | 查看独立页面、只读留言和禁用输入的账户界面。                     |
+
+![三张推荐图与交错排列的文章卡片](docs/images/feed.jpg)
+
+## 写作和定制
+
+编辑 [`src/site.ts`](src/site.ts) 调整站名、导航、推荐、壁纸和每页数量。`heroStyle` 可选 `title` 或 `avatar`，`notice` 留空时隐藏公告。插图放入 `src/assets/`，由 Astro 在构建期生成不同尺寸。图标通过本地 Font Awesome 4.7 字体提供。
+
+在 `src/content/posts/` 新建 `rain.md` 即可生成 `/posts/rain/`。使用不重复的文件名，日期用引号包裹，图片路径相对当前 Markdown 文件解析。以下示例可以直接保存。
+
+```md
+---
+title: 雨后的小站
+date: '2026-04-12'
+description: 在雨停后等一班电车。
+category: 旅行
+tags: [海边, 散步]
+cover: ../../assets/harbor.webp
+alt: 海边车站上方的云层
+format: post
+---
+
+雨停了，远处只剩下海浪的声音。
+```
+
+- `format` 支持普通文章 `post`、带横幅的 `image` 和短札 `status`。`comments` 可选，填写用于展示的字符串数组。
+- `draft: true` 将文章排除在发布列表、正文路由和搜索之外。存入公开仓库的草稿和资源仍可被读取。
+- 分类和标签可包含文字、数字、下划线和连字符。归档及分类页在构建时自动生成。调整示例内容后检查推荐链接中引用的示例路径。
+- 独立页面放在 `src/content/pages/`，需要 `title` 和 `description`。文件名应避开已有路由。字段定义见 [内容模型](src/content.config.ts)。
+
+## 代码组织
+
+| 位置                    | 职责                                                                               |
+| ----------------------- | ---------------------------------------------------------------------------------- |
+| `src/content.config.ts` | 声明 Markdown 内容集合、字段校验和本地图片引用。                                   |
+| `src/lib/posts.ts`      | 统一筛选已发布文章，按日期和文件标识排序，生成分类、标签和链接。                   |
+| `src/pages/`            | 以文件路由生成静态 HTML。动态路由在构建期枚举，首页通过 `paginate()` 分页。        |
+| `src/layouts/`          | 共享文档头、导航、阅读设置及分类列表布局。                                         |
+| `src/components/`       | 各组件管理自己的标记、交互与局部样式。`src/styles/global.css` 提供全站排版和配色。 |
+
+## 运行边界
+
+前端按公开界面的布局和行为独立实现。示例作者、文章、留言及友人信息均为虚构，四幅风景和猫头像为本项目绘制。全站无播放器组件、播放入口或音视频请求。追番页只展示剧集和进度。站点不包含后台、统计脚本、远程头像或投稿接口。点赞只在当前页面生效。
+
+页面仅在浏览器本地保存 `reading.font` 与 `reading.paper` 两项偏好。搜索在浏览器内筛选，查询词随站内 URL 进入浏览历史，也可能出现在托管服务的访问日志中。复制链接只取当前页面的域名和路径。
+
+## 开发验证
+
+```sh
+npm run format:check
+npm run verify
+```
+
+`npm run check` 单独执行类型检查。`npm run verify` 执行类型检查和生产构建。`npm run format` 用于统一代码格式。
+
+[Astro 7 架构与开发指南](docs/astro-7.md) 说明内容、路由和组件如何协作，并列出各项设计的官方依据。[视觉验收记录](docs/visual-review.md) 包含测量条件、断点、已知差异和复查步骤。

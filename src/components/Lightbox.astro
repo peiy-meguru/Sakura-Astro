@@ -1,0 +1,100 @@
+---
+import Icon from './Icon.astro';
+---
+
+<dialog id="viewer" aria-label="图片查看器">
+  <form method="dialog">
+    <button aria-label="关闭图片">
+      <Icon name="times" />
+    </button>
+  </form>
+  <button data-move="-1" aria-label="上一张图片">
+    <Icon name="chevron-left" />
+  </button>
+  <figure>
+    <img id="enlarged" alt="" />
+    <figcaption aria-live="polite"></figcaption>
+  </figure>
+  <button data-move="1" aria-label="下一张图片">
+    <Icon name="chevron-right" />
+  </button>
+</dialog>
+<script>
+  const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
+  const images = [...document.querySelectorAll<HTMLImageElement>('.zoomable img')];
+  const full = viewer.querySelector('img')!;
+  let index = 0;
+  function show(i: number) {
+    index = (i + images.length) % images.length;
+    const image = images[index];
+    full.src = image.closest('a')?.href ?? image.currentSrc;
+    full.alt = image.alt;
+    viewer.querySelector('figcaption')!.textContent =
+      `${image.alt} · ${index + 1} / ${images.length}`;
+  }
+  images.forEach((image, i) => {
+    let anchor = image.closest('a');
+    if (!anchor) {
+      anchor = document.createElement('a');
+      anchor.href = image.src;
+      image.replaceWith(anchor);
+      anchor.append(image);
+    }
+    anchor.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey) return;
+      e.preventDefault();
+      show(i);
+      viewer.showModal();
+    });
+  });
+  viewer.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((button) => {
+    button.hidden = images.length < 2;
+    button.addEventListener('click', () => show(index + Number(button.dataset.move)));
+  });
+  viewer.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight') show(index + 1);
+    if (e.key === 'ArrowLeft') show(index - 1);
+  });
+  viewer.addEventListener('click', (e) => {
+    if (e.target === viewer || e.target === full) viewer.close();
+  });
+</script>
+<style>
+  dialog {
+    background: none;
+    max-height: 100%;
+    max-width: 100%;
+    padding: 0;
+    color: #fff;
+  }
+  dialog::backdrop {
+    background: #0d0718ee;
+  }
+  figure img {
+    max-height: 84vh;
+    max-width: 93vw;
+    cursor: zoom-out;
+    margin: auto;
+  }
+  figcaption {
+    text-align: center;
+    padding: 12px;
+  }
+  button {
+    position: fixed;
+    top: 50%;
+    padding: 12px;
+    font-size: 25px;
+    text-shadow: 0 1px 3px #000;
+  }
+  form button {
+    top: 10px;
+    right: 15px;
+  }
+  [data-move='-1'] {
+    left: 0;
+  }
+  [data-move='1'] {
+    right: 0;
+  }
+</style>

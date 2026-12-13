@@ -1,0 +1,12 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Listing from '@/layouts/Listing.astro';
+import { listingPaths } from '@/lib/posts';
+
+export const getStaticPaths = (() => listingPaths('tag')) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { posts } = Astro.props;
+---
+
+<Listing title={Astro.params.name} posts={posts} />

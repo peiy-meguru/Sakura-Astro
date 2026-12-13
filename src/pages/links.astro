@@ -1,0 +1,76 @@
+---
+import Site from '@/layouts/Site.astro';
+import { Image } from 'astro:assets';
+import { friends } from '@/site';
+---
+
+<Site title="友人帐">
+  <div class="wrap page">
+    <h1 class="page-title">友人帐</h1>
+    <hr class="rule" />
+    {friends.map((group) => (
+      <section>
+        <h2>{group.name}</h2>
+        <div>
+          {group.entries.map((link) => (
+            <a href={link.url}>
+              <Image src={link.image} alt="" width={120} height={120} fit="cover" />
+              <h3>{link.title}</h3>
+              <p>{link.note}</p>
+            </a>
+          ))}
+        </div>
+      </section>
+    ))}
+  </div>
+</Site>
+<style>
+  section {
+    margin-bottom: 38px;
+  }
+  h2 {
+    color: var(--title);
+    font-size: 20px;
+    font-weight: 400;
+    margin-bottom: 18px;
+  }
+  h2::before {
+    content: '#';
+    color: var(--accent);
+    padding-right: 0.55em;
+  }
+  section div {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+    gap: 16px;
+  }
+  a {
+    background: var(--surface);
+    padding: 16px;
+    border: 1px solid var(--soft);
+    border-radius: 9px;
+    transition: box-shadow 0.35s;
+  }
+  a:hover {
+    box-shadow: var(--shadow);
+  }
+  img {
+    float: left;
+    width: 58px;
+    height: 58px;
+    border-radius: 50%;
+    margin-right: 16px;
+    transition: transform 0.5s;
+  }
+  a:hover img {
+    transform: rotate(360deg);
+  }
+  h3 {
+    font-size: 17px;
+    margin: 2px 0 6px;
+  }
+  p {
+    color: var(--muted);
+    font-size: 14px;
+  }
+</style>

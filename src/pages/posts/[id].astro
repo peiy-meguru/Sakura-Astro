@@ -1,0 +1,100 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import { render } from 'astro:content';
+import { published, labelUrl } from '@/lib/posts';
+import Site from '@/layouts/Site.astro';
+import Prose from '@/components/Prose.astro';
+import Banner from '@/components/Banner.astro';
+import PostFooter from '@/components/PostFooter.astro';
+
+export const getStaticPaths = (async () => {
+  const posts = await published();
+  return posts.map((post, i) => ({
+    params: { id: post.id },
+    props: { post, newer: i > 0 ? posts.at(i - 1) : undefined, older: posts.at(i + 1) },
+  }));
+}) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { post } = Astro.props;
+const { title, date, description, category, format, cover } = post.data;
+const { Content, headings } = await render(post);
+---
+
+<Site title={title} description={description}>
+  {format === 'image' && <Banner title={title} cover={cover} />}
+  <article class:list={['wrap', { page: format !== 'image', status: format === 'status' }]}>
+    <header>
+      {format !== 'image' && <h1 class="page-title">{title}</h1>}
+      <time datetime={date}>Posted on {date}</time> ·{' '}
+      <a href={labelUrl('category', category)}>{category}</a>
+    </header>
+    {headings.length > 1 && (
+      <aside>
+        <nav aria-label="文章目录">
+          {headings.map(({ depth, slug, text }) => (
+            <a class:list={{ nested: depth > 2 }} href={`#${slug}`}>
+              {text}
+            </a>
+          ))}
+        </nav>
+      </aside>
+    )}
+    <Prose>
+      <Content />
+    </Prose>
+    <PostFooter {...Astro.props} />
+  </article>
+</Site>
+<style>
+  header {
+    color: var(--muted);
+    text-align: center;
+    font-size: 13px;
+    margin-bottom: 41px;
+  }
+  h1 {
+    margin-bottom: 10px;
+  }
+  header::after {
+    content: '';
+    display: block;
+    width: 30%;
+    margin: 18px auto 0;
+    border-bottom: 1px solid var(--soft);
+  }
+  aside {
+    position: sticky;
+    top: 120px;
+    height: 0;
+  }
+  aside nav {
+    position: absolute;
+    right: calc(100% + 30px);
+    border-right: 1px solid var(--line);
+    padding-right: 1em;
+    width: min(190px, calc(50vw - 440px));
+    font-size: 14px;
+    line-height: 2.1;
+    color: var(--muted);
+    max-height: 65vh;
+    overflow: auto;
+  }
+  aside a {
+    display: block;
+  }
+  .nested {
+    margin-left: 14px;
+    font-size: 13px;
+  }
+  .status :global(.prose) {
+    padding: 18px 24px 0;
+    border-left: 3px solid var(--accent);
+    background: var(--surface);
+  }
+  @media (max-width: 1180px) {
+    aside {
+      display: none;
+    }
+  }
+</style>

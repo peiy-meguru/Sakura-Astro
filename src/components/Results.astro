@@ -1,0 +1,92 @@
+---
+import { postUrl, type Post } from '@/lib/posts';
+import { Image } from 'astro:assets';
+interface Props {
+  posts: Post[];
+  searchText?: (post: Post) => string;
+}
+const { posts, searchText } = Astro.props;
+---
+
+<div class="results">
+  {posts.map((post) => (
+    <article data-search={searchText?.(post)}>
+      <a tabindex="-1" aria-hidden="true" href={postUrl(post)}>
+        <Image src={post.data.cover} width={192} height={192} fit="cover" alt={post.data.alt} />
+      </a>
+      <div>
+        <header>
+          <h2>
+            <a href={postUrl(post)}>{post.data.title}</a>
+          </h2>
+          <time datetime={post.data.date}>Posted on {post.data.date}</time>
+        </header>
+        <p>{post.data.description}</p>
+      </div>
+    </article>
+  ))}
+</div>
+<style>
+  article:not([hidden]) {
+    display: grid;
+    grid-template-columns: 100px 1fr;
+    gap: 0 33px;
+    position: relative;
+    padding-bottom: 27px;
+    margin-bottom: 50px;
+  }
+  article::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    width: 30%;
+    left: 35%;
+    border-bottom: 1px solid var(--soft);
+  }
+  img {
+    padding: 3px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+    transition: transform 0.6s;
+  }
+  article:hover img {
+    transform: rotate(20deg);
+  }
+  header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  h2 {
+    font-size: 21px;
+    font-weight: 400;
+    color: var(--title);
+    overflow-wrap: anywhere;
+  }
+  time {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  p {
+    color: var(--body);
+    margin-top: 15px;
+    line-height: 30px;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 680px) {
+    article:not([hidden]) {
+      grid-template-columns: 68px 1fr;
+      gap: 16px;
+      margin-bottom: 30px;
+    }
+    h2 {
+      font-size: 18px;
+    }
+    p {
+      margin-top: 8px;
+      line-height: 1.7;
+    }
+  }
+</style>

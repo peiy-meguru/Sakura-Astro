@@ -1,0 +1,89 @@
+---
+import { published, postUrl, groups, labelUrl } from '@/lib/posts';
+import Site from '@/layouts/Site.astro';
+import Icon from '@/components/Icon.astro';
+const posts = await published();
+const months = Map.groupBy(posts, ({ data }) => data.date.slice(0, 7));
+---
+
+<Site title="文章归档">
+  <section class="wrap page">
+    <h1 class="page-title">文章归档</h1>
+    <nav aria-label="分类与标签">
+      {[...groups(posts, 'category')].map(([label, entries]) => (
+        <a href={labelUrl('category', label)}>
+          <Icon name="folder-open-o" /> {label} ({entries.length})
+        </a>
+      ))}
+      {[...groups(posts, 'tag').keys()].map((label) => (
+        <a href={labelUrl('tag', label)}>#{label}</a>
+      ))}
+    </nav>
+    <button data-requires-js id="toggle" aria-expanded="true">
+      收起全部
+    </button>
+    {[...months].map(([month, entries]) => (
+      <details open>
+        <summary>{month.replace('-', ' 年 ')} 月</summary>
+        {entries.map((post) => (
+          <a href={postUrl(post)}>
+            <time datetime={post.data.date}>{post.data.date.slice(8)} 日</time> {post.data.title}
+          </a>
+        ))}
+      </details>
+    ))}
+  </section>
+</Site>
+<script>
+  const toggle = document.querySelector<HTMLButtonElement>('#toggle')!;
+  const groups = document.querySelectorAll<HTMLDetailsElement>('main details');
+  function state() {
+    const expanded = [...groups].every((el) => el.open);
+    toggle.textContent = expanded ? '收起全部' : '展开全部';
+    toggle.setAttribute('aria-expanded', String(expanded));
+  }
+  groups.forEach((el) => el.addEventListener('toggle', state));
+  toggle.addEventListener('click', () => {
+    const expand = toggle.getAttribute('aria-expanded') !== 'true';
+    for (const group of groups) group.open = expand;
+    state();
+  });
+</script>
+<style>
+  nav {
+    margin: 35px auto;
+    text-align: center;
+    padding: 15px 0;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px 20px;
+    border-block: 1px dashed var(--line);
+    color: var(--body);
+  }
+  details {
+    margin: 18px 0;
+    color: var(--title);
+  }
+  details a {
+    display: block;
+    margin: 14px 0 0 22px;
+    border-left: 2px solid var(--soft);
+    padding: 3px 15px;
+  }
+  details a:hover {
+    border-color: currentColor;
+  }
+  summary {
+    font-size: 18px;
+  }
+  time {
+    color: var(--muted);
+    margin-right: 22px;
+    font-size: 13px;
+  }
+  #toggle {
+    float: right;
+    color: var(--accent);
+  }
+</style>

@@ -1,0 +1,98 @@
+---
+import Site from '@/layouts/Site.astro';
+import { Image } from 'astro:assets';
+import { shows } from '@/site';
+const status = (show: (typeof shows)[number]) =>
+  show.watched === 0 ? '想看' : show.watched === show.total ? '看过' : '在看';
+---
+
+<Site title="追番">
+  <div class="wrap page">
+    <h1 class="page-title">追番</h1>
+    <hr class="rule" />
+    <div class="filters" role="group" aria-label="追番状态" hidden>
+      {['全部', '在看', '想看', '看过'].map((filter) => (
+        <button aria-pressed={filter === '全部'} data-filter={filter}>
+          {filter}
+        </button>
+      ))}
+    </div>
+    {shows.map((show) => (
+      <article data-status={status(show)}>
+        <Image src={show.image} width={240} height={310} fit="cover" alt="" />
+        <div>
+          <h2>{show.title}</h2>
+          <p>{show.note}</p>
+          <small>
+            {status(show)} · {show.watched} / {show.total} 话
+          </small>
+          <progress aria-label={`${show.title}观看进度`} value={show.watched} max={show.total} />
+        </div>
+      </article>
+    ))}
+  </div>
+</Site>
+<script>
+  const filters = document.querySelector<HTMLElement>('.filters')!;
+  const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+  const entries = document.querySelectorAll<HTMLElement>('article[data-status]');
+  filters.hidden = false;
+  for (const button of buttons)
+    button.addEventListener('click', () => {
+      const filter = button.dataset.filter;
+      for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
+      for (const entry of entries)
+        entry.hidden = filter !== '全部' && entry.dataset.status !== filter;
+    });
+</script>
+<style>
+  .filters:not([hidden]) {
+    display: flex;
+    justify-content: center;
+    gap: 6%;
+    margin-bottom: 36px;
+  }
+  button {
+    padding: 6px 4px;
+    border-bottom: 2px solid transparent;
+  }
+  button[aria-pressed='true'] {
+    color: var(--accent);
+    border-color: currentColor;
+  }
+  article:not([hidden]) {
+    display: flex;
+    align-items: center;
+    gap: 5%;
+    border-bottom: 1px dashed var(--line);
+    padding-bottom: 26px;
+    margin-bottom: 26px;
+  }
+  img {
+    width: 24%;
+    max-width: 120px;
+    border-radius: 6px;
+    box-shadow: var(--shadow);
+  }
+  article div {
+    flex: 1;
+  }
+  h2 {
+    font-size: 19px;
+    font-weight: 400;
+  }
+  p {
+    color: var(--body);
+    margin: 8px 0 14px;
+  }
+  small {
+    color: var(--muted);
+  }
+  progress {
+    display: block;
+    height: 10px;
+    width: 100%;
+    margin-top: 6px;
+    accent-color: var(--accent);
+  }
+</style>

@@ -1,0 +1,135 @@
+---
+import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
+import Site from '@/layouts/Site.astro';
+import Hero from '@/components/Hero.astro';
+import Featured from '@/components/Featured.astro';
+import Icon from '@/components/Icon.astro';
+import PostCard from '@/components/PostCard.astro';
+import { site } from '@/site';
+import { published } from '@/lib/posts';
+
+export const getStaticPaths = (async ({ paginate }) =>
+  paginate(await published(), { pageSize: site.pageSize })) satisfies GetStaticPaths;
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+const { page } = Astro.props;
+const first = page.currentPage === 1;
+---
+
+<Site home={first} title={first ? undefined : `第 ${page.currentPage} 页`}>
+  {first && <Hero />}
+  <div id="discovery" class="wrap">
+    {first && site.notice && (
+      <aside>
+        <Icon name="bullhorn" /> {site.notice}
+      </aside>
+    )}
+    {first && (
+      <section>
+        <h2>
+          <Icon name="anchor" /> Discovery
+        </h2>
+        <Featured />
+      </section>
+    )}
+    <h2>
+      <Icon name="envira" /> Discovery
+    </h2>
+    <div id="posts" aria-live="polite">
+      {page.data.map((post) => (
+        <PostCard post={post} />
+      ))}
+    </div>
+    {!page.data.length && <p class="empty">还没有文章。</p>}
+    <nav aria-label="文章分页">
+      {page.url.prev && (
+        <a class="pill" rel="prev" href={`${page.url.prev}#discovery`}>
+          上一页
+        </a>
+      )}
+      {page.url.next && (
+        <a class="pill" rel="next" href={page.url.next}>
+          加载更多
+        </a>
+      )}
+    </nav>
+  </div>
+</Site>
+<script>
+  const link = document.querySelector<HTMLAnchorElement>('a[rel="next"]');
+  link?.addEventListener('click', async (event) => {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    if (link.hasAttribute('aria-busy')) return;
+    link.setAttribute('aria-busy', 'true');
+    link.textContent = '加载中…';
+    try {
+      const response = await fetch(link.href);
+      if (!response.ok) throw new Error();
+      const page = new DOMParser().parseFromString(await response.text(), 'text/html');
+      const posts = page.querySelectorAll('#posts article');
+      if (!posts.length) throw new Error();
+      document.querySelector('#posts')!.append(...posts);
+      const next = page.querySelector('a[rel="next"]')?.getAttribute('href');
+      if (next) {
+        link.href = next;
+        link.textContent = '加载更多';
+      } else link.remove();
+    } catch {
+      location.assign(link.href);
+    } finally {
+      link.removeAttribute('aria-busy');
+    }
+  });
+</script>
+<style>
+  #discovery {
+    padding-top: 55px;
+  }
+  aside {
+    background: var(--surface);
+    border: 1px dashed var(--line);
+    padding: 15px 20px;
+    margin-bottom: 45px;
+    border-radius: 8px;
+    color: var(--body);
+  }
+  h2 {
+    font-size: 16px;
+    height: 30px;
+    font-weight: 400;
+    line-height: 24px;
+    color: var(--body);
+    border-bottom: 1px dashed var(--soft);
+  }
+  #posts {
+    margin-top: 50px;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 40px;
+  }
+  nav {
+    min-height: 188px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 20px;
+  }
+  @media (max-width: 860px) {
+    section {
+      display: none;
+    }
+    #discovery {
+      padding-top: 26px;
+      max-width: none;
+      width: min(92%, calc(800px - 8vw));
+    }
+    #posts {
+      margin-top: 40px;
+    }
+    nav {
+      min-height: 42px;
+      margin-top: 45px;
+    }
+  }
+</style>

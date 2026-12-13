@@ -1,0 +1,82 @@
+import sakura from '@/assets/sakura.webp';
+import comet from '@/assets/comet.webp';
+import harbor from '@/assets/harbor.webp';
+import dusk from '@/assets/dusk.webp';
+
+export const site = {
+  name: '桜の小窝',
+  greeting: 'HI, SAKURA!',
+  author: 'Sakura',
+  motto: 'You got to put the past behind you before you can move on.',
+  description: '关于旅行、创作与日常的小小手帖。',
+  pageSize: 4,
+  notice: '',
+  heroStyle: 'title' as 'title' | 'avatar',
+  wallpapers: [sakura, harbor, comet, dusk],
+};
+export const menu = [
+  { label: '首页', icon: 'home', url: '/' },
+  { label: '归档', icon: 'archive', url: '/archive/' },
+  { label: '时光轴', icon: 'clock-o', url: '/timeline/' },
+  { label: '追番', icon: 'television', url: '/bangumi/' },
+  { label: '友人帐', icon: 'link', url: '/links/' },
+  { label: '关于', icon: 'leaf', url: '/about/' },
+];
+export const featured = [
+  { label: '风景集', url: '/gallery/', cover: harbor },
+  { label: '时光轴', url: '/timeline/', cover: comet },
+  { label: '友人帐', url: '/links/', cover: dusk },
+];
+export const landscapes = [
+  { image: sakura, title: '春夜的秋千' },
+  { image: harbor, title: '海风穿过小镇' },
+  { image: comet, title: '流星划过山间' },
+  { image: dusk, title: '日暮时分' },
+];
+// 示例友链均指向站内栏目。
+export const friends = [
+  {
+    name: '画室',
+    entries: [
+      { title: '海风放映室', image: harbor, note: '收藏蓝色的午后。', url: '/gallery/' },
+      { title: '星屑手记', image: comet, note: '从草稿到夜空。', url: '/category/创作/' },
+    ],
+  },
+  {
+    name: '日记',
+    entries: [
+      { title: '春日邮局', image: sakura, note: '写给春天的信。', url: '/guestbook/' },
+      { title: '暮色车站', image: dusk, note: '在下一站下车。', url: '/category/旅行/' },
+    ],
+  },
+];
+export const shows = [
+  {
+    title: '樱色电车',
+    image: sakura,
+    watched: 6,
+    total: 12,
+    note: '只有在樱花盛开的那一周，山坡上才会响起电车的铃声。',
+  },
+  {
+    title: '小镇风向标',
+    image: harbor,
+    watched: 4,
+    total: 8,
+    note: '在海边长大的两个好朋友，决定为小镇做一份天气预报。',
+  },
+  {
+    title: '星砂博物馆',
+    image: comet,
+    watched: 0,
+    total: 10,
+    note: '一间只在流星雨来临前开门的博物馆。',
+  },
+  {
+    title: '黄昏来信',
+    image: dusk,
+    watched: 12,
+    total: 12,
+    note: '放学后的信箱里，有一张寄自明天的明信片。',
+  },
+];

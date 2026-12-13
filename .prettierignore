@@ -1,0 +1,9 @@
+**/.astro
+**/dist
+.studio
+test-results
+playwright-report
+package-lock.json
+
+tests/
+playwright.config.ts

@@ -1,0 +1,7 @@
+---
+import { published } from '@/lib/posts';
+import Listing from '@/layouts/Listing.astro';
+import { site } from '@/site';
+---
+
+<Listing title={site.author} posts={await published()} author />

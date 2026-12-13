@@ -1,0 +1,95 @@
+---
+import Site from '@/layouts/Site.astro';
+import Icon from '@/components/Icon.astro';
+---
+
+<Site standalone title="找不到页面">
+  <div class="lost wrap">
+    <h1 aria-label="404 找不到页面">
+      4<img src="/cat.svg" alt="" width="180" height="180" />4
+    </h1>
+    <p>这条小路走到尽头了。</p>
+    <nav>
+      <a class="pill" id="back" href="/archive/">
+        返回上一页
+      </a>
+      <a class="pill" href="/">
+        返回首页
+      </a>
+    </nav>
+    <form role="search" action="/search/">
+      <input aria-label="站内搜索" type="search" name="q" placeholder="试试搜索其他文章" required />
+      <button aria-label="搜索">
+        <Icon name="search" />
+      </button>
+    </form>
+  </div>
+</Site>
+<script>
+  const back = document.querySelector<HTMLAnchorElement>('#back')!;
+  if (history.length > 1)
+    back.addEventListener('click', (event) => {
+      event.preventDefault();
+      history.back();
+    });
+  else back.textContent = '浏览归档';
+</script>
+<style>
+  .lost {
+    text-align: center;
+    min-height: 100vh;
+    padding: clamp(60px, 30vh, 320px) 0 60px;
+  }
+  h1 {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 2%;
+    font: 700 min(30vw, 200px)/1.1 var(--sans);
+    color: #ffacae;
+  }
+  img {
+    width: min(26vw, 180px);
+    transform: rotate(-12deg);
+  }
+  p {
+    margin: 18px 0 54px;
+    color: var(--muted);
+  }
+  nav {
+    display: flex;
+    gap: 6%;
+    justify-content: center;
+  }
+  .pill {
+    width: min(47%, 202px);
+    padding: 8px;
+    color: var(--orange);
+    border-color: var(--orange);
+  }
+  .pill:hover,
+  .pill:last-child {
+    background: var(--orange);
+    color: white;
+  }
+  .pill:last-child:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  form {
+    width: min(100%, 284px);
+    display: flex;
+    border-bottom: 1px solid var(--line);
+    margin: 52px auto 0;
+    text-align: left;
+  }
+  input {
+    border: 0;
+    flex: 1;
+    min-width: 0;
+    padding: 8px;
+  }
+  button {
+    width: 35px;
+  }
+</style>

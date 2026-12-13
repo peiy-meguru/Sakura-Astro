@@ -1,0 +1,170 @@
+---
+import Icon from './Icon.astro';
+const papers = [
+  ['white', '白纸', '#fff'],
+  ['cream', '米黄', '#fdf6e3'],
+  ['pink', '樱粉', '#ffe2ea'],
+  ['mint', '薄荷', '#d5f7e9'],
+  ['sky', '天空', '#cee7ff'],
+  ['dots', '圆点', 'radial-gradient(#aaa 1px, white 1px) 0 0/6px 6px'],
+  ['grid', '方格', 'repeating-linear-gradient(45deg,#ddd,#ddd 2px,#fff 2px,#fff 5px)'],
+  ['night', '夜间', '#323238'],
+];
+---
+
+<a href="#top" class="cat" aria-label="返回顶部">
+  <img src="/cat.svg" alt="" width="56" height="56" />
+</a>
+<details id="tools" data-requires-js>
+  <summary aria-label="切换主题">
+    <Icon name="cog" /> <span>切换主题 | SCHEME TOOL</span>
+  </summary>
+  <div class="palette">
+    {papers.map(([value, label, color]) => (
+      <button aria-label={label} title={label} style={{ background: color }} data-paper={value} />
+    ))}
+  </div>
+  <div class="fonts">
+    <button data-font="serif">Serif</button>
+    <button data-font="sans">Sans Serif</button>
+  </div>
+</details>
+<script>
+  const panel = document.querySelector<HTMLDetailsElement>('#tools')!;
+  const cat = document.querySelector<HTMLAnchorElement>('.cat')!;
+  function scrollState() {
+    cat.toggleAttribute('data-shown', scrollY > 500);
+    panel.toggleAttribute('data-floating', scrollY > 75 || !document.querySelector('.mast.home'));
+  }
+  scrollState();
+  window.addEventListener('scroll', scrollState, { passive: true });
+  document.addEventListener('click', (e) => {
+    if (!panel.contains(e.target as Node)) panel.open = false;
+  });
+  panel.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      panel.open = false;
+      panel.querySelector('summary')?.focus();
+    }
+  });
+  const mobile = matchMedia('(max-width:860px)');
+  for (const key of ['paper', 'font']) {
+    const options = panel.querySelectorAll<HTMLButtonElement>(`button[data-${key}]`);
+    const root = document.documentElement;
+    function reflect() {
+      const selected =
+        root.dataset[key] ?? (key === 'paper' ? 'white' : mobile.matches ? 'sans' : 'serif');
+      options.forEach((option) =>
+        option.setAttribute('aria-pressed', String(option.dataset[key] === selected)),
+      );
+    }
+    reflect();
+    if (key === 'font') mobile.addEventListener('change', reflect);
+    options.forEach((option) =>
+      option.addEventListener('click', () => {
+        const value = option.dataset[key]!;
+        root.dataset[key] = value;
+        reflect();
+        try {
+          localStorage.setItem('reading.' + key, value);
+        } catch {
+          /* Storage is optional. */
+        }
+      }),
+    );
+  }
+</script>
+<style>
+  .cat {
+    position: fixed;
+    right: 32px;
+    width: 56px;
+    top: 0;
+    transform: translateY(-110%);
+    transition: transform 0.6s;
+    z-index: 6;
+  }
+  .cat::before {
+    display: block;
+    content: '';
+    height: min(62vh, 640px);
+    border-left: 2px dashed #999;
+    margin-left: 50%;
+  }
+  .cat[data-shown],
+  .cat:focus-visible {
+    transform: translateY(0);
+  }
+  .cat:hover {
+    transform: translateY(-15px);
+  }
+  details {
+    position: fixed;
+    right: 12px;
+    bottom: 14px;
+    text-align: right;
+    z-index: 7;
+    color: var(--body);
+  }
+  summary {
+    list-style: none;
+    display: inline-block;
+    padding: 6px;
+    line-height: 24px;
+    border-radius: 8px;
+    background: var(--surface);
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details:not([open], [data-floating]) summary {
+    color: white;
+    background: transparent;
+    text-shadow: 0 1px 4px #0007;
+  }
+  details[open] {
+    padding: 8px 15px 16px;
+    box-shadow: var(--shadow);
+    border-radius: 10px;
+    background: var(--surface);
+  }
+  .palette {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin: 12px 0;
+  }
+  .palette button {
+    border: 1px solid var(--line);
+    width: 35px;
+    height: 35px;
+    border-radius: 50%;
+    justify-self: center;
+  }
+  .fonts {
+    display: flex;
+    gap: 10px;
+  }
+  .fonts button {
+    flex: 1;
+    height: 40px;
+    border-radius: 5px;
+  }
+  .fonts button:last-child {
+    font-family: var(--sans);
+  }
+  button[aria-pressed='true'] {
+    background: var(--accent);
+    color: white;
+    box-shadow: 0 0 0 2px var(--accent);
+  }
+  @media (max-width: 1120px) {
+    details:not([open]) span,
+    .cat {
+      display: none;
+    }
+    summary {
+      font-size: 20px;
+    }
+  }
+</style>

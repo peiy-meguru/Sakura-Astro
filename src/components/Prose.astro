@@ -1,0 +1,125 @@
+---
+import Lightbox from './Lightbox.astro';
+---
+
+<div class="prose zoomable">
+  <slot />
+</div>
+<Lightbox />
+<script>
+  document.querySelectorAll('.prose pre').forEach((pre) => {
+    const code = pre.querySelector('code');
+    if (!code) return;
+    const copy = document.createElement('button');
+    copy.textContent = '复制代码';
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code';
+    pre.replaceWith(wrapper);
+    wrapper.append(copy, pre);
+    copy.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(code.innerText);
+        copy.textContent = '已复制';
+      } catch {
+        copy.textContent = '请手动复制';
+      }
+      setTimeout(() => {
+        copy.textContent = '复制代码';
+      }, 1800);
+    });
+  });
+</script>
+<style>
+  .prose {
+    line-height: 30px;
+    color: var(--body);
+    overflow-wrap: anywhere;
+    display: flow-root;
+  }
+  .prose :global(:is(p, ul, ol, pre, table, blockquote)) {
+    margin: 0 0 18px;
+  }
+  .prose :global(h2) {
+    font-size: 21px;
+    color: var(--title);
+    margin: 36px 0 18px;
+  }
+  .prose :global(h2::before) {
+    content: '#';
+    color: var(--accent);
+    margin-right: 0.5em;
+  }
+  .prose :global(h3) {
+    margin: 24px 0 12px;
+    color: var(--title);
+  }
+  .prose :global(a) {
+    color: var(--accent);
+    border-bottom: 1px dashed;
+  }
+  .prose :global(a:hover) {
+    color: var(--orange);
+  }
+  .prose :global(img) {
+    margin: 25px auto;
+    cursor: zoom-in;
+    border-radius: 6px;
+  }
+  .prose :global(blockquote) {
+    padding: 40px 60px 20px;
+    position: relative;
+  }
+  .prose :global(blockquote::before),
+  .prose :global(blockquote::after) {
+    font-family: FontAwesome;
+    position: absolute;
+    color: var(--orange);
+    font-size: 27px;
+    opacity: 0.65;
+  }
+  .prose :global(blockquote::before) {
+    content: '\f10d';
+    left: 14px;
+    top: 0;
+  }
+  .prose :global(blockquote::after) {
+    content: '\f10e';
+    right: 8px;
+    bottom: 0;
+  }
+  .prose :global(pre) {
+    padding: 30px 20px 20px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.65;
+  }
+  .prose :global(.code) {
+    position: relative;
+  }
+  .prose :global(.code button) {
+    position: absolute;
+    top: 6px;
+    right: 12px;
+    color: #ccc;
+    font-size: 12px;
+  }
+  .prose :global(:not(pre) > code) {
+    background: var(--soft);
+    border-radius: 4px;
+    padding: 0.1em 0.3em;
+  }
+  .prose :global(table) {
+    display: block;
+    overflow: auto;
+    border-collapse: collapse;
+  }
+  .prose :global(:is(th, td)) {
+    border: 1px solid var(--line);
+    padding: 6px 14px;
+  }
+  @media (max-width: 600px) {
+    .prose :global(blockquote) {
+      padding: 30px 24px 20px;
+    }
+  }
+</style>
