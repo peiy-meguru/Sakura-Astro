@@ -23,6 +23,9 @@
     'Noto Sans CJK JP', Meiryo, var(--sans);
   --font: var(--serif);
   --font-ja: var(--serif-ja);
+  --prose-size: 17px;
+  --prose-weight: 500;
+  --prose-color: color-mix(in srgb, var(--body) 90%, var(--ink));
   --bar: 75px;
   --shadow: 0 1px 20px -6px rgba(0, 0, 0, 0.5);
   --pattern: none;
@@ -39,6 +42,9 @@
 :root[data-font='sans'] {
   --font: var(--sans);
   --font-ja: var(--sans-ja);
+  --prose-size: 16px;
+  --prose-weight: 450;
+  --prose-color: var(--body);
 }
 [lang|='ja'] {
   font-family: var(--font-ja);
@@ -212,10 +218,16 @@ dialog::backdrop {
     --bar: 43px;
     --font: var(--sans);
     --font-ja: var(--sans-ja);
+    --prose-size: 16px;
+    --prose-weight: 450;
+    --prose-color: var(--body);
   }
   :root[data-font='serif'] {
     --font: var(--serif);
     --font-ja: var(--serif-ja);
+    --prose-size: 17px;
+    --prose-weight: 500;
+    --prose-color: color-mix(in srgb, var(--body) 90%, var(--ink));
   }
   .page {
     padding-top: 40px;

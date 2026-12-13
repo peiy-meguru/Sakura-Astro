@@ -67,7 +67,7 @@ format: post
 
 ## 中文、日文与公式
 
-桌面默认使用 Noto Serif SC 和 Noto Serif JP，手机默认使用 Noto Sans SC 和 Noto Sans JP。右下角的齿轮可以切换两种风格。西文优先沿用 Georgia 或 Arial。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
+桌面默认使用 Noto Serif SC 和 Noto Serif JP，手机默认使用 Noto Sans SC 和 Noto Sans JP。右下角的齿轮可以切换两种风格。衬线模式将中文正文调为 17px 和 500 字重，并略微提高文字对比度，减轻小字号中文笔画发虚的观感。手机手动切换到衬线模式时也应用相同优化。西文优先沿用 Georgia 或 Arial。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
 
 - 写日文时用 `<span lang="ja">桜の季節</span>` 标明语言，日文汉字也会使用日本字形。站名按语言分段配置在 `src/site.ts` 的 `nameParts` 中。中日混排示例见 [关于页](src/content/pages/about.md)。
 - 数学符号可写为 `<span class="math">∑</span>`。带分数、根号或上下标的公式使用原生 MathML，独立公式加 `display="block"`，见[星光手记](src/content/posts/starlight.md)。公式使用 STIX Two Math，切换阅读字体时保持不变。
