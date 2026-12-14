@@ -55,6 +55,8 @@
 
 首页的全屏 Hero 使用分层氛围光晕、低对比颗粒和轻微色彩混合来塑造景深。光晕只改变背景光线，不把内容包成玻璃卡片。细颗粒使用 `soft-light` 混合，保留壁纸纹理和纸张气质。Hero 绑定 View Timeline，向下滚动时按顺序缩小、失焦并淡出，让精选内容自然接续；不支持滚动时间线的浏览器仍保留完整首屏和正常文档流。
 
+标题与说明在不同壁纸上的可读性由羽化的径向暗场维持，手机和桌面分别调整光晕范围。
+
 实现主要动画时使用 `transform`、独立 `translate` / `scale` 与 `opacity`，为首页标题、文章和搜索列表入场、图像、筛选状态、导航菜单、主题工具、阅读进度和长文内容建立对应反馈。导航在支持 CSS Scroll-Driven Animations 的浏览器中按 120px 滚动区间连续缩小，较旧浏览器继续使用 JavaScript 滚动状态和高度转场。滚动时间线明确设置 `animation-duration: auto`，避免样式压缩把时间线并入动画简写后导致浏览器丢弃规则。原生 `details::details-content` 统一承担归档、主题工具和评论的高度与透明度过渡。弹簧用于开合、按压和抬升，透明度维持平滑变化；灯箱对话框保持视口定位，弹簧缩放作用在图像而非对话框本身；跨页使用浏览器原生 View Transition。
 
 圆角采用明确的 4px、6px、8px 设计刻度，避免让 `border-radius` 变成统一的大胶囊外观。USWDS 和 VA Design System 都提供从 2px、4px 到 8px 的离散刻度，可见于[USWDS 边框工具](https://designsystem.digital.gov/utilities/border/)与[VA 边框令牌](https://design.va.gov/foundation/design-tokens/border)。本站按界面层级保留 4px 控件、6px 标签和 8px 卡片，其中 6px 是在小圆角体系中的项目自定义中间值。头像、色板和时间轴点继续用圆形。这里使用广泛支持的 `border-radius`；MDN 的 `corner-shape` 用于非圆弧角造型，本项目目前不依赖它，以确保回退简单。导航收缩参考 Chrome 的渐进式滚动驱动示例，并保留现有隐藏、显现和键盘聚焦逻辑。阴影、字体下限与留白均按本博客的阅读内容和插画比例确定，属于项目设计决策。
