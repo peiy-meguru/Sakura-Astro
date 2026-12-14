@@ -35,7 +35,7 @@
 4. **让阅读过程保持连贯。** 文章进度、目录跳转、正文插图进入视口和相邻文章浏览共同标示阅读位置，让文字与图像随阅读节奏自然展开。
 5. **弹簧反馈贯穿交互。** 按压、抬升、抽屉、筛选和灯箱使用不同力度的弹簧回馈。位移和缩放明确表达操作结果，背景切换与淡入淡出保持平滑。
 6. **让动效覆盖状态与内容。** 导航、主题、筛选、展开、阅读进度、图片和页面跳转均提供动态反馈；浏览器不支持某项效果时，内容和控件仍保持完整。
-7. **用小圆角和分层阴影塑造质感。** 控件、标签和卡片按层级分别使用 4px、6px、8px 圆角。阴影结合贴近边缘的接触层、较柔和的投影与主题色环境光，悬停或聚焦时再提升，不给每个元素同样的厚重阴影。头像、色板和时间轴标记保留圆形。
+7. **用小圆角和分层阴影塑造质感。** 控件、标签和卡片按层级分别使用 2px、4px、6px 圆角。阴影结合贴近边缘的接触层、较柔和的投影与主题色环境光，悬停或聚焦时再提升，不给每个元素同样的厚重阴影。头像、色板和时间轴标记保留圆形。
 8. **让导航退到内容之后。** 桌面导航从 68px 高度随滚动渐缩至 58px，手机从 58px 渐缩至 52px；滚动下行时收起，上行和键盘聚焦时恢复。滚动时间线不可用时保留原有状态切换。
 9. **所有页面维持清晰的中日文阅读尺寸。** 全局文本与控件设置 16 CSS px 下限，正文使用 16–17px 或更大，并继续响应用户默认字号。MathML 公式由排版规则控制，上下标属于公式排版，不按普通文本下限检查。
 
@@ -59,7 +59,7 @@
 
 实现主要动画时使用 `transform`、独立 `translate` / `scale` 与 `opacity`，为首页标题、文章和搜索列表入场、图像、筛选状态、导航菜单、主题工具、阅读进度和长文内容建立对应反馈。导航在支持 CSS Scroll-Driven Animations 的浏览器中按 120px 滚动区间连续缩小，较旧浏览器继续使用 JavaScript 滚动状态和高度转场。滚动时间线明确设置 `animation-duration: auto`，避免样式压缩把时间线并入动画简写后导致浏览器丢弃规则。原生 `details::details-content` 统一承担归档、主题工具和评论的高度与透明度过渡。弹簧用于开合、按压和抬升，透明度维持平滑变化；灯箱对话框保持视口定位，弹簧缩放作用在图像而非对话框本身；跨页使用浏览器原生 View Transition。
 
-圆角采用明确的 4px、6px、8px 设计刻度，避免让 `border-radius` 变成统一的大胶囊外观。USWDS 和 VA Design System 都提供从 2px、4px 到 8px 的离散刻度，可见于[USWDS 边框工具](https://designsystem.digital.gov/utilities/border/)与[VA 边框令牌](https://design.va.gov/foundation/design-tokens/border)。本站按界面层级保留 4px 控件、6px 标签和 8px 卡片，其中 6px 是在小圆角体系中的项目自定义中间值。头像、色板和时间轴点继续用圆形。这里使用广泛支持的 `border-radius`；MDN 的 `corner-shape` 用于非圆弧角造型，本项目目前不依赖它，以确保回退简单。导航收缩参考 Chrome 的渐进式滚动驱动示例，并保留现有隐藏、显现和键盘聚焦逻辑。阴影、字体下限与留白均按本博客的阅读内容和插画比例确定，属于项目设计决策。
+圆角采用明确的 2px、4px、6px 小圆角刻度，避免让 `border-radius` 变成统一的大胶囊外观。USWDS 与 VA Design System 都提供 2px、4px、8px 的圆角刻度；VA 分别将其用于小控件、按钮及交互元素、模态框。6px 是本站按视觉审阅增加的卡片档位，并不属于这两套系统的原生 token。详见[USWDS 边框工具](https://designsystem.digital.gov/utilities/border/)与[VA 边框令牌](https://design.va.gov/foundation/design-tokens/border)。本站将 2px 用于内联代码等微型表面，4px 用于控件和小型表面，6px 用于图片、卡片与面板。头像、色板和时间轴点继续用圆形。这里使用广泛支持的 `border-radius`；MDN 的 `corner-shape` 用于非圆弧角造型，本项目目前不依赖它，以确保回退简单。导航收缩参考 Chrome 的渐进式滚动驱动示例，并保留现有隐藏、显现和键盘聚焦逻辑。阴影、字体下限与留白均按本博客的阅读内容和插画比例确定，属于项目设计决策。
 
 技术依据包括 [MDN `border-radius` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius)、[MDN `corner-shape` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/corner-shape)、[Chrome 的滚动收缩导航指南](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/shrinking-header-on-scroll)、[WCAG 2.2 文本缩放说明](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)、[CSS `linear()` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function/linear)、[Chrome 的物理缓动建议](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/physics-based-easing)、[Chrome 的滚动驱动动画指南](https://developer.chrome.com/docs/css-ui/scroll-driven-animations)、[MDN 的时间线范围说明](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timeline_range_names)和 [MDN 的对话框进入和退出转场说明](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)。
 

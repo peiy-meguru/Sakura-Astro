@@ -31,8 +31,9 @@
   --gutter: clamp(20px, 4vw, 92px);
   --controls-bottom: clamp(26px, 4svh, 62px);
   --radius-control: 4px;
-  --radius-small: 6px;
-  --radius-card: 8px;
+  --radius-inline: 2px;
+  --radius-small: 4px;
+  --radius-card: 6px;
   --shadow:
     0 1px 1px #20153112, 0 8px 18px -10px #2e183d42,
     0 26px 54px -25px color-mix(in srgb, var(--accent) 24%, #29153766);
