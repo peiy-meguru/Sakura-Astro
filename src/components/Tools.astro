@@ -1,5 +1,4 @@
 ---
-import Icon from './Icon.astro';
 const papers = [
   ['white', '白纸', '#fff'],
   ['cream', '米黄', '#fdf6e3'],
@@ -17,24 +16,39 @@ const papers = [
 </a>
 <details id="tools" data-requires-js>
   <summary aria-label="切换主题">
-    <Icon name="cog" /> <span>切换主题 | SCHEME TOOL</span>
+    <svg
+      width="24"
+      height="24"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <circle cx="12" cy="12" r="9" />
+      <path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z" />
+    </svg>
+    <span>切换主题</span>
   </summary>
-  <div class="palette">
-    {papers.map(([value, label, color]) => (
-      <button aria-label={label} title={label} style={{ background: color }} data-paper={value} />
-    ))}
-  </div>
-  <div class="fonts">
-    <button data-font="serif">Serif</button>
-    <button data-font="sans">Sans Serif</button>
+  <div class="options">
+    <div class="palette">
+      {papers.map(([value, label, color]) => (
+        <button aria-label={label} title={label} style={{ background: color }} data-paper={value} />
+      ))}
+    </div>
+    <div class="fonts">
+      <button data-font="serif">Serif</button>
+      <button data-font="sans">Sans Serif</button>
+    </div>
   </div>
 </details>
 <script>
   const panel = document.querySelector<HTMLDetailsElement>('#tools')!;
   const cat = document.querySelector<HTMLAnchorElement>('.cat')!;
+  const home = document.querySelector('.mast.home');
   function scrollState() {
     cat.toggleAttribute('data-shown', scrollY > 500);
-    panel.toggleAttribute('data-floating', scrollY > 75 || !document.querySelector('.mast.home'));
+    panel.toggleAttribute('data-floating', scrollY > 75 || !home);
   }
   scrollState();
   window.addEventListener('scroll', scrollState, { passive: true });
@@ -77,44 +91,79 @@ const papers = [
 <style>
   .cat {
     position: fixed;
-    right: 32px;
-    width: 56px;
-    top: 0;
-    transform: translateY(-110%);
-    transition: transform 0.6s;
+    right: calc(var(--gutter) - 9px);
+    width: 44px;
+    bottom: calc(var(--controls-bottom) + 72px);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(38px) scale(0.76) rotate(-12deg);
+    transition:
+      transform 920ms var(--ease-arrive),
+      opacity 480ms ease,
+      visibility 480ms;
     z-index: 6;
-  }
-  .cat::before {
-    display: block;
-    content: '';
-    height: min(62vh, 640px);
-    border-left: 2px dashed #999;
-    margin-left: 50%;
   }
   .cat[data-shown],
   .cat:focus-visible {
-    transform: translateY(0);
+    opacity: 1;
+    visibility: visible;
+    transform: none;
   }
-  .cat:hover {
-    transform: translateY(-15px);
+  .cat img {
+    border-radius: 50%;
+    box-shadow: var(--shadow);
+  }
+  .cat::after {
+    content: '';
+    position: absolute;
+    width: 10px;
+    height: 10px;
+    left: 17px;
+    top: -11px;
+    border: solid var(--accent);
+    border-width: 1.5px 1.5px 0 0;
+    transform: rotate(-45deg);
+    transition: transform 680ms var(--ease-spring);
+  }
+  .cat:is(:hover, :focus-visible) {
+    transform: translateY(-6px) rotate(6deg);
+  }
+  .cat:is(:hover, :focus-visible)::after {
+    transform: translateY(-5px) rotate(-45deg);
   }
   details {
     position: fixed;
-    right: 12px;
-    bottom: 14px;
-    text-align: right;
+    right: calc(var(--gutter) - 10px);
+    bottom: var(--controls-bottom);
     z-index: 7;
     color: var(--body);
+    border-radius: var(--radius-card);
+    font-family: var(--sans);
   }
   summary {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 12px;
     list-style: none;
-    display: inline-block;
-    padding: 6px;
-    line-height: 24px;
-    border-radius: 8px;
+    min-height: 46px;
+    padding: 0 11px;
+    border-radius: var(--radius-small);
+    font-size: max(1rem, 16px);
+    font-weight: 500;
+    letter-spacing: 0.08em;
   }
   summary::-webkit-details-marker {
     display: none;
+  }
+  summary svg {
+    transition: transform 900ms var(--ease-arrive);
+  }
+  summary:hover svg {
+    transform: rotate(-35deg);
+  }
+  details[open] summary svg {
+    transform: rotate(180deg);
   }
   details:not([open], [data-floating]) summary {
     color: white;
@@ -122,54 +171,78 @@ const papers = [
   }
   details[open],
   details[data-floating]:not([open]) summary {
-    background-color: var(--tool-paper, var(--paper));
+    background-color: var(--paper);
     background-image: var(--pattern);
     background-size: var(--pattern-size);
     background-attachment: fixed;
+    box-shadow:
+      var(--shadow),
+      0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent);
   }
-  details[open] {
-    padding: 8px 15px 16px;
-    box-shadow: var(--shadow);
-    border-radius: 10px;
+  details[data-floating]:not([open]) span {
+    display: none;
+  }
+  details[open] summary {
+    padding: 4px 18px 0;
+    justify-content: space-between;
+    flex-direction: row-reverse;
+  }
+  .options {
+    padding: 6px 20px 20px;
   }
   .palette {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 10px;
-    margin: 12px 0;
+    gap: 14px;
+    margin: 8px 0 20px;
   }
   .palette button {
     border: 1px solid var(--line);
-    width: 35px;
-    height: 35px;
+    width: 36px;
+    height: 36px;
     border-radius: 50%;
     justify-self: center;
   }
+  .palette button:is(:hover, :focus-visible) {
+    transform: scale(1.16);
+  }
+  .palette button:active:is(:hover, :focus-visible) {
+    transform: scale(0.93);
+  }
   .fonts {
     display: flex;
-    gap: 10px;
+    gap: 12px;
   }
   .fonts button {
     font-family: var(--serif);
     flex: 1;
     height: 40px;
-    border-radius: 5px;
+    border-radius: var(--radius-control);
   }
   .fonts button:last-child {
     font-family: var(--sans);
   }
-  button[aria-pressed='true'] {
-    background: var(--accent);
-    color: white;
-    box-shadow: 0 0 0 2px var(--accent);
+  .palette [aria-pressed='true'] {
+    box-shadow:
+      0 0 0 3px var(--paper),
+      0 0 0 5px var(--accent);
   }
-  @media (max-width: 1120px) {
-    details:not([open]) span,
-    .cat {
+  .fonts [aria-pressed='true'] {
+    background: var(--accent);
+    color: var(--surface);
+  }
+  @media (max-width: 1260px) {
+    details:not([open]) span {
       display: none;
     }
-    summary {
-      font-size: 20px;
+    details,
+    .cat {
+      right: 10px;
+    }
+  }
+  @media (max-width: 860px) {
+    .cat {
+      display: none;
     }
   }
 </style>

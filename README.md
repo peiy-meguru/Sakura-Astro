@@ -4,7 +4,7 @@
 
 ![樱树、秋千与月光下的首页](docs/images/home.jpg)
 
-[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [视觉验收](docs/visual-review.md)
+[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
 
 ## 快速开始
 
@@ -67,20 +67,21 @@ format: post
 
 ## 中文、日文与公式
 
-桌面默认使用 Noto Serif SC 和 Noto Serif JP，手机默认使用 Noto Sans SC 和 Noto Sans JP。右下角的齿轮可以切换两种风格。衬线模式将中文正文调为 17px 和 500 字重，并略微提高文字对比度，减轻小字号中文笔画发虚的观感。手机手动切换到衬线模式时也应用相同优化。西文优先沿用 Georgia 或 Arial。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
+桌面默认使用 Noto Serif SC 和 Noto Serif JP，手机默认使用 Noto Sans SC 和 Noto Sans JP。右下角的明暗主题按钮可打开阅读偏好并切换两种风格。全站普通文字和控件不小于 16 CSS px，衬线模式的中文正文至少为 17px、字重 500，并略微提高文字对比度。手机手动切换到衬线模式时也应用相同优化。西文优先沿用 Georgia 或 Arial。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
 
 - 写日文时用 `<span lang="ja">桜の季節</span>` 标明语言，日文汉字也会使用日本字形。站名按语言分段配置在 `src/site.ts` 的 `nameParts` 中。中日混排示例见 [关于页](src/content/pages/about.md)。
 - 数学符号可写为 `<span class="math">∑</span>`。带分数、根号或上下标的公式使用原生 MathML，独立公式加 `display="block"`，见[星光手记](src/content/posts/starlight.md)。公式使用 STIX Two Math，切换阅读字体时保持不变。
 
 ## 代码组织
 
-| 位置                    | 职责                                                                               |
-| ----------------------- | ---------------------------------------------------------------------------------- |
-| `src/content.config.ts` | 声明 Markdown 内容集合、字段校验和本地图片引用。                                   |
-| `src/lib/posts.ts`      | 统一筛选已发布文章，按日期和文件标识排序，生成分类、标签和链接。                   |
-| `src/pages/`            | 以文件路由生成静态 HTML。动态路由在构建期枚举，首页通过 `paginate()` 分页。        |
-| `src/layouts/`          | 共享文档头、导航、阅读设置及分类列表布局。                                         |
-| `src/components/`       | 各组件管理自己的标记、交互与局部样式。`src/styles/global.css` 提供全站排版和配色。 |
+| 位置                    | 职责                                                                                                          |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------- |
+| `src/content.config.ts` | 声明 Markdown 内容集合、字段校验和本地图片引用。                                                              |
+| `src/lib/content/`      | 声明统一文章模型和仓储契约，由 Astro 内容集合适配器提供当前数据。                                             |
+| `src/lib/posts.ts`      | 页面读取文章、正文、分类、标签和搜索文档的稳定门面。未来数据源可在适配器边界替换。                            |
+| `src/pages/`            | 以文件路由生成静态 HTML。动态路由在构建期枚举，首页通过 `paginate()` 分页。                                   |
+| `src/layouts/`          | 共享文档头、导航、阅读设置及分类列表布局。                                                                    |
+| `src/components/`       | 各组件管理自己的标记、交互与局部样式。`src/styles/global.css` 提供全站排版、配色与 4px/6px/8px 的小圆角刻度。 |
 
 ## 运行边界
 
@@ -97,4 +98,4 @@ npm run verify
 
 `npm run check` 单独执行类型检查。`npm run verify` 执行类型检查和生产构建。`npm run format` 用于统一代码格式。
 
-[Astro 7 架构与开发指南](docs/astro-7.md) 说明内容、路由和组件如何协作，并列出各项设计的官方依据。[视觉验收记录](docs/visual-review.md) 包含测量条件、断点、已知差异和复查步骤。
+[Astro 7 架构与开发指南](docs/astro-7.md) 说明内容、路由和组件如何协作，并列出各项设计的官方依据。[设计方向与动效方案](docs/design-direction.md) 记录博客定位、界面评估、动效覆盖和未来内容来源边界。[视觉验收记录](docs/visual-review.md) 包含测量条件、断点、已知差异和复查步骤。

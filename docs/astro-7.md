@@ -12,7 +12,7 @@
 | -------- | ------------------------------------------------------- | ------------------------------------------------------------------------ |
 | 读取     | [content.config.ts](../src/content.config.ts)           | 定义文章和独立页面两个构建期集合，校验字段并解析本地图片。               |
 | 筛选     | [posts.ts](../src/lib/posts.ts)                         | 排除草稿，按日期及标识稳定排序，为文章、分类、标签和归档提供同一组数据。 |
-| 生成页面 | [posts/\[id\].astro](../src/pages/posts/%5Bid%5D.astro) | 枚举文章路径和相邻文章，调用 `render(post)` 获取正文组件与标题列表。     |
+| 生成页面 | [posts/\[id\].astro](../src/pages/posts/%5Bid%5D.astro) | 枚举文章路径和相邻文章，通过仓储适配器取得 Astro 正文组件与标题列表。    |
 | 组织文档 | [Site.astro](../src/layouts/Site.astro)                 | 输出文档头、导航和页脚，用默认插槽接收页面内容。                         |
 | 增强阅读 | [Prose.astro](../src/components/Prose.astro)            | 设置正文排版，为代码块提供复制操作，并组合图片查看器。                   |
 
@@ -21,16 +21,26 @@
 ## 内容与路由
 
 - 按[内容集合指南](https://docs.astro.build/en/guides/content-collections/)使用 `defineCollection()`、`astro/loaders` 的 `glob()` 和 `astro/zod`。通过 `CollectionEntry` 获取类型，通过 [`astro:content`](https://docs.astro.build/en/reference/modules/astro-content/) 查询和渲染。
-- 本站只用渲染后的 Markdown，两组集合都设置 `retainBody: false`。[加载器](https://docs.astro.build/en/reference/content-loader-reference/)默认在同步时生成 HTML。[搜索页](../src/pages/search.astro)在构建时从 `entry.rendered.html` 提取纯文本，连同分类和标签写入 `data-search`。浏览器读取查询词并筛选列表。若改为延迟渲染，须同步调整索引生成方式。
+- 两组集合都设置 `retainBody: false`。[加载器](https://docs.astro.build/en/reference/content-loader-reference/)默认在同步时生成 HTML。搜索页在构建时从 `entry.rendered.html` 提取纯文本，连同分类和标签写入 `data-search`。文章页通过 `render(entry)` 取得 `Content` 组件与标题，再由 Astro 编译器渲染正文，让本地 Markdown 图片继续经过 `astro:assets` 处理。若改为延迟渲染，须同步调整索引生成方式。
 - 按[静态路由指南](https://docs.astro.build/en/guides/routing/)使用 `getStaticPaths()` 枚举动态路径。`params` 表示 URL 参数，`props` 传递页面数据。首页通过 [`paginate()`](https://docs.astro.build/en/reference/routing-reference/) 生成分页和上下页地址，分类与标签共用 `listingPaths()`。`src/fetch.ts` 是 Astro 7 高级路由入口，本站使用默认文件路由。
 - [TypeScript](https://docs.astro.build/en/guides/typescript/) 继承 `astro/tsconfigs/strict`。动态路由用 `satisfies GetStaticPaths` 检查返回值，以 `InferGetStaticPropsType` 推导页面数据。组件以 `Props` 描述输入，通过 `Astro.props` 和 `<slot />` 组合内容。
+
+## 内容仓储与未来数据来源
+
+页面通过 [`src/lib/posts.ts`](../src/lib/posts.ts) 读取统一的文章呈现模型。其下 [`PostRepository`](../src/lib/content/repository.ts) 定义异步读取已发布列表、文章、渲染正文和搜索文档的契约，当前实现由 [`astroPostRepository`](../src/lib/content/astro-post-repository.ts) 使用 Astro 内容集合提供。
+
+这条边界让页面不直接绑定集合条目。若未来接入 CMS 或后端 API，可新增适配器并将远端数据映射到统一模型。当前 `getStaticPaths()` 与静态构建仍是项目选定的发布方式。若内容时效要求改为请求时读取，再结合 Astro 7 的输出模式、部署适配器、缓存与内容集合类型调整路由。不要为尚未存在的需求提前加入客户端数据框架或服务端依赖。
+
+内容集合的构建期模式适合本地 Markdown 博客，并能保留 `astro:assets` 的图片处理。页面优先输出 Astro `Content` 组件。未来远程适配器若提供 HTML，应先校验数据模式并净化内容，再通过 `set:html` 输出。封面来源也应校验。任何数据库凭据和 API 密钥都只能由服务端运行环境读取。
+
+Astro 7 升级指南列出了旧版转场内部 API 的移除情况。本站采用普通多页导航和浏览器原生跨文档转场 CSS，没有使用旧的 Astro lifecycle API 或客户端路由运行时。浏览器不支持转场时仍正常加载新页面。
 
 ## 模板、样式与交互
 
 [astro.config.mjs](../astro.config.mjs) 设置 `trailingSlash: 'always'`，与站内链接和静态目录索引统一，并通过 `fonts` 注册数学字体。
 
 - **模板**使用 Rust 编译器。正确闭合非空元素，保持合法的 HTML 嵌套。默认 `compressHTML: 'jsx'` 会移除跨行缩进，行内文字需要的空格留在同一行，或用 `{' '}` 显式表达。检查评论数、日期、标签等紧邻图标和链接的位置。
-- **正文**使用默认的 [Sätteri Markdown 处理器](https://docs.astro.build/en/guides/markdown-content/)和 [Shiki 代码高亮](https://docs.astro.build/en/guides/syntax-highlighting/)。文章目录直接来自 `render()` 返回的 `headings`。搜索页的 HTML 文本提取只在构建阶段执行。
+- **正文**使用默认的 [Sätteri Markdown 处理器](https://docs.astro.build/en/guides/markdown-content/)和 [Shiki 代码高亮](https://docs.astro.build/en/guides/syntax-highlighting/)。文章目录直接来自 `render(entry)` 返回的 `headings`。搜索页的 HTML 文本提取只在构建阶段执行。
 - **样式**使用[组件作用域](https://docs.astro.build/en/guides/styling/)。基础排版和主题变量由布局引入，Markdown 生成的元素用正文容器限定 `:global()`。Vite 8 通过 Lightning CSS 压缩生产样式，因此要在正式构建中复查透明度、换行和响应式断点。
 - **中日文字体**在布局中[导入 npm 包的样式](https://docs.astro.build/en/guides/styling/#import-a-stylesheet-from-an-npm-package)。[Noto CJK](https://github.com/notofonts/noto-cjk) 的简中和日文可变字体使用 Fontsource 提供的 `unicode-range` 分片。浏览器可跨页面缓存样式表，按文字和阅读偏好请求对应的 WOFF2 文件。
 - **数学字体**按 [Astro 字体指南](https://docs.astro.build/en/guides/fonts/)用 `fontProviders.local()` 读取 [STIX Two Math](https://github.com/stipub/stixfonts) 的 WOFF2 文件。包内的默认样式限制了字符范围，无法覆盖公式中的希腊字母等符号。布局中的 `<Font>` 声明 `--math` 并保留系统数学字体回退，普通页面无需预加载公式字体。

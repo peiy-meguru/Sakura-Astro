@@ -1,20 +1,34 @@
-import { getCollection, type CollectionEntry } from 'astro:content';
+import { astroPostRepository } from './content/astro-post-repository';
+import type { Post, Taxonomy } from './content/models';
 
-export type Post = CollectionEntry<'posts'>;
-type Taxonomy = 'category' | 'tag';
+export type {
+  Post,
+  PostBody,
+  PostFormat,
+  PostHeading,
+  SearchDocument,
+  Taxonomy,
+} from './content/models';
 
-export const postUrl = (post: Post) => `/posts/${post.id}/`;
+export const postUrl = (post: Post) => `/posts/${encodeURIComponent(post.id)}/`;
+
+/** A stable, CSS-safe name for pairing a post element across native MPA transitions. */
+export const postTransitionName = (id: string, part: 'cover' | 'title') => {
+  const token = Array.from(id, (character) => character.codePointAt(0)?.toString(16) ?? '0').join(
+    '-',
+  );
+  return `post-${part}-${token}`;
+};
 export const labelUrl = (kind: Taxonomy, label: string) => `/${kind}/${encodeURIComponent(label)}/`;
-
-export async function published() {
-  const posts = await getCollection('posts', ({ data }) => !data.draft);
-  return posts.sort((a, b) => b.data.date.localeCompare(a.data.date) || a.id.localeCompare(b.id));
-}
+export const published = () => astroPostRepository.listPublished();
+export const findPublished = (id: string) => astroPostRepository.findPublished(id);
+export const renderPublished = (id: string) => astroPostRepository.renderPublished(id);
+export const searchDocuments = () => astroPostRepository.searchDocuments();
 
 export function groups(posts: Post[], kind: Taxonomy) {
   const result = new Map<string, Post[]>();
   for (const post of posts) {
-    const labels = kind === 'category' ? [post.data.category] : post.data.tags;
+    const labels = kind === 'category' ? [post.category] : post.tags;
     for (const label of new Set(labels)) {
       const entries = result.get(label);
       if (entries) entries.push(post);

@@ -1,11 +1,11 @@
 ---
-import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import { render } from 'astro:content';
-import { published, labelUrl } from '@/lib/posts';
+import type { GetStaticPaths } from 'astro';
+import { published, labelUrl, renderPublished } from '@/lib/posts';
 import Site from '@/layouts/Site.astro';
 import Prose from '@/components/Prose.astro';
 import Banner from '@/components/Banner.astro';
 import PostFooter from '@/components/PostFooter.astro';
+import ReadingProgress from '@/components/ReadingProgress.astro';
 
 export const getStaticPaths = (async () => {
   const posts = await published();
@@ -15,24 +15,43 @@ export const getStaticPaths = (async () => {
   }));
 }) satisfies GetStaticPaths;
 
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { post } = Astro.props;
-const { title, date, description, category, format, cover } = post.data;
-const { Content, headings } = await render(post);
+const body = await renderPublished(post.id);
+if (!body) throw new Error(`Published post body not found: ${post.id}`);
+const Content = 'Content' in body ? body.Content : null;
+const html = 'html' in body ? body.html : undefined;
+const { title, date, category, format, cover } = post;
 ---
 
-<Site title={title} description={description}>
-  {format === 'image' && <Banner title={title} cover={cover} />}
-  <article class:list={['wrap', { page: format !== 'image', status: format === 'status' }]}>
+<Site title={title} description={post.description}>
+  {format !== 'status' && (
+    <Banner
+      title={title}
+      cover={cover}
+      postId={post.id}
+      date={date}
+      category={category}
+      alt={post.alt}
+    />
+  )}
+  <article
+    class:list={['wrap', { page: format !== 'image', status: format === 'status' }]}
+    data-reading
+  >
+    {format !== 'status' && <ReadingProgress />}
     <header>
-      {format !== 'image' && <h1 class="page-title">{title}</h1>}
-      <time datetime={date}>Posted on {date}</time> ·{' '}
-      <a href={labelUrl('category', category)}>{category}</a>
+      {format === 'status' && <h1 class="page-title">{title}</h1>}
+      {format === 'status' && (
+        <>
+          <time datetime={date}>Posted on {date}</time> ·{' '}
+          <a href={labelUrl('category', category)}>{category}</a>
+        </>
+      )}
     </header>
-    {headings.length > 1 && (
+    {body.headings.length > 1 && (
       <aside>
         <nav aria-label="文章目录">
-          {headings.map(({ depth, slug, text }) => (
+          {body.headings.map(({ depth, slug, text }) => (
             <a class:list={{ nested: depth > 2 }} href={`#${slug}`}>
               {text}
             </a>
@@ -40,18 +59,21 @@ const { Content, headings } = await render(post);
         </nav>
       </aside>
     )}
-    <Prose>
-      <Content />
-    </Prose>
-    <PostFooter {...Astro.props} />
+    <Prose>{Content ? <Content /> : <div set:html={html ?? ''} />}</Prose>
   </article>
+  <div class="wrap">
+    <PostFooter {...Astro.props} />
+  </div>
 </Site>
 <style>
   header {
     color: var(--muted);
     text-align: center;
-    font-size: 13px;
+    font-size: max(1rem, 16px);
     margin-bottom: 41px;
+  }
+  article:not(.status) > header {
+    display: none;
   }
   h1 {
     margin-bottom: 10px;
@@ -74,7 +96,7 @@ const { Content, headings } = await render(post);
     border-right: 1px solid var(--line);
     padding-right: 1em;
     width: min(190px, calc(50vw - 440px));
-    font-size: 14px;
+    font-size: max(1rem, 16px);
     line-height: 2.1;
     color: var(--muted);
     max-height: 65vh;
@@ -85,7 +107,7 @@ const { Content, headings } = await render(post);
   }
   .nested {
     margin-left: 14px;
-    font-size: 13px;
+    font-size: max(1rem, 16px);
   }
   .status :global(.prose) {
     padding: 18px 24px 0;

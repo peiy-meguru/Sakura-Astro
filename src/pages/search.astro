@@ -1,28 +1,26 @@
 ---
 import Site from '@/layouts/Site.astro';
 import Results from '@/components/Results.astro';
-import Banner from '@/components/Banner.astro';
-import { fromHtml } from 'hast-util-from-html';
-import { toText } from 'hast-util-to-text';
-import { published, type Post } from '@/lib/posts';
-
-// Only index rendered text. Markdown paths, HTML comments and attributes stay out of the page.
-function searchText(post: Post) {
-  if (!post.rendered) throw new Error(`Missing rendered Markdown for post ${post.id}`);
-  const article = fromHtml(post.rendered.html, { fragment: true });
-  return [post.data.category, ...post.data.tags, toText(article)].join(' ').toLowerCase();
-}
+import SectionHeading from '@/components/SectionHeading.astro';
+import { searchDocuments } from '@/lib/posts';
+const documents = await searchDocuments();
+const searchTextByPost = new Map<string, string>(
+  documents.map(({ post, text }) => [post.id, text]),
+);
 ---
 
 <Site title="搜索">
-  <Banner title="站内搜索" />
-  <div class="wrap">
+  <div class="wrap page">
+    <SectionHeading title="站内搜索" eyebrow="SEARCH" />
     <form data-requires-js id="query" action="/search/" role="search">
       <input name="q" type="search" aria-label="关键词" placeholder="搜索文章、分类和标签" />
       <button class="pill">搜索</button>
     </form>
     <noscript>请启用 JavaScript 筛选下方文章，或使用浏览器的页面查找。</noscript>
-    <Results posts={await published()} searchText={searchText} />
+    <Results
+      posts={documents.map(({ post }) => post)}
+      searchText={(post) => searchTextByPost.get(post.id) ?? ''}
+    />
     <p class="empty" hidden>
       没有找到匹配的文章。<a href="/archive/">浏览归档</a>
     </p>
@@ -42,8 +40,7 @@ function searchText(post: Post) {
     if (!row.hidden) hits++;
   }
   if (term) {
-    document.querySelector('main h1')!.textContent = `Search results for " ${term} "`;
-    form.hidden = hits > 0;
+    document.querySelector('main h1 span:last-child')!.textContent = `「${term}」`;
   }
   document.querySelector<HTMLElement>('main .empty')!.hidden = hits > 0;
 </script>
@@ -52,13 +49,17 @@ function searchText(post: Post) {
     display: flex;
     gap: 12px;
     margin: 0 auto 40px;
-    max-width: 480px;
+    width: 100%;
+    margin-bottom: clamp(42px, 5vw, 64px);
   }
   input {
-    border-radius: 30px;
+    border-radius: var(--radius-small);
     padding: 0 20px;
     min-width: 0;
     flex: 1;
+  }
+  input:focus {
+    border-color: var(--accent);
   }
   .empty a {
     color: var(--accent);

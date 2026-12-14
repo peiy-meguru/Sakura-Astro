@@ -1,6 +1,6 @@
 ---
 import { type Post, labelUrl, postUrl } from '@/lib/posts';
-import { Image } from 'astro:assets';
+import PostImage from './PostImage.astro';
 import Icon from './Icon.astro';
 interface Props {
   post: Post;
@@ -10,10 +10,10 @@ interface Props {
 const { post, newer, older } = Astro.props;
 ---
 
-<div class="actions">
+<div class="actions" data-reveal="actions">
   <p>
     <Icon name="tags" />{' '}
-    {post.data.tags.map((tag) => (
+    {post.tags.map((tag) => (
       <a href={labelUrl('tag', tag)}>#{tag} </a>
     ))}
   </p>
@@ -26,23 +26,29 @@ const { post, newer, older } = Astro.props;
     </button>
   </div>
 </div>
-<nav aria-label="相邻文章">
+<nav data-reveal="card" aria-label="相邻文章">
   {[older, newer].map(
     (entry, index) =>
       entry && (
         <a href={postUrl(entry)}>
-          <Image src={entry.data.cover} alt="" width={800} height={300} fit="cover" />
+          <PostImage
+            src={entry.cover}
+            alt=""
+            width={800}
+            height={300}
+            sizes="(max-width:640px) 92vw, 390px"
+          />
           <small>{index === 0 ? 'PREVIOUS POST' : 'NEXT POST'}</small>
-          <strong>{entry.data.title}</strong>
+          <strong>{entry.title}</strong>
         </a>
       ),
   )}
 </nav>
 <details id="comments">
   <summary>
-    查看评论 <span>- {post.data.comments.length} 条评论</span>
+    查看评论 <span>- {post.comments.length} 条评论</span>
   </summary>
-  {post.data.comments.map((comment) => (
+  {post.comments.map((comment) => (
     <p>
       <Icon name="comment-o" /> {comment}
     </p>
@@ -78,10 +84,10 @@ const { post, newer, older } = Astro.props;
 <style>
   .actions {
     text-align: center;
-    border-block: 1px dashed var(--line);
+    border-block: 1px solid var(--line);
     color: var(--muted);
     padding: 19px 0 10px;
-    font-size: 14px;
+    font-size: max(1rem, 16px);
     margin: 35px 0 50px;
   }
   .actions div {
@@ -91,13 +97,16 @@ const { post, newer, older } = Astro.props;
     margin-top: 10px;
   }
   #like {
-    color: var(--orange);
+    color: var(--body);
+    font-size: max(1rem, 16px);
   }
   #like[aria-pressed='true'] {
     color: var(--accent);
   }
   nav {
     display: flex;
+    overflow: clip;
+    border-radius: var(--radius-card);
     background: #322032;
     margin-bottom: 48px;
   }
@@ -108,7 +117,9 @@ const { post, newer, older } = Astro.props;
     flex-direction: column;
     justify-content: center;
     color: #fff;
-    height: 155px;
+    min-height: 190px;
+    font-size: 19px;
+    text-shadow: 0 1px 5px #220b2a;
     padding: 0 24px;
     isolation: isolate;
     position: relative;
@@ -117,22 +128,51 @@ const { post, newer, older } = Astro.props;
   nav a + a {
     text-align: right;
   }
-  nav img {
+  nav :global(img) {
     width: 100%;
     height: 100%;
     position: absolute;
     inset: 0;
     object-fit: cover;
     z-index: -1;
-    opacity: 0.6;
-    transition: 0.4s;
+    opacity: 0.54;
+    transition:
+      transform 1380ms var(--ease-expand),
+      opacity 620ms ease;
   }
-  nav a:hover img {
-    transform: scale(1.1);
-    opacity: 0.8;
+  nav a:is(:hover, :focus-visible) :global(img) {
+    transform: scale(1.06);
+    opacity: 0.72;
   }
+  button {
+    min-height: 44px;
+  }
+  button:is(:hover, :focus-visible) {
+    transform: translateY(-3px);
+  }
+  #like :global(i) {
+    display: inline-block;
+  }
+  #like[aria-pressed='true'] :global(i) {
+    animation: like-pop 960ms both;
+  }
+  @keyframes like-pop {
+    from {
+      transform: scale(0.84) rotate(-14deg);
+      animation-timing-function: var(--ease-glide);
+    }
+    34% {
+      transform: translateY(-5px) scale(1.65) rotate(10deg);
+      animation-timing-function: var(--ease-spring);
+    }
+    100% {
+      transform: none;
+    }
+  }
+
   nav small {
-    letter-spacing: 1px;
+    font: 500 max(1rem, 16px)/1.6 var(--sans);
+    letter-spacing: 0.15em;
     margin-bottom: 6px;
   }
   summary {
@@ -142,7 +182,7 @@ const { post, newer, older } = Astro.props;
     border: 1px solid var(--line);
     width: min(100%, 300px);
     line-height: 60px;
-    border-radius: 3px;
+    border-radius: var(--radius-small);
     margin: auto;
   }
   summary:hover {
@@ -153,11 +193,19 @@ const { post, newer, older } = Astro.props;
     color: var(--muted);
   }
   details p {
-    border-bottom: 1px dashed var(--line);
+    border-bottom: 1px solid var(--line);
     padding: 22px 0;
   }
   .hint {
     text-align: center;
-    font-size: 13px;
+    font-size: max(1rem, 16px);
+  }
+  @media (max-width: 620px) {
+    nav {
+      flex-direction: column;
+    }
+    nav a {
+      min-height: 140px;
+    }
   }
 </style>

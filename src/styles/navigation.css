@@ -1,0 +1,142 @@
+@view-transition {
+  navigation: auto;
+}
+
+/* Only the opened entry leaves the list snapshot. */
+[data-sharing] > :is(a, .backdrop),
+[data-sharing] :is(h1, h2, h3) {
+  view-transition-name: var(--view-transition-name);
+}
+::view-transition {
+  background-color: var(--paper);
+}
+::view-transition-group(*) {
+  animation-duration: var(--motion-page);
+}
+::view-transition-group(site-mast) {
+  animation-duration: 780ms;
+  z-index: 3;
+}
+::view-transition-group(root) {
+  --distance: 42px;
+}
+:root:active-view-transition-type(back)::view-transition-group(root) {
+  --distance: -42px;
+}
+::view-transition-old(root) {
+  animation: page-out var(--motion-page) both;
+}
+::view-transition-new(root) {
+  animation:
+    page-in var(--motion-page) both,
+    page-arrive var(--motion-page) var(--ease-arrive) both;
+}
+@keyframes page-out {
+  0% {
+    opacity: 1;
+  }
+  37%,
+  100% {
+    opacity: 0;
+    transform: translateY(calc(-0.72 * var(--distance)));
+  }
+}
+@keyframes page-in {
+  0%,
+  22% {
+    opacity: 0;
+  }
+  76%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes page-arrive {
+  from {
+    transform: translateY(var(--distance));
+  }
+  to {
+    transform: translateY(0);
+  }
+}
+::view-transition-group(*.post-cover),
+::view-transition-group(*.post-title) {
+  z-index: 1;
+  animation-duration: var(--motion-photo);
+  animation-timing-function: var(--ease-expand);
+}
+::view-transition-group(*.post-title) {
+  z-index: 2;
+}
+::view-transition-group(*.post-cover),
+::view-transition-image-pair(*.post-cover) {
+  overflow: clip;
+}
+::view-transition-old(*.post-cover),
+::view-transition-new(*.post-cover) {
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  overflow: clip;
+}
+/* The snapshots have different ink on paper and on the cover. Swap ink as they cross. */
+::view-transition-image-pair(*.post-title) {
+  isolation: isolate;
+  animation: title-shadow 880ms ease both;
+}
+::view-transition-old(*.post-title),
+::view-transition-new(*.post-title) {
+  height: 100%;
+  width: 100%;
+  mix-blend-mode: plus-lighter;
+  animation: title-ink 280ms 100ms ease-in-out both;
+}
+::view-transition-old(*.post-title) {
+  animation-direction: reverse;
+}
+:root:not(:has(.banner[data-sharing]))::view-transition-old(*.post-title),
+:root:not(:has(.banner[data-sharing]))::view-transition-new(*.post-title) {
+  animation-delay: 150ms;
+}
+@keyframes title-ink {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* Keep the lead-in and the date above the expanding image. */
+.banner[data-sharing] :is(.category, time) {
+  view-transition-class: post-meta;
+}
+.banner[data-sharing] .category {
+  view-transition-name: post-category;
+}
+.banner[data-sharing] time {
+  view-transition-name: post-date;
+}
+::view-transition-group(*.post-meta) {
+  z-index: 2;
+}
+::view-transition-new(*.post-meta) {
+  animation:
+    page-in 750ms 430ms both,
+    page-arrive 790ms 360ms var(--ease-arrive) both;
+  --distance: 22px;
+}
+::view-transition-old(*.post-meta) {
+  animation: page-out 490ms ease-in both;
+  --distance: 20px;
+}
+@keyframes title-shadow {
+  0%,
+  100% {
+    filter: drop-shadow(0 2px 7px transparent);
+  }
+  32%,
+  55% {
+    filter: drop-shadow(0 1px 5px #160a2c66);
+  }
+}

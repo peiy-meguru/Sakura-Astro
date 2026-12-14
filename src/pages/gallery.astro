@@ -1,4 +1,5 @@
 ---
+import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
 import { Image } from 'astro:assets';
 import Lightbox from '@/components/Lightbox.astro';
@@ -6,19 +7,32 @@ import { landscapes } from '@/site';
 ---
 
 <Site title="风景集">
-  <div class="page wrap">
-    <h1 class="page-title">风景集</h1>
-    <hr class="rule" />
+  <div class="page wrap wide">
+    <SectionHeading title="风景集" eyebrow="LANDSCAPES" />
     <div class="zoomable">
-      {landscapes.map(({ image, title }) => (
-        <a href={image.src}>
+      {landscapes.map(({ image, title }, i) => (
+        <a href={image.src} data-reveal="card" style={{ '--stagger': i % 2 ? '120ms' : '0ms' }}>
           <Image
             src={image}
             alt={title}
             widths={[480, 800, 1200]}
-            sizes="(max-width:600px) 92vw, 390px"
+            sizes="(max-width:640px) 92vw, (max-width: 1140px) 55vw, 610px"
+            quality={90}
           />
-          <span aria-hidden="true">{title}</span>
+          <span aria-hidden="true">
+            <i>{String(i + 1).padStart(2, '0')}</i> {title}
+          </span>
+          <svg
+            aria-hidden="true"
+            viewBox="0 0 24 24"
+            width="24"
+            height="24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.5"
+          >
+            <path d="M14 4h6v6M4 14v6h6M20 4l-7 7M4 20l7-7" />
+          </svg>
         </a>
       ))}
     </div>
@@ -28,36 +42,87 @@ import { landscapes } from '@/site';
 <style>
   .zoomable {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 16px;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: clamp(14px, 1.7vw, 26px);
   }
   a {
+    grid-column: span 5;
     position: relative;
-    border-radius: 8px;
-    overflow: hidden;
+    min-height: clamp(240px, 29vw, 364px);
+    overflow: clip;
+    border-radius: var(--radius-card);
+    background: #251f3a;
+    box-shadow: var(--shadow-ambient), var(--shadow);
+    color: white;
     cursor: zoom-in;
-    box-shadow: var(--shadow);
+    isolation: isolate;
+    transition:
+      transform 820ms var(--ease-arrive),
+      box-shadow 600ms ease;
+  }
+  a:nth-child(4n + 1),
+  a:nth-child(4n) {
+    grid-column: span 7;
   }
   img {
+    position: absolute;
+    inset: 0;
     width: 100%;
-    transition: transform 0.5s;
+    height: 100%;
+    object-fit: cover;
+    z-index: -1;
+    transition: transform 1540ms var(--ease-expand);
   }
-  a:hover img {
-    transform: scale(1.06);
+  a:is(:hover, :focus-visible) {
+    transform: translateY(-6px);
+    box-shadow: var(--shadow-lifted);
+  }
+  a:is(:hover, :focus-visible) img {
+    transform: scale(1.085);
+  }
+  svg {
+    position: absolute;
+    right: 26px;
+    bottom: 26px;
+    transition: transform 740ms var(--ease-spring);
+  }
+  a:is(:hover, :focus-visible) svg {
+    transform: scale(1.35) rotate(-8deg);
   }
   span {
     position: absolute;
     bottom: 0;
     width: 100%;
-    color: white;
-    padding: 40px 18px 15px;
-    background: linear-gradient(transparent, #160d26ab);
-    letter-spacing: 0.12em;
-    left: 0;
+    padding: 90px 54px 24px 28px;
+    background: linear-gradient(transparent, #160d26cc);
+    font: 550 clamp(19px, 1.6vw, 24px)/1.4 var(--serif);
+    letter-spacing: 0.08em;
   }
-  @media (max-width: 600px) {
+  i {
+    color: #ffe6f2;
+    font:
+      italic 17px Georgia,
+      serif;
+    margin-right: 12px;
+  }
+  @media (max-width: 640px) {
     .zoomable {
-      grid-template-columns: 1fr;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    a {
+      min-height: 0;
+      aspect-ratio: 1.46;
+    }
+    span {
+      padding: 50px 46px 18px 20px;
+    }
+    svg {
+      right: 18px;
+      bottom: 20px;
+      width: 20px;
+      height: 20px;
     }
   }
 </style>

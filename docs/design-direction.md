@@ -1,0 +1,90 @@
+# 视觉博客的设计方向与实施记录
+
+## 目标定位
+
+本站应表现为个人持续创作的视觉手记。阅读体验仍以文章为中心，同时让风景、插画、季节氛围、作者身份和浏览节奏参与叙事。电商界面通常围绕商品比较与转化动作组织，新闻首页更强调高密度标题和即时排序。这里更适合把作者的视角、主题之间的联系和作品的视觉气质放在前面。
+
+照片和图形负责建立情境，标题与摘要帮助选择，正文负责完整表达，归档和分类支持回访。首页提供进入作品的线索，文章页保持舒适、连续的阅读宽度。
+
+研究了两个独立出版实践。Maggie Appleton 的网站把视觉文章、主题索引和持续生长的笔记放在同一出版空间。她在站点说明中谈到自定义组件、插画、排版和交互可以与文字并用。Craig Mod 的网站把摄影和叙事文章结合，再通过作品目录呈现长期写作。这些案例适合作为创作方式的参照，不应直接复制其品牌风格或信息架构。
+
+- [Maggie Appleton 的个人站点](https://maggieappleton.com/) 与[站点说明](https://maggieappleton.com/colophon)
+- [Craig Mod 的个人站点](https://craigmod.com/) 与[网站更新随笔](https://craigmod.com/essays/hello_again/)
+
+## 当前页面评估
+
+### 已有优势
+
+- 首页的全幅壁纸和季节切换先建立氛围，能够承载主题气质。
+- 推荐图、错落文章卡片、风景集和正文插图构成多层视觉入口。
+- 文章、归档、时间线、分类与标签共同支持按兴趣探索和沿时间回访。
+- 正文已具备目录、代码复制、图片灯箱和相邻文章导航，适合图文混合阅读。
+
+### 需要补足
+
+- 移动端的问候语、社交身份和向下提示已恢复，精选图标题也可在触屏上直接辨识。
+- 页面原有圆角偏大且缺少分级，容易让卡片和工具面板呈现过软、过重的组件感。
+- 导航在首屏需要保持可读，进入浏览后则应进一步让出空间；滚动状态和键盘焦点都要有清楚反馈。
+- 中日文字体、页面字号、阴影层次与各类动效需要有共同规则，避免页面之间的视觉质感割裂。
+
+## 设计原则
+
+1. **先呈现作者与氛围。** 首页保留场景图和问候语，移动端以较小字号呈现同一身份信息，并保留通往文章的提示。
+2. **让图片参与导航。** 推荐图采用常驻渐变和标题，文章封面在触摸、悬停与键盘聚焦时都能辨识，正文插图继续使用灯箱作为可选的深入观看路径。
+3. **保留编辑节奏。** 首页先精选、再按时间浏览，文章列表继续交错排版。归档和分类用于回看，不将页面改造成高密度新闻流。
+4. **让阅读过程保持连贯。** 文章进度、目录跳转、正文插图进入视口和相邻文章浏览共同标示阅读位置，让文字与图像随阅读节奏自然展开。
+5. **弹簧反馈贯穿交互。** 按压、抬升、抽屉、筛选和灯箱使用不同力度的弹簧回馈。位移和缩放明确表达操作结果，背景切换与淡入淡出保持平滑。
+6. **让动效覆盖状态与内容。** 导航、主题、筛选、展开、阅读进度、图片和页面跳转均提供动态反馈；浏览器不支持某项效果时，内容和控件仍保持完整。
+7. **用小圆角和分层阴影塑造质感。** 控件、标签和卡片按层级分别使用 4px、6px、8px 圆角。阴影结合贴近边缘的接触层、较柔和的投影与主题色环境光，悬停或聚焦时再提升，不给每个元素同样的厚重阴影。头像、色板和时间轴标记保留圆形。
+8. **让导航退到内容之后。** 桌面导航从 68px 高度随滚动渐缩至 58px，手机从 58px 渐缩至 52px；滚动下行时收起，上行和键盘聚焦时恢复。滚动时间线不可用时保留原有状态切换。
+9. **所有页面维持清晰的中日文阅读尺寸。** 全局文本与控件设置 16 CSS px 下限，正文使用 16–17px 或更大，并继续响应用户默认字号。MathML 公式由排版规则控制，上下标属于公式排版，不按普通文本下限检查。
+
+## 动效覆盖与实现
+
+| 区域             | 反馈                                     | 实施方式                                                             |
+| ---------------- | ---------------------------------------- | -------------------------------------------------------------------- |
+| 首页             | 壁纸切换淡入、社交链接轻抬、滚动提示轻摆 | 保留原有壁纸轮换，移动端显示作者区和提示                             |
+| 推荐图与文章卡片 | 卡片轻抬、封面缓慢缩放、标题常驻         | 小幅 `transform` 和阴影反馈，键盘聚焦与悬停保持一致                  |
+| 文章和搜索列表   | 进入视口时短距离显现                     | 浏览器支持 CSS scroll timeline 时启用，不支持时直接显示              |
+| 画廊与友人卡片   | 轻抬和图片微缩放                         | 以照片查看为主，不使用长距离旋转                                     |
+| 阅读操作         | 点赞图标短暂弹性回馈，主题色块按压       | 动效只作用于图标或小控件，结果仍通过文字、颜色与 `aria-pressed` 表达 |
+| 灯箱、移动抽屉   | 轻微缩放或滑入                           | 用于明确的界面状态变化                                               |
+| 页面跳转         | 旧页面短淡出，新页面短淡入               | 使用浏览器原生跨文档 View Transition CSS。没有支持的浏览器照常跳转   |
+
+动效研究聚焦三类浏览器原生能力。CSS `linear()` 可以用一条可复用曲线表达弹簧过冲，并为旧浏览器保留 `cubic-bezier()` 回退。CSS Scroll-Driven Animations 可把列表显现、正文插图进入和阅读进度直接绑定滚动位置，避免为每个可视元素建立滚动监听。`@starting-style` 配合 `display`、`overlay` 的离散转场，可让原生对话框完整播放进入与退出动画。
+
+首页的全屏 Hero 使用分层氛围光晕、低对比颗粒和轻微色彩混合来塑造景深。光晕只改变背景光线，不把内容包成玻璃卡片。细颗粒使用 `soft-light` 混合，保留壁纸纹理和纸张气质。Hero 绑定 View Timeline，向下滚动时按顺序缩小、失焦并淡出，让精选内容自然接续；不支持滚动时间线的浏览器仍保留完整首屏和正常文档流。
+
+实现主要动画时使用 `transform`、独立 `translate` / `scale` 与 `opacity`，为首页标题、文章和搜索列表入场、图像、筛选状态、导航菜单、主题工具、阅读进度和长文内容建立对应反馈。导航在支持 CSS Scroll-Driven Animations 的浏览器中按 120px 滚动区间连续缩小，较旧浏览器继续使用 JavaScript 滚动状态和高度转场。滚动时间线明确设置 `animation-duration: auto`，避免样式压缩把时间线并入动画简写后导致浏览器丢弃规则。原生 `details::details-content` 统一承担归档、主题工具和评论的高度与透明度过渡。弹簧用于开合、按压和抬升，透明度维持平滑变化；灯箱对话框保持视口定位，弹簧缩放作用在图像而非对话框本身；跨页使用浏览器原生 View Transition。
+
+圆角采用明确的 4px、6px、8px 设计刻度，避免让 `border-radius` 变成统一的大胶囊外观。USWDS 和 VA Design System 都提供从 2px、4px 到 8px 的离散刻度，可见于[USWDS 边框工具](https://designsystem.digital.gov/utilities/border/)与[VA 边框令牌](https://design.va.gov/foundation/design-tokens/border)。本站按界面层级保留 4px 控件、6px 标签和 8px 卡片，其中 6px 是在小圆角体系中的项目自定义中间值。头像、色板和时间轴点继续用圆形。这里使用广泛支持的 `border-radius`；MDN 的 `corner-shape` 用于非圆弧角造型，本项目目前不依赖它，以确保回退简单。导航收缩参考 Chrome 的渐进式滚动驱动示例，并保留现有隐藏、显现和键盘聚焦逻辑。阴影、字体下限与留白均按本博客的阅读内容和插画比例确定，属于项目设计决策。
+
+技术依据包括 [MDN `border-radius` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius)、[MDN `corner-shape` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/corner-shape)、[Chrome 的滚动收缩导航指南](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/shrinking-header-on-scroll)、[WCAG 2.2 文本缩放说明](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)、[CSS `linear()` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function/linear)、[Chrome 的物理缓动建议](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/physics-based-easing)、[Chrome 的滚动驱动动画指南](https://developer.chrome.com/docs/css-ui/scroll-driven-animations)、[MDN 的时间线范围说明](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timeline_range_names)和 [MDN 的对话框进入和退出转场说明](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)。
+
+## Astro 7 实践与未来内容来源
+
+Astro 7 的采用以锁定的 Astro 7 依赖和官方 v7 指南为准。博客当前内容更新频率适合在构建时读取本地 Markdown，继续使用内容集合、模式校验、静态路由和本地图片优化。Astro 官方将构建时集合推荐给相对稳定、重视预渲染和图片处理的内容站点。实时集合适合内容必须即时更新且可以接受请求期开销的情况。
+
+- [Astro 7 升级指南](https://docs.astro.build/en/guides/upgrade-to/v7/)
+- [内容集合指南](https://docs.astro.build/en/guides/content-collections/)
+- [内容加载器参考](https://docs.astro.build/en/reference/content-loader-reference/)
+- [静态路由指南](https://docs.astro.build/en/guides/routing/)
+- [图片指南](https://docs.astro.build/en/guides/images/)
+- [客户端脚本指南](https://docs.astro.build/en/guides/client-side-scripts/)
+- [Astro 7 的 Markdown 处理说明](https://docs.astro.build/en/guides/markdown-content/)
+- [Astro 的 View Transitions 指南](https://docs.astro.build/en/guides/view-transitions/)，说明原生跨文档转场和 Astro 客户端路由各自适用的场景
+- [Astro 关于零 JavaScript View Transitions 的说明](https://astro.build/blog/future-of-astro-zero-js-view-transitions/)
+
+当前使用 `src/content.config.ts` 定义并校验构建期文章集合，文章路由在构建期枚举。封面放在 `src/`，由 `astro:assets` 生成合适尺寸和元数据。交互按页面使用普通脚本渐进增强，不启用客户端路由，也不把静态阅读依赖到浏览器 JavaScript。
+
+页面使用 `src/lib/posts.ts` 这个稳定门面，内部由 `src/lib/content/` 中的 `PostRepository` 契约和 Astro 集合适配器提供数据。将来接入后端或 CMS 时，可以新增适配器，把远端记录映射成统一的 `Post`、`PostBody` 和 `SearchDocument`，再调整门面所选的数据来源。页面组件仍依赖这些呈现模型，而不是 Astro 集合条目或某个后端 SDK。
+
+这只是前端的数据边界，目前仍由本地集合提供数据，没有加入 API、账号、登录或后台。未来是否在构建时取数、改为请求期渲染或使用实时集合，应由内容时效、部署环境和缓存策略决定。请求凭据留在服务端；远端封面来源应经过允许来源校验；远端正文 HTML 在进入 `set:html` 前必须经过可信渲染或净化。集合模式和统一模型持续校验可显示的数据形状。
+
+Astro 7 升级指南移除了部分旧的 Astro 转场内部 API。这里使用浏览器原生跨文档转场 CSS，不依赖已移除的内部生命周期接口，也不要求所有访问者下载客户端路由运行时。
+
+## 本次实施与复查
+
+已落实的方向包括恢复移动端作者身份与向下提示、让推荐标题在触屏和无悬停设备可见、为首页文字加入错开的弹簧入场、为精选图、文章卡片、搜索结果、追番筛选、归档和评论展开、导航子菜单、主题工具和灯箱交互加入反馈。时间线与列表项目进入视口时以轻微位移、缩放和透明度显现，长文插图随滚动展开，文章阅读进度条优先使用 CSS View Timeline，并在不支持该能力时通过轻量脚本更新。原生对话框淡入，灯箱图片单独弹簧入场，页面跳转使用跨文档 View Transition。
+
+各项动效默认完整启用，缺少相应 CSS 能力的浏览器仍会直接显示完整内容。

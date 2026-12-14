@@ -1,0 +1,41 @@
+---
+import { Image } from 'astro:assets';
+import type { PostCover } from '@/lib/content/models';
+
+interface Props {
+  src: PostCover;
+  alt: string;
+  width: number;
+  height: number;
+  priority?: boolean;
+  sizes?: string;
+}
+
+const { src, alt, width, height, priority = false, sizes } = Astro.props;
+---
+
+{typeof src === 'string' ? (
+  <img
+    src={src}
+    alt={alt}
+    width={width}
+    height={height}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={priority ? 'high' : 'auto'}
+  />
+) : (
+  <Image
+    src={src}
+    alt={alt}
+    width={width}
+    widths={[...(priority ? [720, 1080, 1440] : [400, 640, 860]).filter((w) => w < width), width]}
+    sizes={
+      sizes ?? (priority ? '100vw' : '(max-width: 768px) 92vw, (max-width: 1280px) 46vw, 590px')
+    }
+    quality={88}
+    loading={priority ? 'eager' : 'lazy'}
+    decoding="async"
+    fetchpriority={priority ? 'high' : 'auto'}
+  />
+)}

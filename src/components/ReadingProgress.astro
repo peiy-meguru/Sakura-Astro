@@ -1,0 +1,87 @@
+<div class="reading-progress" aria-hidden="true">
+  <span></span>
+</div>
+<script>
+  const article = document.querySelector<HTMLElement>('article[data-reading]');
+  const progress = document.querySelector<HTMLElement>('.reading-progress');
+  const fill = progress?.querySelector<HTMLElement>('span');
+
+  if (article && progress && fill) {
+    const readingArticle = article;
+    const progressBar = progress;
+    const progressFill = fill;
+    const supportsTimeline =
+      CSS.supports('animation-timeline: view()') &&
+      CSS.supports('animation-range: contain 0% contain 100%') &&
+      CSS.supports('animation-duration: auto');
+    let frame = 0;
+
+    function update() {
+      frame = 0;
+      const articleHeight = readingArticle.getBoundingClientRect().height;
+      progressBar.hidden = articleHeight <= window.innerHeight;
+      if (progressBar.hidden || supportsTimeline) return;
+
+      progressBar.dataset.readingJs = '';
+      const start = readingArticle.getBoundingClientRect().top + window.scrollY;
+      const distance = Math.max(1, articleHeight - window.innerHeight);
+      const amount = Math.min(1, Math.max(0, (window.scrollY - start) / distance));
+      progressFill.style.setProperty('--reading-progress', String(amount));
+    }
+
+    function scheduleUpdate() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+
+    update();
+    if (!supportsTimeline) window.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    new ResizeObserver(scheduleUpdate).observe(readingArticle);
+  }
+</script>
+<style>
+  .reading-progress {
+    position: fixed;
+    z-index: 11;
+    top: var(--bar);
+    left: 0;
+    width: 100%;
+    height: 3px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .reading-progress[hidden] {
+    display: none;
+  }
+  .reading-progress span {
+    display: block;
+    width: 100%;
+    height: 100%;
+    transform: scaleX(0);
+    transform-origin: left center;
+    background: linear-gradient(90deg, var(--accent), var(--orange));
+    box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 60%, transparent);
+  }
+  .reading-progress[data-reading-js] span {
+    transform: scaleX(var(--reading-progress, 0));
+  }
+  @supports (animation-timeline: view()) and (animation-range: contain 0% contain 100%) and
+    (animation-duration: auto) {
+    :global(article[data-reading]) {
+      view-timeline-name: --article-reading;
+      view-timeline-axis: block;
+      view-timeline-inset: 0;
+    }
+    .reading-progress:not([data-reading-js]) span {
+      animation: reading-progress linear both;
+      animation-duration: auto;
+      animation-timeline: --article-reading;
+      animation-range: contain 0% contain 100%;
+    }
+    @keyframes reading-progress {
+      to {
+        transform: scaleX(1);
+      }
+    }
+  }
+</style>

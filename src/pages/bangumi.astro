@@ -1,4 +1,5 @@
 ---
+import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
 import { Image } from 'astro:assets';
 import { shows } from '@/site';
@@ -7,9 +8,8 @@ const status = (show: (typeof shows)[number]) =>
 ---
 
 <Site title="追番">
-  <div class="wrap page">
-    <h1 class="page-title">追番</h1>
-    <hr class="rule" />
+  <div class="wrap page wide">
+    <SectionHeading title="追番" eyebrow="WATCHLIST" />
     <div class="filters" role="group" aria-label="追番状态" hidden>
       {['全部', '在看', '想看', '看过'].map((filter) => (
         <button aria-pressed={filter === '全部'} data-filter={filter}>
@@ -17,82 +17,204 @@ const status = (show: (typeof shows)[number]) =>
         </button>
       ))}
     </div>
-    {shows.map((show) => (
-      <article data-status={status(show)}>
-        <Image src={show.image} width={240} height={310} fit="cover" alt="" />
-        <div>
-          <h2>{show.title}</h2>
-          <p>{show.note}</p>
-          <small>
-            {status(show)} · {show.watched} / {show.total} 话
-          </small>
-          <progress aria-label={`${show.title}观看进度`} value={show.watched} max={show.total} />
-        </div>
-      </article>
-    ))}
+    <div class="entries">
+      {shows.map((show, i) => (
+        <article data-status={status(show)}>
+          <div class="show" data-reveal="card" style={{ '--stagger': `${(i % 2) * 120}ms` }}>
+            <Image src={show.image} width={400} height={500} fit="cover" alt="" />
+            <div>
+              <h2>{show.title}</h2>
+              <p>{show.note}</p>
+              <small>
+                {status(show)} · {show.watched} / {show.total} 话
+              </small>
+              <progress
+                aria-label={`${show.title}观看进度`}
+                value={show.watched}
+                max={show.total}
+              />
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
   </div>
 </Site>
 <script>
   const filters = document.querySelector<HTMLElement>('.filters')!;
   const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
-  const entries = document.querySelectorAll<HTMLElement>('article[data-status]');
+  const grid = document.querySelector<HTMLElement>('.entries')!;
+  const entries = [...grid.querySelectorAll<HTMLElement>('article')];
+  const motion = getComputedStyle(grid);
   filters.hidden = false;
-  for (const button of buttons)
+  for (const button of buttons) {
     button.addEventListener('click', () => {
+      if (button.getAttribute('aria-pressed') === 'true') return;
       const filter = button.dataset.filter;
       for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
-      for (const entry of entries)
-        entry.hidden = filter !== '全部' && entry.dataset.status !== filter;
+
+      // Read the positions currently on screen, even if the previous filter is still moving.
+      const before = entries.map((entry) => entry.getBoundingClientRect());
+      const bounds = grid.getBoundingClientRect();
+      for (const animation of grid.getAnimations()) animation.cancel();
+      for (const [i, entry] of entries.entries()) {
+        for (const animation of entry.getAnimations()) animation.cancel();
+        const show = filter === '全部' || entry.dataset.status === filter;
+        entry.removeAttribute('style');
+        if (show) {
+          entry.hidden = false;
+        } else if (!entry.hidden) {
+          const { left, top, width } = before[i];
+          Object.assign(entry.style, {
+            position: 'absolute',
+            width: `${width}px`,
+            left: `${left - bounds.left}px`,
+            top: `${top - bounds.top}px`,
+          });
+          const exit = entry.animate(
+            [
+              { opacity: 1, transform: 'none' },
+              { opacity: 0, transform: 'translateY(-22px) scale(.94)' },
+            ],
+            { duration: 420, easing: 'ease-in-out', fill: 'forwards' },
+          );
+          exit.onfinish = () => {
+            if (!entry.style.position || exit.playState !== 'finished') return;
+            entry.hidden = true;
+            entry.removeAttribute('style');
+            exit.cancel();
+          };
+        }
+      }
+      // All new positions are measured together. Movement and image hover use different elements.
+      const after = entries.map((entry) => entry.getBoundingClientRect());
+      const duration = parseFloat(motion.getPropertyValue('--motion-reveal'));
+      const easing = motion.getPropertyValue('--ease-expand');
+      const height = grid.offsetHeight;
+      if (bounds.height !== height)
+        grid.animate([{ height: `${bounds.height}px` }, { height: `${height}px` }], {
+          duration,
+          easing,
+        });
+      for (const [i, entry] of entries.entries()) {
+        if (entry.hidden || entry.style.position) continue;
+        const dx = before[i].left - after[i].left;
+        const dy = before[i].top - after[i].top;
+        const visible = before[i].width > 0;
+        entry.animate(
+          [
+            {
+              opacity: visible ? 1 : 0,
+              transform: visible ? `translate(${dx}px,${dy}px)` : 'translateY(40px) scale(.96)',
+            },
+            { opacity: 1, transform: 'none' },
+          ],
+          { duration, easing, delay: visible ? 90 : 140 + 65 * (i % 2), fill: 'backwards' },
+        );
+      }
     });
+  }
 </script>
 <style>
   .filters:not([hidden]) {
     display: flex;
-    justify-content: center;
-    gap: 6%;
-    margin-bottom: 36px;
+    gap: clamp(24px, 4vw, 54px);
+    margin-bottom: clamp(38px, 4vw, 56px);
   }
   button {
-    padding: 6px 4px;
-    border-bottom: 2px solid transparent;
+    position: relative;
+    padding: 5px 2px 11px;
+    font-size: max(1rem, 16px);
+  }
+  button::after {
+    content: '';
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(0);
+    transition: transform var(--motion-dialog) var(--ease-spring);
   }
   button[aria-pressed='true'] {
     color: var(--accent);
-    border-color: currentColor;
   }
-  article:not([hidden]) {
-    display: flex;
+  button[aria-pressed='true']::after {
+    transform: scaleX(1);
+  }
+  button:hover {
+    transform: translateY(-3px);
+  }
+  .entries {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: clamp(32px, 4vw, 66px) clamp(30px, 4vw, 64px);
+  }
+  .show {
+    display: grid;
+    grid-template-columns: 38% 1fr;
+    gap: clamp(18px, 2vw, 32px);
     align-items: center;
-    gap: 5%;
-    border-bottom: 1px dashed var(--line);
-    padding-bottom: 26px;
-    margin-bottom: 26px;
   }
-  img {
-    width: 24%;
-    max-width: 120px;
-    border-radius: 6px;
-    box-shadow: var(--shadow);
+  article img {
+    width: 100%;
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-ambient), var(--shadow);
+    transition:
+      transform 1000ms var(--ease-arrive),
+      box-shadow 560ms ease;
   }
-  article div {
-    flex: 1;
+  article:hover img {
+    transform: translateY(-6px) rotate(-2deg) scale(1.04);
+    box-shadow: var(--shadow-lifted);
   }
   h2 {
-    font-size: 19px;
-    font-weight: 400;
+    font-size: clamp(19px, 1.9vw, 26px);
+    font-weight: 600;
+    color: var(--title);
   }
   p {
     color: var(--body);
-    margin: 8px 0 14px;
+    margin: 12px 0 18px;
+    line-height: 1.8;
   }
   small {
     color: var(--muted);
+    font: max(1rem, 16px)/1.6 var(--sans);
   }
   progress {
+    appearance: none;
     display: block;
-    height: 10px;
     width: 100%;
-    margin-top: 6px;
-    accent-color: var(--accent);
+    height: 4px;
+    border: 0;
+    border-radius: var(--radius-control);
+    overflow: clip;
+    margin-top: 9px;
+    background: var(--line);
+  }
+  progress::-webkit-progress-bar {
+    background: transparent;
+  }
+  progress::-webkit-progress-value {
+    background: var(--accent);
+  }
+  progress::-moz-progress-bar {
+    background: var(--accent);
+  }
+  @media (max-width: 920px) {
+    .entries {
+      grid-template-columns: 1fr;
+    }
+    .show {
+      grid-template-columns: min(35%, 185px) 1fr;
+    }
+    p {
+      margin: 8px 0;
+      font-size: max(1rem, 16px);
+    }
   }
 </style>

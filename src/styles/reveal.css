@@ -1,0 +1,69 @@
+/* The scroll position starts a timed spring. Hover transforms stay independent. */
+[data-reveal='card'] {
+  --arrival: card-arrive;
+}
+[data-reveal='timeline'] {
+  --arrival: timeline-arrive;
+}
+@keyframes card-arrive {
+  from {
+    opacity: 0.28;
+    translate: 0 46px;
+    scale: 0.968;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+    scale: none;
+  }
+}
+@keyframes result-arrive {
+  from {
+    opacity: 0.24;
+    translate: 0 32px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@keyframes timeline-arrive {
+  from {
+    opacity: 0.28;
+    translate: -20px 26px;
+  }
+  to {
+    opacity: 1;
+    translate: none;
+  }
+}
+@supports (animation-timeline: view()) and (animation-range: entry 0% entry 60%) {
+  :where([data-reveal], .prose img, .prose blockquote) {
+    animation: var(--arrival, result-arrive) linear both;
+    animation-duration: auto;
+    animation-timeline: view();
+    animation-range: entry 0% entry 60%;
+  }
+}
+@supports (animation-trigger: --enter play-once) and
+  (timeline-trigger: --enter view() entry 0% exit 100%) and (trigger-scope: --enter) {
+  :where([data-reveal], .prose img, .prose blockquote) {
+    trigger-scope: --enter;
+    timeline-trigger: --enter view() entry 0% exit 100%;
+    animation: var(--arrival, result-arrive) var(--motion-reveal) var(--ease-arrive)
+      var(--stagger, 0ms) backwards;
+    animation-timeline: auto;
+    animation-range: normal;
+    animation-trigger: --enter play-once;
+  }
+}
+
+/* History restores the target inside the viewport. Its cover and heading
+   already have a page transition and must land on the final static layout. */
+[data-restored] {
+  animation: none;
+}
+/* A transforming entrance isn't a stable scroll anchor on history traversal. */
+[data-reveal] {
+  overflow-anchor: none;
+}

@@ -6,6 +6,8 @@ import '@fontsource-variable/noto-sans-sc/index.css';
 import '@fontsource-variable/noto-sans-jp/index.css';
 import 'font-awesome/css/font-awesome.min.css';
 import '@/styles/global.css';
+import '@/styles/reveal.css';
+import '@/styles/navigation.css';
 import Header from '@/components/Header.astro';
 import Tools from '@/components/Tools.astro';
 import { site } from '@/site';
@@ -24,7 +26,7 @@ const { title, description = site.description, home = false, standalone = false 
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="description" content={description} />
-    <meta name="referrer" content="no-referrer" />
+    <meta name="referrer" content="same-origin" />
     <meta name="generator" content={Astro.generator} />
     <link rel="icon" href="/cat.svg" type="image/svg+xml" />
     <Font cssVariable="--math" />
@@ -37,6 +39,90 @@ const { title, description = site.description, home = false, standalone = false 
           if (value) document.documentElement.dataset[key] = value;
         }
       } catch {}
+
+      // Clip the two inks at the moving edge of the cover. The generated group
+      // keyframes already describe both layouts, including scroll restoration.
+      function alignTitleInk() {
+        const effects = document.getAnimations().map((animation) => animation.effect);
+        const group = (part) =>
+          effects.find((effect) =>
+            effect?.pseudoElement?.startsWith(`::view-transition-group(post-${part}-`),
+          );
+        const cover = group('cover');
+        const title = group('title');
+        if (!cover || !title || !CSS.supports('clip-path', 'polygon(evenodd,0 0,0 1px,1px 1px)'))
+          return;
+        const rect = (frame) => {
+          const matrix = new DOMMatrixReadOnly(frame.transform);
+          return new DOMRect(matrix.e, matrix.f, parseFloat(frame.width), parseFloat(frame.height));
+        };
+        const bounds = cover.getKeyframes().map(rect);
+        const labels = title.getKeyframes().map(rect);
+        if (bounds.length !== 2 || labels.length !== 2) return;
+        if (![...bounds, ...labels].every((box) => box.width > 0 && box.height > 0)) return;
+        const entering = !!document.querySelector('.banner[data-sharing]');
+        for (const effect of effects) {
+          const layer = effect?.pseudoElement?.match(/^::view-transition-(new|old)\(post-title-/);
+          if (!layer) continue;
+          const light = entering === (layer[1] === 'new');
+          const frames = bounds.map((box, i) => {
+            const x = box.left - labels[i].left;
+            const y = box.top - labels[i].top;
+            const r = x + box.width;
+            const b = y + box.height;
+            const outer = light ? '' : '0 0,100% 0,100% 100%,0 100%,0 0,';
+            return {
+              clipPath: `polygon(evenodd,${outer}${x}px ${y}px,${r}px ${y}px,${r}px ${b}px,${x}px ${b}px,${x}px ${y}px)`,
+            };
+          });
+          effect.setKeyframes(frames);
+          effect.updateTiming({
+            direction: 'normal',
+            duration: cover.getTiming().duration,
+            delay: 0,
+            easing: cover.getKeyframes()[0].easing,
+          });
+        }
+      }
+
+      // Register before first paint, including history traversal from the back/forward cache.
+      function pairPost(transition, otherUrl) {
+        if (!transition || !otherUrl) return;
+        const other = new URL(otherUrl);
+        const [post, list] = location.pathname.startsWith('/posts/')
+          ? [location, other]
+          : [other, location];
+        if (
+          post.hash ||
+          !post.pathname.startsWith('/posts/') ||
+          !/^\/(?:\d+\/|search\/|(?:category|tag)\/[^/]+\/)?$/.test(list.pathname)
+        )
+          return;
+        const match = [...document.querySelectorAll('[data-post]')].find(
+          (item) => item.dataset.post === post.pathname && !item.hidden,
+        );
+        if (!match) return;
+        match.setAttribute('data-sharing', '');
+        transition.finished.then(() => match.removeAttribute('data-sharing'));
+      }
+      window.addEventListener('pageswap', (event) => {
+        pairPost(event.viewTransition, event.activation?.entry?.url);
+      });
+      window.addEventListener('pagereveal', (event) => {
+        const activation = Reflect.get(window, 'navigation')?.activation;
+        if (
+          activation?.navigationType === 'traverse' &&
+          activation.from?.index > activation.entry?.index
+        ) {
+          event.viewTransition?.types?.add('back');
+        }
+        pairPost(event.viewTransition, activation?.from?.url);
+        const target = document.querySelector('[data-sharing]');
+        if (target) {
+          if (target.matches('article')) target.setAttribute('data-restored', '');
+          event.viewTransition?.ready.then(alignTitleInk, () => {});
+        }
+      });
     </script>
   </head>
   <body id="top">
@@ -86,14 +172,14 @@ const { title, description = site.description, home = false, standalone = false 
   }
   footer {
     text-align: center;
-    font-size: 13px;
+    font-size: max(1rem, 16px);
     color: var(--body);
     padding: 40px 16px 50px;
   }
   footer p + p {
     margin-top: 14px;
     font-family: var(--sans);
-    color: #b9b9b9;
+    color: var(--muted);
   }
   footer a {
     border-bottom: 1px dotted;

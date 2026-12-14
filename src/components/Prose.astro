@@ -66,7 +66,7 @@ import Lightbox from './Lightbox.astro';
   .prose :global(img) {
     margin: 25px auto;
     cursor: zoom-in;
-    border-radius: 6px;
+    border-radius: var(--radius-small);
   }
   .prose :global(blockquote) {
     padding: 40px 60px 20px;
@@ -92,8 +92,8 @@ import Lightbox from './Lightbox.astro';
   }
   .prose :global(pre) {
     padding: 30px 20px 20px;
-    border-radius: 8px;
-    font-size: 14px;
+    border-radius: var(--radius-card);
+    font-size: max(1rem, 16px);
     line-height: 1.65;
   }
   .prose :global(.code) {
@@ -104,11 +104,11 @@ import Lightbox from './Lightbox.astro';
     top: 6px;
     right: 12px;
     color: #ccc;
-    font-size: 12px;
+    font-size: max(1rem, 16px);
   }
   .prose :global(:not(pre) > code) {
     background: var(--soft);
-    border-radius: 4px;
+    border-radius: var(--radius-control);
     padding: 0.1em 0.3em;
   }
   .prose :global(table) {

@@ -23,14 +23,69 @@ import Icon from './Icon.astro';
   const viewer = document.querySelector<HTMLDialogElement>('#viewer')!;
   const images = [...document.querySelectorAll<HTMLImageElement>('.zoomable img')];
   const full = viewer.querySelector('img')!;
+  const caption = viewer.querySelector('figcaption')!;
+  const motion = getComputedStyle(viewer);
   let index = 0;
-  function show(i: number) {
+  let request = 0;
+  let move: Animation | undefined;
+
+  // Keep the current picture while loading. Old decodes cannot win a rapid sequence of taps.
+  async function show(i: number, direction = 0) {
+    const token = ++request;
     index = (i + images.length) % images.length;
     const image = images[index];
-    full.src = image.closest('a')?.href ?? image.currentSrc;
+    const source = image.closest('a')?.href || image.currentSrc;
+    const next = new Image();
+    next.src = source;
+    viewer.setAttribute('aria-busy', 'true');
+    try {
+      await next.decode();
+    } catch {
+      next.src = image.currentSrc || image.src;
+    }
+    if (token !== request || !viewer.open) return;
+    viewer.removeAttribute('aria-busy');
+    move?.cancel();
+    full.src = next.src;
+    full.width = next.naturalWidth || image.naturalWidth;
+    full.height = next.naturalHeight || image.naturalHeight;
     full.alt = image.alt;
-    viewer.querySelector('figcaption')!.textContent =
-      `${image.alt} · ${index + 1} / ${images.length}`;
+    full.hidden = false;
+    caption.textContent = `${image.alt} · ${index + 1} / ${images.length}`;
+
+    const start = image.getBoundingClientRect();
+    const end = full.getBoundingClientRect();
+    const x = start.left + start.width / 2 - end.left - end.width / 2;
+    const y = start.top + start.height / 2 - end.top - end.height / 2;
+    const scale = Math.min(start.width / end.width, start.height / end.height);
+    const from = direction
+      ? `translateX(${direction * 14}%) scale(0.93)`
+      : `translate(${x}px, ${y}px) scale(${scale})`;
+    const duration = parseFloat(
+      motion.getPropertyValue(direction ? '--motion-dialog' : '--motion-reveal'),
+    );
+    move = full.animate(
+      [
+        { opacity: direction ? 0.25 : 0.85, transform: from, borderRadius: '16px' },
+        { opacity: 1, transform: 'translate(0, 0) scale(1)', borderRadius: '4px' },
+      ],
+      { duration, easing: motion.getPropertyValue(direction ? '--ease-arrive' : '--ease-expand') },
+    );
+    caption.animate(
+      [
+        { opacity: 0, transform: 'translateY(18px)' },
+        { opacity: 1, transform: 'none' },
+      ],
+      {
+        duration: 760,
+        delay: 180,
+        easing: motion.getPropertyValue('--ease-arrive'),
+        fill: 'backwards',
+      },
+    );
+  }
+  function step(direction: number) {
+    if (images.length > 1) show(index + direction, direction);
   }
   images.forEach((image, i) => {
     let anchor = image.closest('a');
@@ -41,19 +96,40 @@ import Icon from './Icon.astro';
       anchor.append(image);
     }
     anchor.addEventListener('click', (e) => {
-      if (e.metaKey || e.ctrlKey) return;
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
-      show(i);
+      full.hidden = true;
+      caption.textContent = '';
       viewer.showModal();
+      show(i);
     });
   });
   viewer.querySelectorAll<HTMLButtonElement>('[data-move]').forEach((button) => {
     button.hidden = images.length < 2;
-    button.addEventListener('click', () => show(index + Number(button.dataset.move)));
+    button.addEventListener('click', () => step(Number(button.dataset.move)));
   });
   viewer.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') show(index + 1);
-    if (e.key === 'ArrowLeft') show(index - 1);
+    if (e.key === 'ArrowRight') step(1);
+    if (e.key === 'ArrowLeft') step(-1);
+  });
+  viewer.addEventListener('close', () => {
+    ++request;
+    viewer.removeAttribute('aria-busy');
+  });
+  let touch: Touch | undefined;
+  viewer.addEventListener(
+    'touchstart',
+    (e) => {
+      touch = e.touches.length === 1 ? e.touches[0] : undefined;
+    },
+    { passive: true },
+  );
+  viewer.addEventListener('touchend', (e) => {
+    if (!touch) return;
+    const dx = e.changedTouches[0].clientX - touch.clientX;
+    const dy = e.changedTouches[0].clientY - touch.clientY;
+    if (Math.abs(dx) > Math.max(64, Math.abs(dy) * 2)) step(dx < 0 ? 1 : -1);
+    touch = undefined;
   });
   viewer.addEventListener('click', (e) => {
     if (e.target === viewer || e.target === full) viewer.close();
@@ -62,39 +138,81 @@ import Icon from './Icon.astro';
 <style>
   dialog {
     background: none;
-    max-height: 100%;
-    max-width: 100%;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    max-width: none;
     padding: 0;
     color: #fff;
+    overflow: clip;
+  }
+  dialog[open] {
+    display: grid;
+    place-items: center;
   }
   dialog::backdrop {
-    background: #0d0718ee;
+    background-color: #0d071800;
+  }
+  dialog[open]::backdrop {
+    background-color: #0d0718f2;
+  }
+  @starting-style {
+    dialog[open]::backdrop {
+      background-color: #0d071800;
+    }
   }
   figure img {
-    max-height: 84vh;
-    max-width: 93vw;
+    max-height: min(82dvh, calc(100dvh - 124px));
+    max-width: 92vw;
+    width: auto;
+    height: auto;
     cursor: zoom-out;
     margin: auto;
+    border-radius: var(--radius-control);
+  }
+  figure img[hidden] {
+    display: none;
   }
   figcaption {
     text-align: center;
-    padding: 12px;
+    padding-top: 20px;
+    letter-spacing: 0.06em;
   }
   button {
     position: fixed;
-    top: 50%;
-    padding: 12px;
-    font-size: 25px;
-    text-shadow: 0 1px 3px #000;
+    z-index: 1;
+    top: calc(50% - 28px);
+    width: 56px;
+    height: 56px;
+    font-size: 23px;
+    text-shadow: 0 1px 5px #170d24;
+    border-radius: 50%;
+  }
+  button:hover {
+    color: var(--petal);
+    transform: scale(1.14);
   }
   form button {
-    top: 10px;
-    right: 15px;
+    top: 4px;
+    right: 12px;
+  }
+  form button:hover {
+    transform: rotate(90deg);
   }
   [data-move='-1'] {
-    left: 0;
+    left: 6px;
   }
   [data-move='1'] {
-    right: 0;
+    right: 6px;
+  }
+  @media (max-width: 840px) {
+    [data-move] {
+      top: auto;
+      bottom: max(4px, env(safe-area-inset-bottom));
+    }
+    figure img {
+      max-width: 98vw;
+      max-height: calc(100dvh - 180px);
+    }
   }
 </style>

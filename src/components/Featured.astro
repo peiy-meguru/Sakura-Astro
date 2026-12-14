@@ -4,49 +4,121 @@ import { featured } from '@/site';
 ---
 
 <div class="featured">
-  {featured.map(({ cover, label, url }) => (
-    <a href={url}>
-      <Image src={cover} alt="" width={512} height={324} fit="cover" />
+  {featured.map(({ cover, label, url }, index) => (
+    <a href={url} data-reveal="card" style={{ '--stagger': `${index * 110}ms` }}>
+      <Image
+        src={cover}
+        alt=""
+        widths={[480, 720, 1050, 1320]}
+        sizes="(max-width:680px) 92vw, (max-width:1200px) 52vw, 650px"
+        quality={88}
+      />
       <span>{label}</span>
+      <svg
+        width="22"
+        height="22"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <path d="M4 20 19 5M5 5h14v14" />
+      </svg>
     </a>
   ))}
 </div>
 <style>
   .featured {
     display: grid;
-    grid-template-columns: repeat(3, 32.4%);
-    gap: 1.1%;
-    margin: 30px 0 56px;
+    grid-template-columns: 1.37fr 1fr;
+    grid-template-rows: repeat(2, clamp(150px, 16.5vw, 205px));
+    gap: clamp(14px, 1.5vw, 22px);
   }
   a {
-    height: 160px;
-    border-radius: 10px;
-    box-shadow: 0 1px 5px #0005;
-    overflow: hidden;
     position: relative;
+    isolation: isolate;
+    overflow: clip;
+    display: flex;
+    justify-content: space-between;
+    align-items: end;
+    padding: clamp(20px, 2.3vw, 30px);
+    border-radius: var(--radius-card);
+    background: #252039;
+    color: #fff;
+    transition:
+      transform 820ms var(--ease-arrive),
+      box-shadow 700ms var(--ease-arrive);
+    box-shadow: var(--shadow-ambient), var(--shadow);
+  }
+  a:first-child {
+    grid-row: 1 / span 2;
   }
   img,
-  span {
-    width: 100%;
-    height: 100%;
-    transition: 0.5s;
-    object-fit: cover;
-  }
-  span {
+  a::after {
     position: absolute;
     inset: 0;
-    display: grid;
-    place-content: center;
-    background: #23173577;
-    color: white;
-    opacity: 0;
-    font-size: 21px;
-    letter-spacing: 0.2em;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  a::after {
+    content: '';
+    background: linear-gradient(172deg, transparent 35%, #11102921 46%, #100b23b8 100%);
+  }
+  img {
+    transition: transform 1.35s var(--ease-glide);
+  }
+  span {
+    font: 600 clamp(22px, 2.05vw, 30px)/1.2 var(--serif);
+    letter-spacing: 0.09em;
+    text-shadow: 0 2px 12px #15102761;
+    transition: transform 820ms var(--ease-arrive);
+  }
+  a:first-child span {
+    font-size: clamp(28px, 2.8vw, 42px);
+  }
+  svg {
+    margin-bottom: 5px;
+    transition: transform 790ms var(--ease-spring);
+  }
+  a:is(:hover, :focus-visible) {
+    color: #fff;
+    transform: translateY(-7px);
+    box-shadow:
+      var(--shadow-lifted),
+      0 0 26px -18px color-mix(in srgb, var(--accent) 46%, transparent);
   }
   a:is(:hover, :focus-visible) img {
-    transform: scale(1.12);
+    transform: scale(1.11);
   }
   a:is(:hover, :focus-visible) span {
-    opacity: 1;
+    transform: translateX(6px);
+  }
+  a:is(:hover, :focus-visible) svg {
+    transform: translate(5px, -6px);
+  }
+  @media (max-width: 680px) {
+    .featured {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: clamp(184px, 54vw, 268px) clamp(144px, 38vw, 182px);
+      gap: 12px;
+    }
+    a:first-child {
+      grid-area: 1 / 1 / 2 / -1;
+    }
+    a {
+      padding: clamp(12px, 4.5vw, 24px);
+      border-radius: var(--radius-card);
+    }
+    span {
+      font-size: 20px;
+    }
+    svg {
+      width: 17px;
+      height: 17px;
+      margin-bottom: 2px;
+    }
   }
 </style>

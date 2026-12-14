@@ -1,4 +1,5 @@
 ---
+import SectionHeading from '@/components/SectionHeading.astro';
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import Site from '@/layouts/Site.astro';
 import Hero from '@/components/Hero.astro';
@@ -18,41 +19,43 @@ const first = page.currentPage === 1;
 
 <Site home={first} title={first ? undefined : `第 ${page.currentPage} 页`}>
   {first && <Hero />}
-  <div id="discovery" class="wrap">
-    {first && site.notice && (
-      <aside>
-        <Icon name="bullhorn" /> {site.notice}
-      </aside>
-    )}
-    {first && (
-      <section>
-        <h2>
-          <Icon name="anchor" /> Discovery
-        </h2>
-        <Featured />
-      </section>
-    )}
-    <h2>
-      <Icon name="envira" /> Discovery
-    </h2>
-    <div id="posts" aria-live="polite">
-      {page.data.map((post) => (
-        <PostCard post={post} />
-      ))}
+  <div class="discovery-surface">
+    <div id="discovery" class="wrap">
+      {first && site.notice && (
+        <aside>
+          <Icon name="bullhorn" /> {site.notice}
+        </aside>
+      )}
+      {first && (
+        <section>
+          <SectionHeading as="h2" title="收藏的片刻" eyebrow="EXPLORE" />
+          <Featured />
+        </section>
+      )}
+      <SectionHeading
+        as={first ? 'h2' : 'h1'}
+        title={first ? '最近手记' : `第 ${page.currentPage} 页`}
+        eyebrow="THE JOURNAL"
+      />
+      <div id="posts" aria-live="polite">
+        {page.data.map((post) => (
+          <PostCard post={post} />
+        ))}
+      </div>
+      {!page.data.length && <p class="empty">还没有文章。</p>}
+      <nav aria-label="文章分页">
+        {page.url.prev && (
+          <a class="pill" rel="prev" href={`${page.url.prev}#discovery`}>
+            上一页
+          </a>
+        )}
+        {page.url.next && (
+          <a class="pill" rel="next" href={page.url.next}>
+            加载更多
+          </a>
+        )}
+      </nav>
     </div>
-    {!page.data.length && <p class="empty">还没有文章。</p>}
-    <nav aria-label="文章分页">
-      {page.url.prev && (
-        <a class="pill" rel="prev" href={`${page.url.prev}#discovery`}>
-          上一页
-        </a>
-      )}
-      {page.url.next && (
-        <a class="pill" rel="next" href={page.url.next}>
-          加载更多
-        </a>
-      )}
-    </nav>
   </div>
 </Site>
 <script>
@@ -84,52 +87,37 @@ const first = page.currentPage === 1;
 </script>
 <style>
   #discovery {
-    padding-top: 55px;
+    width: min(86%, 1100px);
+    padding-top: clamp(40px, 5.7svh, 76px);
+  }
+  .discovery-surface:has(section) #discovery {
+    padding-top: calc(var(--bar) + clamp(22px, 3svh, 46px));
+    scroll-margin-top: calc(-1 * var(--bar));
   }
   aside {
-    background: var(--surface);
-    border: 1px dashed var(--line);
-    padding: 15px 20px;
+    border-left: 3px solid var(--accent);
+    padding: 12px 20px;
     margin-bottom: 45px;
-    border-radius: 8px;
     color: var(--body);
   }
-  h2 {
-    font-size: 16px;
-    height: 30px;
-    font-weight: 400;
-    line-height: 24px;
-    color: var(--body);
-    border-bottom: 1px dashed var(--soft);
+  section {
+    margin-bottom: clamp(66px, 7.5vw, 110px);
   }
   #posts {
-    margin-top: 50px;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 40px;
+    gap: clamp(60px, 6.3vw, 96px);
   }
   nav {
-    min-height: 188px;
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 20px;
+    padding: clamp(54px, 6vw, 90px) 0 30px;
   }
   @media (max-width: 860px) {
-    section {
-      display: none;
-    }
     #discovery {
-      padding-top: 26px;
-      max-width: none;
-      width: min(92%, calc(800px - 8vw));
-    }
-    #posts {
-      margin-top: 40px;
-    }
-    nav {
-      min-height: 42px;
-      margin-top: 45px;
+      width: calc(100% - 2 * var(--gutter));
     }
   }
 </style>
