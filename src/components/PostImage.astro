@@ -9,9 +9,14 @@ interface Props {
   height: number;
   priority?: boolean;
   sizes?: string;
+  widths?: number[];
 }
 
-const { src, alt, width, height, priority = false, sizes } = Astro.props;
+const { src, alt, width, height, priority = false, sizes, widths } = Astro.props;
+const candidates = widths ?? (priority ? [720, 1080, 1440] : [400, 640, 860]);
+const responsiveWidths = [
+  ...new Set([...candidates.filter((candidate) => candidate < width), width]),
+];
 ---
 
 {typeof src === 'string' ? (
@@ -29,7 +34,7 @@ const { src, alt, width, height, priority = false, sizes } = Astro.props;
     src={src}
     alt={alt}
     width={width}
-    widths={[...(priority ? [720, 1080, 1440] : [400, 640, 860]).filter((w) => w < width), width]}
+    widths={responsiveWidths}
     sizes={
       sizes ?? (priority ? '100vw' : '(max-width: 768px) 92vw, (max-width: 1280px) 46vw, 590px')
     }

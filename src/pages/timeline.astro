@@ -3,6 +3,7 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
 import { published, postUrl } from '@/lib/posts';
 import Icon from '@/components/Icon.astro';
+import PostImage from '@/components/PostImage.astro';
 const posts = await published();
 ---
 
@@ -13,9 +14,21 @@ const posts = await published();
       {posts.map((post, i) => (
         <li data-reveal="timeline" style={{ '--stagger': `${(i % 4) * 85}ms` }}>
           <time datetime={post.date}>{post.date}</time>
-          <a href={postUrl(post)}>
-            <h2>{post.title}</h2>
-            <p>{post.description}</p>
+          <a class="entry" href={postUrl(post)}>
+            <span class="copy">
+              <h2>{post.title}</h2>
+              <p>{post.description}</p>
+            </span>
+            <span class="cover" aria-hidden="true">
+              <PostImage
+                src={post.cover}
+                alt=""
+                width={480}
+                height={300}
+                widths={[160, 240, 320, 480]}
+                sizes="(max-width: 360px) 80px, (max-width: 600px) 94px, 156px"
+              />
+            </span>
           </a>
         </li>
       ))}
@@ -35,6 +48,39 @@ const posts = await published();
   li {
     padding: 0 0 42px 36px;
     position: relative;
+  }
+  .entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(112px, 18vw, 156px);
+    align-items: center;
+    gap: clamp(16px, 2.5vw, 30px);
+  }
+  .copy {
+    min-width: 0;
+  }
+  .cover {
+    display: block;
+    aspect-ratio: 1.5;
+    overflow: clip;
+    border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-ambient);
+    transition:
+      transform 920ms var(--ease-arrive),
+      box-shadow 640ms ease;
+  }
+  .cover :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.25s var(--ease-glide);
+  }
+  li:is(:hover, :focus-within) .cover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow-lifted);
+  }
+  li:is(:hover, :focus-within) .cover :global(img) {
+    transform: scale(1.06);
   }
   li::before {
     content: '';
@@ -94,6 +140,15 @@ const posts = await published();
     }
     li {
       padding-left: 20px;
+    }
+    .entry {
+      grid-template-columns: minmax(0, 1fr) clamp(74px, 22vw, 94px);
+      align-items: start;
+      gap: clamp(10px, 3vw, 14px);
+    }
+    .cover {
+      margin-top: 2px;
+      aspect-ratio: 1.25;
     }
     time {
       position: static;

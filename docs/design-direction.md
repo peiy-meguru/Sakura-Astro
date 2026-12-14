@@ -63,6 +63,12 @@
 
 技术依据包括 [MDN `border-radius` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/border-radius)、[MDN `corner-shape` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Properties/corner-shape)、[Chrome 的滚动收缩导航指南](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-atoms/shrinking-header-on-scroll)、[WCAG 2.2 文本缩放说明](https://www.w3.org/WAI/WCAG22/Understanding/resize-text.html)、[CSS `linear()` 参考](https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/easing-function/linear)、[Chrome 的物理缓动建议](https://developer.chrome.com/docs/modern-web-guidance/guides/ui-behaviors/physics-based-easing)、[Chrome 的滚动驱动动画指南](https://developer.chrome.com/docs/css-ui/scroll-driven-animations)、[MDN 的时间线范围说明](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Scroll-driven_animations/Timeline_range_names)和 [MDN 的对话框进入和退出转场说明](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/dialog)。
 
+### 时间线的图文节奏
+
+时间线在文章文字旁使用小幅封面图，让主题色彩和场景成为时间索引的一部分。缩略图保持轻量横幅比例，不包成独立的大卡片，也不打断日期与标题的纵向主线。窄屏缩短文字列并降低缩略图宽度，极窄视口仍保持页面无横向溢出。封面来自已校验的本地文章集合，经 Astro `Image` 构建优化并为缩略图提供对应的 `sizes`，同时沿用延迟加载。相邻标题和摘要已经提供链接语义，封面作为重复信息以空 `alt` 隐去，避免屏幕阅读器重复朗读。参考 [Astro 图片指南](https://docs.astro.build/en/guides/images/)的优化与响应式图片功能，以及 [MDN 图片参考](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/img)的装饰图片替代文本建议。
+
+滚动显现和延迟图片都依赖视口与用户滚动状态。视觉审查会逐屏滚过页面、等待字体和图片完成后再采集整页截图，避免把尚未触发的入场状态误判为最终色彩或对比度问题。滚动触发和滚动驱动动画的差异参见 [MDN 动画触发指南](https://developer.mozilla.org/en-US/docs/Web/CSS/Guides/Animation_triggers/Using_scroll-triggered_animations)。
+
 ## Astro 7 实践与未来内容来源
 
 Astro 7 的采用以锁定的 Astro 7 依赖和官方 v7 指南为准。博客当前内容更新频率适合在构建时读取本地 Markdown，继续使用内容集合、模式校验、静态路由和本地图片优化。Astro 官方将构建时集合推荐给相对稳定、重视预渲染和图片处理的内容站点。实时集合适合内容必须即时更新且可以接受请求期开销的情况。
