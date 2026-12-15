@@ -12,10 +12,7 @@ const { title, posts } = Astro.props;
 
 <Site title={title}>
   <div class="wrap page">
-    <SectionHeading
-      title={title}
-      eyebrow={Astro.url.pathname.startsWith('/tag/') ? 'TAG' : 'CATEGORY'}
-    />
+    <SectionHeading title={title} />
     <Results posts={posts} />
   </div>
 </Site>

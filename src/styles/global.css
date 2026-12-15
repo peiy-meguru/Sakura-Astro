@@ -1,6 +1,5 @@
 :root {
   --scene-ink: #fffaf6;
-  --scene-accent: #fff2e5;
   --scene-flower: #ffc6d4;
   --scene-shadow: 0 2px 12px #24132e91, 0 10px 40px #24132e66;
   --scene-edge: #111937ad;
@@ -84,7 +83,6 @@
 }
 :root:has(.scene.active[data-light]) {
   --scene-ink: #132f4a;
-  --scene-accent: #831938;
   --scene-flower: #e34974;
   --scene-hover: #a52d59;
   --scene-shadow: 0 1px 3px #ffffff80, 0 8px 26px #f3ffff59;

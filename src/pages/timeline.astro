@@ -9,7 +9,7 @@ const posts = await published();
 
 <Site title="时光轴">
   <div class="wrap page">
-    <SectionHeading title="时光轴" eyebrow="TIMELINE" />
+    <SectionHeading title="时光轴" />
     <ol>
       {posts.map((post, i) => (
         <li data-reveal="timeline" style={{ '--stagger': `${(i % 4) * 85}ms` }}>

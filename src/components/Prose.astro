@@ -89,8 +89,7 @@ import Lightbox from './Lightbox.astro';
     box-shadow: var(--shadow-lifted);
   }
   .prose :global(blockquote) {
-    padding: 40px 60px 20px;
-    position: relative;
+    padding: clamp(14px, 2vw, 20px) clamp(16px, 3vw, 28px);
     margin-inline: 0;
     border-inline-start: 3px solid color-mix(in srgb, var(--secondary) 52%, transparent);
     border-radius: var(--radius-card);
@@ -99,23 +98,8 @@ import Lightbox from './Lightbox.astro';
       radial-gradient(ellipse 78% 100% at 100% 100%, var(--veil-lagoon), transparent 86%),
       color-mix(in srgb, var(--surface) 72%, transparent);
   }
-  .prose :global(blockquote::before),
-  .prose :global(blockquote::after) {
-    font-family: FontAwesome;
-    position: absolute;
-    color: var(--secondary);
-    font-size: 27px;
-    opacity: 0.65;
-  }
-  .prose :global(blockquote::before) {
-    content: '\f10d';
-    left: 14px;
-    top: 0;
-  }
-  .prose :global(blockquote::after) {
-    content: '\f10e';
-    right: 8px;
-    bottom: 0;
+  .prose :global(blockquote > :last-child) {
+    margin-block-end: 0;
   }
   .prose :global(pre) {
     padding: 16px clamp(12px, 3vw, 20px) 20px;
@@ -189,10 +173,5 @@ import Lightbox from './Lightbox.astro';
   .prose :global(:is(th, td)) {
     border: 1px solid var(--line);
     padding: 6px 14px;
-  }
-  @media (max-width: 600px) {
-    .prose :global(blockquote) {
-      padding: 30px 24px 20px;
-    }
   }
 </style>

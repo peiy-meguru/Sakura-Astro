@@ -22,7 +22,7 @@ const petals = [
 ];
 ---
 
-<section class="hero" aria-label={site.greeting}>
+<section class="hero" aria-labelledby="site-name">
   <div class="stage">
     <div class="art" aria-hidden="true">
       {site.wallpapers.map(({ image, petals, daylight }, index) => (
@@ -57,31 +57,25 @@ const petals = [
       </div>
     </div>
     <div class="intro">
-      <p class="eyebrow" lang="en">
-        {site.greeting}
-      </p>
-      <h1>
+      <h1 id="site-name">
         {site.nameParts.map(({ lang, text }) => (
           <span lang={lang}>{text}</span>
         ))}
       </h1>
       <p class="description">{site.description}</p>
-      <div class="motto">
-        <p lang="en">{site.motto}</p>
-        <div class="shortcuts">
-          {socialLinks.map(({ icon, label, url, color }, index) => (
-            <a
-              href={url}
-              target="_blank"
-              rel="external noopener noreferrer"
-              aria-label={label}
-              title={label}
-              style={{ '--tint': color, '--beat': `${500 + index * 95}ms` }}
-            >
-              <Icon name={icon} />
-            </a>
-          ))}
-        </div>
+      <div class="motto shortcuts" role="group" aria-label="社交链接">
+        {socialLinks.map(({ icon, label, url, color }, index) => (
+          <a
+            href={url}
+            target="_blank"
+            rel="external noopener noreferrer"
+            aria-label={label}
+            title={label}
+            style={{ '--tint': color, '--beat': `${500 + index * 95}ms` }}
+          >
+            <Icon name={icon} />
+          </a>
+        ))}
       </div>
     </div>
     <div class="controls">
@@ -373,29 +367,8 @@ const petals = [
     transition: text-shadow 580ms ease;
     padding: 18px 16px;
   }
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 13px;
-    text-wrap: balance;
-    color: var(--scene-accent);
-    transition: color 620ms ease;
-    font: 600 max(1rem, 16px)/1.4 var(--sans);
-    letter-spacing: 0.16em;
-    animation: intro-title 1.1s var(--ease-arrive) backwards;
-  }
-  .eyebrow::before,
-  .eyebrow::after {
-    content: '';
-    width: clamp(1.4em, 6vw, 2.4em);
-    /* Let the rules yield space to the journal name before the words wrap. */
-    max-width: max(0px, 50% - 5.45em - 13px);
-    border-bottom: 1px solid currentColor;
-    opacity: 0.64;
-  }
   h1 {
-    margin: 0.15em 0 0.23em;
+    margin-bottom: 0.23em;
     font: 650 clamp(64px, min(7.4vw, 12svh), 132px)/1.16 var(--font);
     letter-spacing: 0.005em;
     animation: intro-title 1.42s var(--ease-arrive) 100ms backwards;
@@ -408,12 +381,6 @@ const petals = [
     text-wrap: balance;
     letter-spacing: 0.05em;
     animation: introduce 1.23s var(--ease-arrive) 250ms backwards;
-  }
-  .motto p {
-    margin-top: 8px;
-    font: 500 max(1rem, 16px)/1.6 var(--sans);
-    text-wrap: balance;
-    animation: introduce 1.23s var(--ease-arrive) 370ms backwards;
   }
   @keyframes intro-title {
     from {
@@ -521,15 +488,6 @@ const petals = [
     font: 600 max(1rem, 16px)/1 var(--sans);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.04em;
-    display: flex;
-    align-items: center;
-    gap: 14px;
-  }
-  .scene-label b::after {
-    content: '';
-    width: 35px;
-    border-bottom: 1px solid currentColor;
-    opacity: 0.6;
   }
   .down {
     grid-column: 2;
@@ -706,22 +664,11 @@ const petals = [
     .intro {
       text-align: left;
     }
-    .eyebrow,
-    .shortcuts {
-      justify-content: flex-start;
-    }
-    .eyebrow::after {
-      display: none;
-    }
-    .eyebrow::before {
-      width: 2em;
-      border-bottom-width: 2px;
-      opacity: 1;
-    }
     h1 {
       margin-left: -0.042em;
     }
     .shortcuts {
+      justify-content: flex-start;
       margin-left: -12px;
       gap: 6px;
     }
@@ -751,6 +698,10 @@ const petals = [
     .scene[data-blossoms] > img {
       object-position: 26% center;
     }
+    /* Keep the harbour wires below the portrait title and shortcuts. */
+    .scene[data-light]:not([data-blossoms]) > img {
+      object-position: 76% center;
+    }
     /* Replace the desktop spotlight so the mountains stay visible on tall screens. */
     .scene[data-light]:not([data-blossoms])::after {
       --shore: linear-gradient(transparent 79%, #ebfbffce);
@@ -775,10 +726,6 @@ const petals = [
     .description {
       font-size: clamp(max(1rem, 16px), 3.9vw, 17px);
     }
-    .motto p {
-      max-width: 28ch;
-      margin-inline: auto;
-    }
     .shortcuts {
       margin-top: 16px;
       gap: 6px;
@@ -800,12 +747,8 @@ const petals = [
     .scene-label {
       margin-inline: 2px;
     }
-    .scene-label > span,
-    .scene-label b {
+    .scene-label > span {
       gap: 6px;
-    }
-    .scene-label b::after {
-      width: 12px;
     }
     .down i {
       height: 26px;
@@ -816,9 +759,6 @@ const petals = [
     .scene-label > span {
       letter-spacing: 0.04em;
     }
-    .scene-label b::after {
-      display: none;
-    }
   }
   @container scenes (width < calc(7.6rem + 162px)) {
     .scene-label > span > span {
@@ -828,16 +768,6 @@ const petals = [
       height: 1px;
     }
   }
-  @media (max-width: 360px) {
-    .eyebrow {
-      gap: 8px;
-      letter-spacing: 0.115em;
-    }
-    .eyebrow::before,
-    .eyebrow::after {
-      width: 1em;
-    }
-  }
   @media (max-aspect-ratio: 6/5) and (min-height: 541px) {
     .intro {
       position: relative;
@@ -845,6 +775,9 @@ const petals = [
         top 1050ms var(--ease-glide),
         text-shadow 580ms ease;
       top: 0;
+    }
+    .stage:has(.scene.active[data-light]:not([data-blossoms])) .intro {
+      top: -4svh;
     }
     .stage:has(.scene.active[data-light][data-blossoms]) .intro {
       top: clamp(-14svh, calc(172px - 40svh), 0px);
@@ -912,19 +845,6 @@ const petals = [
     .stage {
       grid-template-columns: min(46%, max(12%, 100% - max(374px, 16rem))) 1fr;
     }
-    .eyebrow {
-      gap: 12px;
-    }
-    .eyebrow::before,
-    .eyebrow::after {
-      width: 1.75em;
-    }
-  }
-  @media (max-height: 580px) and (aspect-ratio > 6/5) and (max-width: 860px) {
-    .motto p {
-      max-width: 33ch;
-      margin-inline: auto;
-    }
   }
   /* The copy moves back toward the centre as the first grid track narrows. */
   @media (max-width: 560px) and (aspect-ratio > 6/5) {
@@ -965,30 +885,21 @@ const petals = [
     .description {
       font-size: max(1rem, 16px);
     }
-    .motto p {
-      margin-top: 2px;
-      font-size: max(1rem, 16px);
-      line-height: 1.35;
-    }
     .shortcuts {
       margin-top: 4px;
     }
   }
-  /* Fit two lines of each caption in a short split-screen window. */
+  /* Keep room for a two-line description in a short window. */
   @media (max-height: 440px) {
     .intro {
       padding-block: 0;
     }
-    .eyebrow,
     .description {
       line-height: clamp(max(1.06em, 22px), 12svh - 17px, 1.4em);
     }
-    .motto p {
-      line-height: clamp(max(1.16em, 22px), 9svh - 4px, 1.35em);
-    }
     h1 {
-      line-height: 1.1;
-      margin-block: 2px;
+      line-height: 1.16;
+      margin-block: 0 8px;
     }
   }
   @media (max-width: 720px) and (max-height: 740px) and (max-aspect-ratio: 6/5) {
@@ -1028,9 +939,6 @@ const petals = [
       clip-path: inset(50%);
       width: 1px;
       height: 1px;
-    }
-    .scene-label b::after {
-      display: none;
     }
   }
 </style>

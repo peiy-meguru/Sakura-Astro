@@ -28,14 +28,13 @@ const first = page.currentPage === 1;
       )}
       {first && (
         <section>
-          <SectionHeading as="h2" title="收藏的片刻" eyebrow="EXPLORE" landscape />
+          <SectionHeading as="h2" title="收藏的片刻" />
           <Featured />
         </section>
       )}
       <SectionHeading
         as={first ? 'h2' : 'h1'}
         title={first ? '最近手记' : `第 ${page.currentPage} 页`}
-        eyebrow="THE JOURNAL"
       />
       <div id="posts" aria-live="polite">
         {page.data.map((post) => (

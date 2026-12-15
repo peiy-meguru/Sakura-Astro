@@ -19,8 +19,6 @@ const nameParts = [
 export const site = {
   name: nameParts.map(({ text }) => text).join(''),
   nameParts,
-  greeting: 'VISUAL JOURNAL',
-  motto: 'Places, images, and moments worth keeping.',
   description: '记录旅行、创作与日常观察。',
   pageSize: 4,
   notice: '',

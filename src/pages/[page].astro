@@ -17,7 +17,7 @@ const { Content } = await render(page);
 
 <Site title={page.data.title} description={page.data.description}>
   <article class="wrap page">
-    <SectionHeading title={page.data.title} eyebrow={page.id === 'about' ? 'ABOUT' : 'PAGES'} />
+    <SectionHeading title={page.data.title} />
     <Prose>
       <Content />
     </Prose>

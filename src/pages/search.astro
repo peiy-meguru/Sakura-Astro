@@ -12,7 +12,7 @@ const searchTextByPost = new Map<string, string>(
 
 <Site title="搜索">
   <div class="wrap page">
-    <SectionHeading title="站内搜索" eyebrow="SEARCH" />
+    <SectionHeading title="站内搜索" />
     <form data-requires-js id="query" action="/search/" role="search">
       <input name="q" type="search" aria-label="关键词" placeholder="搜索文章、分类和标签" />
       <button class="pill primary">搜索</button>
@@ -44,7 +44,7 @@ const searchTextByPost = new Map<string, string>(
       const info = document.querySelector<HTMLElement>('.matches')!;
       info.hidden = false;
       info.querySelector('span')!.textContent = `找到 ${hits} 篇文章`;
-      document.querySelector('main h1 .label')!.textContent =
+      document.querySelector('main h1')!.textContent =
         Array.from(term).length > 24 ? '搜索结果' : `「${term}」`;
     }
     document.querySelector<HTMLElement>('main .empty')!.hidden = hits > 0;

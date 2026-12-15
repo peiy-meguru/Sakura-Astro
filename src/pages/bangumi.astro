@@ -9,7 +9,7 @@ const status = (show: (typeof shows)[number]) =>
 
 <Site title="追番">
   <div class="wrap page wide">
-    <SectionHeading title="追番" eyebrow="WATCHLIST" />
+    <SectionHeading title="追番" />
     <div class="filters" role="group" aria-label="追番状态" hidden>
       {['全部', '在看', '想看', '看过'].map((filter) => (
         <button aria-pressed={filter === '全部'} data-filter={filter}>

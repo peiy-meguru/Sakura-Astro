@@ -8,7 +8,7 @@ import { landscapes } from '@/site';
 
 <Site title="风景集">
   <div class="page wrap wide">
-    <SectionHeading title="风景集" eyebrow="LANDSCAPES" />
+    <SectionHeading title="风景集" />
     <div class="zoomable">
       {landscapes.map(({ image, title }, i) => (
         <a href={image.src} data-reveal="card" style={{ '--stagger': i % 2 ? '120ms' : '0ms' }}>

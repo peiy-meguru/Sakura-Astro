@@ -10,7 +10,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
 
 <Site title="文章归档">
   <section class="wrap page">
-    <SectionHeading title="文章归档" eyebrow="ARCHIVE" />
+    <SectionHeading title="文章归档" />
     <nav data-reveal="filters" aria-label="分类与标签">
       {[...groups(posts, 'category')].map(([label, entries]) => (
         <a href={labelUrl('category', label)}>

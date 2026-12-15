@@ -1,34 +1,16 @@
 ---
-import Coast from './Coast.astro';
-
 interface Props {
   title: string;
-  eyebrow: string;
   as?: 'h1' | 'h2';
-  landscape?: boolean;
 }
-const { title, eyebrow, as: Heading = 'h1', landscape = Heading === 'h1' } = Astro.props;
+const { title, as: Heading = 'h1' } = Astro.props;
 ---
 
 <Heading class="section-heading" data-reveal="heading">
-  <span class="eyebrow" lang="en" aria-hidden="true">
-    {eyebrow}
-  </span>
-  <span class="label">{title}</span>
-  <span class="horizon" aria-hidden="true">
-    {landscape && (
-      <span class="coast">
-        <Coast />
-      </span>
-    )}
-  </span>
+  {title}
 </Heading>
 <style>
   .section-heading {
-    display: grid;
-    grid-template-columns: minmax(0, auto) minmax(24px, 1fr);
-    align-items: center;
-    gap: 9px 30px;
     margin-bottom: clamp(24px, 2.4vw, 38px);
     color: var(--title);
     font: 620 max(1.625rem, clamp(26px, 2.4vw, 36px))/1.36 var(--font);
@@ -38,64 +20,5 @@ const { title, eyebrow, as: Heading = 'h1', landscape = Heading === 'h1' } = Ast
   h1.section-heading {
     font-size: max(1.875rem, clamp(32px, 3.3vw, 48px));
     margin-bottom: clamp(32px, 4vw, 56px);
-  }
-  .eyebrow {
-    grid-column: 1 / -1;
-    color: var(--accent);
-    font: 600 max(1rem, 16px)/1.4 var(--sans);
-    letter-spacing: 0.16em;
-  }
-  .horizon {
-    container-type: inline-size;
-    position: relative;
-  }
-  .coast {
-    width: min(94%, 244px);
-    position: absolute;
-    right: 0;
-    top: 0;
-    transform: translateY(-68%);
-  }
-  @container (width < 104px) {
-    .coast {
-      display: none;
-    }
-  }
-  .horizon::before {
-    display: block;
-    content: '';
-    height: 1px;
-    background: linear-gradient(
-      90deg,
-      var(--lagoon),
-      var(--line) min(18%, 100px),
-      var(--line) 84%,
-      transparent
-    );
-    transform-origin: left;
-  }
-  .section-heading[data-arrival] .horizon::before {
-    animation: draw-line 1320ms var(--ease-expand) 90ms both;
-  }
-  .section-heading[data-arrival='pending'] .horizon::before {
-    animation-play-state: paused;
-  }
-  @supports (animation-trigger: --enter play-once) and
-    (timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%) and (trigger-scope: --enter) {
-    .horizon::before {
-      animation: draw-line 1320ms var(--ease-expand) 90ms both;
-      animation-trigger: --enter play-once;
-    }
-  }
-  @keyframes draw-line {
-    from {
-      transform: scaleX(0);
-    }
-  }
-  @media (max-width: 860px) {
-    .section-heading {
-      column-gap: 22px;
-      row-gap: 6px;
-    }
   }
 </style>
