@@ -2,12 +2,13 @@
 import type { PostHeading } from '@/lib/posts';
 interface Props {
   headings: PostHeading[];
+  hasTrigger: boolean;
 }
-const { headings } = Astro.props;
+const { headings, hasTrigger } = Astro.props;
 ---
 
 <aside>
-  <nav id="article-contents" aria-label="文章目录">
+  <nav id="article-contents" aria-label="文章目录" popover={hasTrigger ? 'auto' : undefined}>
     <div class="head">
       文章目录
       <button
@@ -38,20 +39,6 @@ const { headings } = Astro.props;
     </div>
   </nav>
 </aside>
-<script is:inline>
-  // Choose the native panel before laying out the article, even on a slow module request.
-  {
-    const nav = document.getElementById('article-contents');
-    if ('popover' in nav && document.querySelector('.banner [popovertarget="article-contents"]')) {
-      const compact = matchMedia('(max-width: 1180px)');
-      const place = () => {
-        nav.popover = compact.matches ? 'auto' : null;
-      };
-      compact.addEventListener('change', place);
-      place();
-    }
-  }
-</script>
 <script>
   const contents = document.querySelector<HTMLElement>('#article-contents');
   if (contents) {
@@ -59,6 +46,16 @@ const { headings } = Astro.props;
     const trigger = document.querySelector<HTMLButtonElement>(
       '.banner [popovertarget="article-contents"]',
     );
+    // Start with a native panel in the HTML so slow scripts never shift the article.
+    if (trigger && 'popover' in nav) {
+      const compact = matchMedia('(max-width: 1180px)');
+      const place = () => {
+        const mode = compact.matches ? 'auto' : null;
+        if (nav.popover !== mode) nav.popover = mode;
+      };
+      compact.addEventListener('change', place);
+      place();
+    }
     const chapters = nav.querySelector<HTMLElement>('.chapters')!;
     const entries = Array.from(chapters.querySelectorAll('a')).flatMap((link) => {
       const heading = document.getElementById(link.getAttribute('href')!.slice(1));
@@ -148,6 +145,19 @@ const { headings } = Astro.props;
     top: 108px;
     height: 0;
   }
+  /* Restore the inline list before hydration on wide screens and without JS. */
+  @media (width > 1180px), (scripting: none) {
+    nav:where([popover]) {
+      display: block;
+      inset: auto;
+      margin: 0;
+      padding: 0;
+      height: auto;
+      background: transparent;
+      border: 0;
+      overflow: visible;
+    }
+  }
   nav {
     position: absolute;
     right: calc(100% + 30px);
@@ -164,15 +174,15 @@ const { headings } = Astro.props;
     max-height: min(65dvh, 100dvh - 128px);
     overflow: auto;
     overscroll-behavior: contain;
-    background: linear-gradient(var(--line), var(--line)) right / 1px 100% no-repeat;
   }
   .chapters::after {
     content: '';
     position: absolute;
-    top: -12px;
-    right: 0;
-    width: 3px;
-    height: 24px;
+    top: -4px;
+    right: 2px;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
     background: var(--accent);
     transform: translateY(var(--mark, -24px));
     transition: transform var(--motion-dialog) var(--ease-arrive);
@@ -200,82 +210,86 @@ const { headings } = Astro.props;
       width: auto;
       margin-bottom: 32px;
     }
-    /* Let light dismiss consume the click before a link or photo underneath can open. */
-    aside:has(nav:popover-open)::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-    }
-    nav[popover] {
-      position: fixed;
-      inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0;
-      margin: 0 auto;
-      width: min(440px, 92%);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateY(48px);
-      transition:
-        opacity 380ms ease,
-        transform 420ms ease,
-        overlay 420ms allow-discrete,
-        display 420ms allow-discrete;
-      padding: 12px 20px 20px;
-      border: none;
-      border-radius: var(--radius-card);
-      background: var(--paper) var(--pattern) 0 0 / var(--pattern-size);
-      box-shadow: var(--shadow-lifted);
-      text-align: left;
-    }
-    nav[popover]:popover-open {
-      opacity: 1;
-      pointer-events: auto;
-      transform: none;
-      transition:
-        opacity 460ms ease,
-        transform var(--motion-dialog) var(--ease-arrive);
-    }
-    nav::backdrop {
-      opacity: 0;
-      pointer-events: none;
-      background: linear-gradient(#10263822, #0d253c75);
-      transition:
-        opacity 420ms ease,
-        overlay 420ms allow-discrete,
-        display 420ms allow-discrete;
-    }
-    nav:popover-open::backdrop {
-      opacity: 1;
-    }
-    @starting-style {
-      nav[popover]:popover-open {
-        opacity: 0;
-        transform: translateY(48px);
-      }
-      nav:popover-open::backdrop {
-        opacity: 0;
-      }
-    }
-    nav[popover] .chapters {
-      max-height: min(65dvh, 100dvh - 114px - max(16px, env(safe-area-inset-bottom)));
-    }
-    nav[popover] .head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 6px;
-      font-weight: 650;
-      color: var(--title);
-    }
-    button {
-      display: grid;
-      place-items: center;
-      width: 44px;
-      height: 44px;
-      margin-right: -10px;
-    }
     a {
       padding-block: 11px;
+    }
+  }
+  @media (max-width: 1180px) and (scripting: enabled) {
+    @supports selector(:popover-open) {
+      /* Let light dismiss consume the click before a link or photo underneath can open. */
+      aside:has(nav:popover-open)::before {
+        content: '';
+        position: fixed;
+        inset: 0;
+        z-index: 20;
+      }
+      nav[popover] {
+        position: fixed;
+        inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0;
+        margin: 0 auto;
+        width: min(440px, 92%);
+        opacity: 0;
+        pointer-events: none;
+        transform: translateY(48px);
+        transition:
+          opacity 210ms ease,
+          transform 210ms ease,
+          overlay 210ms allow-discrete,
+          display 210ms allow-discrete;
+        padding: 12px 20px 20px;
+        border: none;
+        border-radius: var(--radius-card);
+        background: var(--paper) var(--pattern) 0 0 / var(--pattern-size);
+        box-shadow: var(--shadow-lifted);
+        text-align: left;
+      }
+      nav[popover]:popover-open {
+        opacity: 1;
+        pointer-events: auto;
+        transform: none;
+        transition:
+          opacity 210ms ease,
+          transform var(--motion-dialog) var(--ease-arrive);
+      }
+      nav::backdrop {
+        opacity: 0;
+        pointer-events: none;
+        background: linear-gradient(#10263822, #0d253c75);
+        transition:
+          opacity 210ms ease,
+          overlay 210ms allow-discrete,
+          display 210ms allow-discrete;
+      }
+      nav:popover-open::backdrop {
+        opacity: 1;
+      }
+      @starting-style {
+        nav[popover]:popover-open {
+          opacity: 0;
+          transform: translateY(48px);
+        }
+        nav:popover-open::backdrop {
+          opacity: 0;
+        }
+      }
+      nav[popover] .chapters {
+        max-height: min(65dvh, 100dvh - 114px - max(16px, env(safe-area-inset-bottom)));
+      }
+      nav[popover] .head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 6px;
+        font-weight: 650;
+        color: var(--title);
+      }
+      button {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        margin-right: -10px;
+      }
     }
   }
 </style>

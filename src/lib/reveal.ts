@@ -10,8 +10,8 @@ const observer =
             observer.unobserve(target);
           }
         },
-        // Account for the initial downward translation of the largest cards.
-        { rootMargin: '46px 0px' },
+        // IntersectionObserver also sees the initial transform. Allow about 60px for the rise.
+        { rootMargin: '160px 0px' },
       )
     : null;
 

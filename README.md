@@ -4,7 +4,9 @@
 
 ![海湾上空的云层，站名上探出一只小白猫](docs/images/home.jpg)
 
-[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [风景集灯箱](docs/images/gallery.jpg) · [手机目录](docs/images/contents.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
+[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [风景集灯箱](docs/images/gallery.jpg) · [手机目录](docs/images/contents.jpg) · [夜间引文](docs/images/quote.png) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
+
+首页沿用 Sakura 的船锚和叶片，正文用成对引号标记引用，目录用圆点定位。滚动时，图文在到达视口前开始回弹，全程保持清晰。卡片入场用 520ms，栏目下划线在页内用 500ms 跟随，跨页时用 920ms 从原位置移到目标栏目。
 
 ## 快速开始
 

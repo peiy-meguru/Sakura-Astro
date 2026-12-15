@@ -23,13 +23,13 @@ const { size = 22 } = Astro.props;
     flex: none;
     transition: translate var(--motion-dialog) var(--ease-spring);
   }
-  :global(a[rel~='external']) > svg {
+  :global(a[rel~='external']) svg {
     rotate: -45deg;
   }
-  :global(a:is(:hover, :focus-visible)) > svg {
-    translate: 6px;
+  :global(a:is(:hover, :focus-visible)) svg {
+    translate: 8px;
   }
-  :global(a[rel~='external']:is(:hover, :focus-visible)) > svg {
-    translate: 5px -5px;
+  :global(a[rel~='external']:is(:hover, :focus-visible)) svg {
+    translate: 7px -7px;
   }
 </style>

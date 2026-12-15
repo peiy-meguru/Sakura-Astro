@@ -1,5 +1,5 @@
 /* Only the selected entry leaves the page snapshot. */
-[data-sharing] > :is(a, .backdrop, .cover, .photo),
+[data-sharing] :is(.backdrop, .cover, .photo),
 [data-sharing] :is(h1, h2, h3, .title) {
   view-transition-name: var(--view-transition-name);
 }
@@ -16,7 +16,7 @@
 ::view-transition-group(nav-underline) {
   z-index: 4;
   animation-duration: 920ms;
-  animation-timing-function: var(--ease-spring);
+  animation-timing-function: var(--ease-nav);
 }
 ::view-transition-group(root) {
   --distance: 42px;
@@ -83,15 +83,15 @@
 /* Preserve the entire artwork inside a moving crop. The card and banner
    each keep their own focal point while the frame changes shape. */
 @supports (view-transition-group: contain) and selector(::view-transition-group-children(photo)) {
-  [data-sharing] > :is(a, .cover, .photo) {
+  [data-sharing] > :is(.cover, .photo) {
     position: relative;
   }
-  [data-sharing] > :is(a, .backdrop, .cover, .photo):has(> img[data-art]) {
+  [data-sharing] :is(.backdrop, .cover, .photo):has(> img[data-art]) {
     container-type: size;
     view-transition-group: contain;
     overflow: clip;
   }
-  [data-sharing] > :is(a, .backdrop, .cover, .photo) > img[data-art] {
+  [data-sharing] :is(.backdrop, .cover, .photo) > img[data-art] {
     position: absolute;
     max-width: none;
     width: calc(max(100cqw, 100cqh * var(--photo-aspect)) * var(--photo-zoom, 1));

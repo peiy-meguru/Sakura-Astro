@@ -89,14 +89,51 @@ import Lightbox from './Lightbox.astro';
     box-shadow: var(--shadow-lifted);
   }
   .prose :global(blockquote) {
-    padding: clamp(14px, 2vw, 20px) clamp(16px, 3vw, 28px);
+    position: relative;
+    padding: 1.05em clamp(2.1em, 5vw, 3.1em);
     margin-inline: 0;
-    border-inline-start: 3px solid color-mix(in srgb, var(--secondary) 52%, transparent);
     border-radius: var(--radius-card);
     background:
       radial-gradient(ellipse 86% 100% at 0% 0%, var(--veil-rose), transparent 82%),
       radial-gradient(ellipse 78% 100% at 100% 100%, var(--veil-lagoon), transparent 86%),
       color-mix(in srgb, var(--surface) 72%, transparent);
+  }
+  .prose :global(blockquote)::before,
+  .prose :global(blockquote)::after {
+    position: absolute;
+    font: normal 1.15em/1 FontAwesome;
+    opacity: 0.72;
+  }
+  .prose :global(blockquote)::before {
+    content: '\f10d' / '';
+    top: 0.62em;
+    left: 0.55em;
+    color: var(--coral);
+  }
+  .prose :global(blockquote)::after {
+    content: '\f10e' / '';
+    bottom: 0.62em;
+    right: 0.55em;
+    color: var(--secondary);
+  }
+  @media (max-width: 380px) {
+    .prose :global(blockquote) {
+      padding: 1.45em 1.5em;
+    }
+    .prose :global(blockquote)::before {
+      top: 0.46em;
+      left: 0.38em;
+    }
+    .prose :global(blockquote)::after {
+      bottom: 0.46em;
+      right: 0.38em;
+    }
+  }
+  .prose :global(blockquote p:has(wbr)) {
+    word-break: keep-all;
+  }
+  .prose :global(blockquote p) {
+    text-wrap: balance;
   }
   .prose :global(blockquote > :last-child) {
     margin-block-end: 0;

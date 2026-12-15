@@ -7,67 +7,49 @@
 }
 @keyframes card-arrive {
   from {
-    opacity: 0.28;
-    translate: 0 46px;
-    scale: 0.968;
+    translate: 0 56px;
+    scale: 0.958;
   }
   to {
-    opacity: 1;
     translate: none;
     scale: none;
   }
 }
 @keyframes result-arrive {
   from {
-    opacity: 0.24;
-    translate: 0 32px;
+    translate: 0 38px;
   }
   to {
-    opacity: 1;
     translate: none;
   }
 }
 @keyframes timeline-arrive {
   from {
-    opacity: 0.28;
-    translate: -20px 26px;
+    translate: -26px 34px;
   }
   to {
-    opacity: 1;
     translate: none;
   }
 }
-/* Ignore header scroll-padding and include the 46px rise above the viewport on fast jumps. */
-@supports (animation-timeline: view(-46px 0px)) and (animation-range: entry 0% entry 60%) {
-  :where([data-reveal], .prose img, .prose blockquote) {
-    animation: var(--arrival, result-arrive) linear both;
-    animation-duration: auto;
-    animation-timeline: view(-46px 0px);
-    animation-range: entry 0% entry 60%;
-  }
-}
-/* Start the same timed spring when an observer signals entry. */
+/* Start before the edge. A jump or a paused scroll must never dim the content.
+   Without either trigger mechanism, leave everything at its resting position. */
 :where([data-arrival]) {
-  animation: var(--arrival, result-arrive) var(--motion-reveal) var(--ease-arrive)
+  animation: var(--arrival, result-arrive) var(--motion-reveal) var(--ease-spring)
     var(--stagger, 0ms) backwards;
-  animation-timeline: auto;
-  animation-range: normal;
 }
 :where([data-arrival='pending']) {
   animation-play-state: paused;
 }
 @supports (animation-trigger: --enter play-once) and
-  (timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%) and (trigger-scope: --enter) {
+  (timeline-trigger: --enter view(-160px -100px) entry 0% exit 100%) and (trigger-scope: --enter) {
   :root {
     --native-reveal: 1;
   }
   :where([data-reveal], .prose img, .prose blockquote) {
     trigger-scope: --enter;
-    timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%;
-    animation: var(--arrival, result-arrive) var(--motion-reveal) var(--ease-arrive)
+    timeline-trigger: --enter view(-160px -100px) entry 0% exit 100%;
+    animation: var(--arrival, result-arrive) var(--motion-reveal) var(--ease-spring)
       var(--stagger, 0ms) backwards;
-    animation-timeline: auto;
-    animation-range: normal;
     animation-trigger: --enter play-once;
   }
 }

@@ -15,7 +15,7 @@ const searchTextByPost = new Map<string, string>(
     <SectionHeading title="站内搜索" />
     <form data-requires-js id="query" action="/search/" role="search">
       <input name="q" type="search" aria-label="关键词" placeholder="搜索文章、分类和标签" />
-      <button class="pill primary">搜索</button>
+      <button class="pill primary lift">搜索</button>
     </form>
     <div class="matches" hidden>
       <span role="status"></span>
@@ -64,8 +64,8 @@ const searchTextByPost = new Map<string, string>(
     background-color: color-mix(in srgb, var(--surface) 78%, transparent);
     border-color: color-mix(in srgb, var(--secondary) 56%, var(--line));
     transition:
-      background-color 0.36s,
-      border-color 0.36s,
+      background-color 190ms,
+      border-color 190ms,
       box-shadow var(--motion-touch);
   }
   input:is(:hover, :focus-visible) {

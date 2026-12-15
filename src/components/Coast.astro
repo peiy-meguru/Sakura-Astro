@@ -45,8 +45,8 @@
   .night {
     transform-origin: 216px 32px;
     transition:
-      opacity 600ms ease,
-      transform 1080ms var(--ease-arrive);
+      opacity 210ms ease,
+      transform var(--motion-dialog) var(--ease-spring);
   }
   .night,
   :global([data-paper='night']) .day {
@@ -58,7 +58,7 @@
     transform: none;
   }
   svg > path {
-    transition: fill 720ms ease;
+    transition: fill 310ms ease;
   }
   :global([data-paper='night']) .far {
     fill: #6492b1;

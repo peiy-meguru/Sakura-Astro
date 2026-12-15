@@ -11,7 +11,7 @@ import { landscapes } from '@/site';
     <SectionHeading title="风景集" />
     <div class="zoomable">
       {landscapes.map(({ image, title }, i) => (
-        <a href={image.src} data-reveal="card" style={{ '--stagger': i % 2 ? '120ms' : '0ms' }}>
+        <a href={image.src} data-reveal="card" style={{ '--stagger': i % 2 ? '28ms' : '0ms' }}>
           <div class="frame">
             <Image
               src={image}
@@ -55,9 +55,7 @@ import { landscapes } from '@/site';
     align-items: center;
     cursor: zoom-in;
     color: var(--title);
-    transition:
-      color 420ms ease,
-      transform 820ms var(--ease-arrive);
+    transition: color 210ms ease;
   }
   .frame {
     position: relative;
@@ -67,7 +65,9 @@ import { landscapes } from '@/site';
     border-radius: var(--radius-card);
     background: var(--soft);
     box-shadow: var(--shadow);
-    transition: box-shadow 600ms ease;
+    transition:
+      box-shadow 280ms ease,
+      transform var(--motion-dialog) var(--ease-spring);
   }
   a:nth-child(4n + 1),
   a:nth-child(4n) {
@@ -79,27 +79,30 @@ import { landscapes } from '@/site';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 1540ms var(--ease-expand);
+    transition: transform var(--motion-zoom) var(--ease-expand);
   }
   a:is(:hover, :focus-visible) {
-    transform: translateY(-6px);
     color: var(--secondary);
+  }
+  a:is(:hover, :focus-visible) :is(.frame, span) {
+    transform: translateY(-8px);
   }
   a:is(:hover, :focus-visible) .frame {
     box-shadow: var(--shadow-lifted);
   }
   a:is(:hover, :focus-visible) img {
-    transform: scale(1.085);
+    transform: scale(1.11);
   }
   svg {
     color: var(--secondary);
     height: 20px;
-    transition: transform 740ms var(--ease-spring);
+    transition: transform var(--motion-dialog) var(--ease-spring);
   }
   a:is(:hover, :focus-visible) svg {
-    transform: scale(1.26) rotate(-8deg);
+    transform: translateY(-8px) scale(1.3) rotate(-13deg);
   }
   span {
+    transition: transform var(--motion-dialog) var(--ease-spring);
     display: flex;
     align-items: center;
     gap: 15px;

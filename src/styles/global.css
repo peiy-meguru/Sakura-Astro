@@ -55,12 +55,14 @@
   --shadow-lifted:
     0 2px 3px -1px #163e5524, 0 15px 24px -11px #174f7542, 0 36px 62px -26px #266f9654;
   --shadow-ambient: inset 0 1px 0 #ffffff52, 0 1px 0 #15395412, 0 11px 23px -15px #30698f45;
-  --ease-spring: cubic-bezier(0.3, 1.45, 0.42, 1);
+  --ease-spring: cubic-bezier(0.24, 1.64, 0.4, 1);
+  --ease-nav: cubic-bezier(0.3, 1.45, 0.42, 1);
   --ease-arrive: cubic-bezier(0.28, 1.28, 0.45, 1);
   --ease-glide: cubic-bezier(0.22, 0.82, 0.28, 1);
-  --motion-touch: 560ms;
-  --motion-dialog: 780ms;
-  --motion-reveal: 1080ms;
+  --motion-touch: 340ms;
+  --motion-dialog: 420ms;
+  --motion-reveal: 520ms;
+  --motion-zoom: 580ms;
   --motion-page: 1060ms;
   --motion-photo: 1220ms;
   --ease-expand: cubic-bezier(0.35, 0.05, 0.18, 1);
@@ -202,24 +204,24 @@ button {
   color: inherit;
   text-decoration: none;
   transition:
-    color 0.36s ease,
-    background-color 0.36s ease;
+    color 190ms ease,
+    background-color 190ms ease;
 }
 button,
 summary,
 .pill {
   transition:
-    color 0.36s ease,
-    background-color 0.36s ease,
-    border-color 0.36s ease,
-    box-shadow 0.44s ease,
+    color 190ms ease,
+    background-color 190ms ease,
+    border-color 190ms ease,
+    box-shadow 270ms ease,
     transform var(--motion-touch) var(--ease-spring);
 }
 button:active,
 summary:active,
 .pill:active {
-  transform: scale(0.95);
-  transition-duration: 140ms;
+  transform: scale(0.925);
+  transition-duration: 100ms;
 }
 a:hover,
 button:hover {
@@ -267,25 +269,25 @@ dialog {
   pointer-events: none;
   transform: var(--closed-position, none);
   transition:
-    opacity 380ms ease,
-    transform 420ms ease,
-    overlay 420ms allow-discrete,
-    display 420ms allow-discrete;
+    opacity 210ms ease,
+    transform 210ms ease,
+    overlay 210ms allow-discrete,
+    display 210ms allow-discrete;
 }
 dialog[open] {
   opacity: 1;
   pointer-events: auto;
   transform: none;
   transition:
-    opacity 460ms ease,
+    opacity 210ms ease,
     transform var(--motion-dialog) var(--ease-arrive);
 }
 dialog::backdrop {
   background-color: rgb(21 19 38 / 0%);
   transition:
-    background-color 420ms ease,
-    overlay 420ms allow-discrete,
-    display 420ms allow-discrete;
+    background-color 210ms ease,
+    overlay 210ms allow-discrete,
+    display 210ms allow-discrete;
   pointer-events: none;
 }
 dialog[open]::backdrop {
@@ -310,9 +312,9 @@ dialog[open]::backdrop {
     overflow: clip;
     opacity: 0;
     transition:
-      height 620ms var(--ease-arrive),
-      opacity 380ms ease,
-      content-visibility 620ms allow-discrete;
+      height 380ms var(--ease-arrive),
+      opacity 210ms ease,
+      content-visibility 210ms allow-discrete;
   }
   details[open]::details-content {
     height: auto;
@@ -344,6 +346,24 @@ main:has(> .page),
 .wrap.wide {
   width: min(100% - 2 * var(--gutter), 1060px);
 }
+/* The lower edge moves in the opposite direction so the entire resting area stays clickable. */
+.lift {
+  position: relative;
+  --lift: 3px;
+}
+.lift::before {
+  content: '';
+  position: absolute;
+  inset: auto 0 -1px;
+  height: calc(1.25 * var(--lift));
+  transition: inherit;
+}
+.lift:is(:hover, :focus-visible) {
+  transform: translateY(calc(-1 * var(--lift)));
+}
+.lift:is(:hover, :focus-visible)::before {
+  transform: translateY(var(--lift));
+}
 .pill {
   display: inline-block;
   border: 1px solid var(--line);
@@ -356,6 +376,7 @@ main:has(> .page),
   color: var(--secondary);
 }
 .pill.primary {
+  --lift: 6px;
   background: var(--secondary);
   border-color: var(--secondary);
   color: var(--surface);
@@ -364,11 +385,10 @@ main:has(> .page),
 .pill.primary:is(:hover, :focus-visible) {
   background: var(--accent);
   border-color: var(--accent);
-  transform: translateY(-4px);
   box-shadow: var(--shadow-lifted);
 }
 .pill.primary:active {
-  transform: scale(0.96);
+  transform: scale(0.93);
 }
 .empty {
   text-align: center;
@@ -431,6 +451,29 @@ main:has(> .page),
       1
     );
     --ease-spring: linear(
+      0,
+      0.09,
+      0.299,
+      0.549,
+      0.783,
+      0.967,
+      1.09,
+      1.152,
+      1.166,
+      1.148,
+      1.111,
+      1.069,
+      1.031,
+      1.002,
+      0.983,
+      0.974,
+      0.972,
+      0.976,
+      0.982,
+      0.989,
+      1
+    );
+    --ease-nav: linear(
       0,
       0.07,
       0.235,

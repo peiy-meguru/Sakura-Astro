@@ -11,7 +11,7 @@ const papers = [
 ];
 ---
 
-<a href="#top" class="back-top" aria-label="返回顶部">
+<a href="#top" class="back-top lift" aria-label="返回顶部">
   <svg
     width="24"
     height="24"
@@ -107,6 +107,7 @@ const papers = [
 </script>
 <style>
   .back-top {
+    --lift: 6px;
     position: fixed;
     right: calc(var(--gutter) - 10px);
     width: 46px;
@@ -118,13 +119,13 @@ const papers = [
     bottom: calc(var(--controls-bottom) + 60px);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(38px) scale(0.8);
+    transform: translateY(46px) scale(0.74);
     transition:
-      transform 920ms var(--ease-arrive),
-      opacity 480ms ease,
-      color 360ms ease,
-      box-shadow 440ms ease,
-      visibility 480ms;
+      transform var(--motion-dialog) var(--ease-spring),
+      opacity 210ms ease,
+      color 210ms ease,
+      box-shadow 280ms ease,
+      visibility 210ms;
     z-index: 6;
   }
   .back-top[data-shown],
@@ -134,10 +135,10 @@ const papers = [
     transform: none;
   }
   .back-top svg {
-    transition: transform 680ms var(--ease-spring);
+    transition: transform var(--motion-dialog) var(--ease-spring);
   }
   .back-top:is(:hover, :focus-visible) {
-    transform: translateY(-4px);
+    transform: translateY(calc(-1 * var(--lift)));
     color: var(--secondary);
     box-shadow: var(--shadow-lifted);
   }
@@ -170,10 +171,10 @@ const papers = [
     display: none;
   }
   summary svg {
-    transition: transform 900ms var(--ease-arrive);
+    transition: transform var(--motion-dialog) var(--ease-spring);
   }
   summary:hover svg {
-    transform: rotate(-35deg);
+    transform: rotate(-48deg);
   }
   details[open] summary svg {
     transform: rotate(180deg);
@@ -308,14 +309,14 @@ const papers = [
         var(--shadow-lifted),
         0 0 0 1px color-mix(in srgb, var(--line) 65%, transparent);
       transform-origin: 78% top;
-      animation: unfold 690ms var(--ease-arrive) both;
+      animation: unfold 360ms var(--ease-spring) both;
     }
     details::details-content {
       overflow: visible;
     }
     @keyframes unfold {
       from {
-        transform: translateY(-9px) scale(0.93);
+        transform: translateY(-14px) scale(0.9);
         opacity: 0;
       }
     }

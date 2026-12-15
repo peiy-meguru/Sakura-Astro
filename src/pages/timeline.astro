@@ -12,7 +12,7 @@ const posts = await published();
     <SectionHeading title="时光轴" />
     <ol>
       {posts.map((post, i) => (
-        <li data-reveal="timeline" style={{ '--stagger': `${(i % 4) * 85}ms` }}>
+        <li data-reveal="timeline" style={{ '--stagger': `${(i % 4) * 18}ms` }}>
           <time datetime={post.date}>{formatPostDate(post.date)}</time>
           <a
             class="entry"
@@ -51,7 +51,6 @@ const posts = await published();
     margin: 0 0 0 var(--axis);
     list-style: none;
     padding: 0;
-    border-left: 1px solid var(--line);
   }
   li {
     padding: 0 0 42px var(--inset);
@@ -76,41 +75,41 @@ const posts = await published();
     border-radius: var(--radius-small);
     box-shadow: var(--shadow-ambient);
     transition:
-      transform 920ms var(--ease-arrive),
-      box-shadow 640ms ease;
+      transform var(--motion-dialog) var(--ease-spring),
+      box-shadow 280ms ease;
   }
   .cover :global(img) {
-    transition: transform 1.25s var(--ease-glide);
+    transition: transform var(--motion-zoom) var(--ease-expand);
   }
   li:is(:hover, :focus-within) .cover {
-    transform: translateY(-4px);
+    transform: translateY(-7px);
     box-shadow: var(--shadow-lifted);
   }
   li:is(:hover, :focus-within) .cover :global(img) {
-    transform: scale(1.06);
+    transform: scale(1.1);
   }
   li::before {
     content: '';
     position: absolute;
     top: 8px;
-    left: -7.5px;
+    left: -7px;
     width: 14px;
     height: 14px;
     background: var(--surface);
     border: 2px solid var(--accent);
     border-radius: 50%;
     transition:
-      background-color 0.38s ease,
-      transform 760ms var(--ease-spring);
+      background-color 190ms ease,
+      transform var(--motion-dialog) var(--ease-spring);
   }
   li:is(:hover, :focus-within)::before {
     background: var(--accent);
-    transform: scale(1.3);
+    transform: scale(1.46);
   }
   li a h2 {
     transition:
-      color 0.38s ease,
-      transform 810ms var(--ease-arrive);
+      color 190ms ease,
+      transform var(--motion-dialog) var(--ease-spring);
   }
   li a:is(:hover, :focus-visible) h2 {
     color: var(--accent);
@@ -148,20 +147,9 @@ const posts = await published();
     gap: 12px;
     min-height: 44px;
     margin-left: var(--axis);
-    padding-left: calc(var(--inset) + 1px);
+    padding-left: var(--inset);
     font-weight: 600;
     color: var(--secondary);
-  }
-  .end::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0;
-    width: calc(var(--inset) - 10px);
-    height: 50%;
-    border: solid var(--line);
-    border-width: 0 0 1px 1px;
-    border-bottom-left-radius: var(--radius-small);
   }
   @media (max-width: 600px) {
     .page {

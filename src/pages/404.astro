@@ -24,10 +24,10 @@ import Icon from '@/components/Icon.astro';
     </div>
     <p>找不到这个页面</p>
     <nav>
-      <a class="pill" id="back" href="/archive/">
+      <a class="pill lift" id="back" href="/archive/">
         浏览归档
       </a>
-      <a class="pill primary" href="/">
+      <a class="pill primary lift" href="/">
         返回首页
       </a>
     </nav>
@@ -86,12 +86,12 @@ import Icon from '@/components/Icon.astro';
   .bay {
     width: min(92vw, 72svh, 560px);
     margin: max(-4vw, -3svh, -20px) auto 0;
-    animation: appear var(--motion-reveal) var(--ease-arrive) 130ms both;
+    animation: appear var(--motion-reveal) var(--ease-arrive) 48ms both;
   }
   @keyframes appear {
     from {
       opacity: 0;
-      transform: translateY(24px);
+      transform: translateY(34px);
     }
   }
   @keyframes find-north {
@@ -137,7 +137,6 @@ import Icon from '@/components/Icon.astro';
   #back:is(:hover, :focus-visible) {
     background: var(--surface);
     box-shadow: var(--shadow);
-    transform: translateY(-3px);
   }
   form {
     width: min(100%, 328px);

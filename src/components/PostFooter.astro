@@ -14,15 +14,17 @@ const { post, newer, older } = Astro.props;
   {post.tags.length > 0 && (
     <p class="tags">
       {post.tags.map((tag) => (
-        <a href={labelUrl('tag', tag)}>#{tag}</a>
+        <a class="lift" href={labelUrl('tag', tag)}>
+          #{tag}
+        </a>
       ))}
     </p>
   )}
   <div data-requires-js>
-    <button id="share">
+    <button class="lift" id="share">
       <Icon name="share-alt" /> <span aria-live="polite">复制链接</span>
     </button>
-    <button id="like" aria-pressed="false" aria-label="喜欢这篇文章">
+    <button class="lift" id="like" aria-pressed="false" aria-label="喜欢这篇文章">
       <Icon name="heart" /> <span>0</span>
     </button>
   </div>
@@ -146,11 +148,10 @@ const { post, newer, older } = Astro.props;
     padding-block: 10px;
     overflow-wrap: anywhere;
     transition:
-      color 360ms ease,
+      color 210ms ease,
       transform var(--motion-touch) var(--ease-spring);
   }
   .tags a:is(:hover, :focus-visible) {
-    transform: translateY(-3px);
     color: var(--accent);
   }
   .actions div {
@@ -159,6 +160,7 @@ const { post, newer, older } = Astro.props;
     max-width: 100%;
   }
   button {
+    scroll-margin-block: 12px;
     gap: 8px;
   }
   /* Keep the row stable for the eight-character manual copy hint. */
@@ -205,14 +207,14 @@ const { post, newer, older } = Astro.props;
     overflow: clip;
     box-shadow: var(--shadow);
     transition:
-      transform 940ms var(--ease-arrive),
-      box-shadow 740ms ease;
+      transform var(--motion-dialog) var(--ease-spring),
+      box-shadow 280ms ease;
   }
   .photo :global(img) {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 1380ms var(--ease-expand);
+    transition: transform var(--motion-zoom) var(--ease-expand);
   }
   nav small {
     display: flex;
@@ -229,33 +231,30 @@ const { post, newer, older } = Astro.props;
     flex-direction: row-reverse;
   }
   nav small :global(i) {
-    transition: transform 840ms var(--ease-spring);
+    transition: transform var(--motion-dialog) var(--ease-spring);
   }
   nav a:is(:hover, :focus-visible) .photo {
-    transform: translateY(-5px);
+    transform: translateY(-7px);
     box-shadow: var(--shadow-lifted);
   }
   nav a:is(:hover, :focus-visible) :global(img) {
-    transform: scale(1.06);
+    transform: scale(1.1);
   }
   nav a:is(:hover, :focus-visible) :global(i) {
-    transform: translateX(-5px);
+    transform: translateX(-8px);
   }
   .newer:is(:hover, :focus-visible) :global(i) {
-    transform: translateX(5px);
+    transform: translateX(8px);
   }
   button {
     min-width: 44px;
     min-height: 44px;
   }
-  button:is(:hover, :focus-visible) {
-    transform: translateY(-3px);
-  }
   #like :global(i) {
     display: inline-block;
   }
   #like[aria-pressed='true'] :global(i) {
-    animation: like-pop 960ms both;
+    animation: like-pop 490ms both;
   }
   @keyframes like-pop {
     from {
@@ -263,7 +262,7 @@ const { post, newer, older } = Astro.props;
       animation-timing-function: var(--ease-glide);
     }
     34% {
-      transform: translateY(-5px) scale(1.65) rotate(10deg);
+      transform: translateY(-7px) scale(1.78) rotate(10deg);
       animation-timing-function: var(--ease-spring);
     }
     100% {
@@ -313,12 +312,11 @@ const { post, newer, older } = Astro.props;
   }
   li {
     overflow-wrap: anywhere;
-    padding: 12px 18px;
-    border-inline-start: 2px solid var(--lagoon);
-    background: linear-gradient(110deg, var(--veil-lagoon), transparent 85%);
+    padding: 12px 0;
   }
   li + li {
-    margin-top: 16px;
+    border-top: 1px dashed var(--line);
+    padding-top: 18px;
   }
   details[open] ul {
     animation: comments-arrive var(--motion-dialog) var(--ease-arrive) backwards;
@@ -326,7 +324,7 @@ const { post, newer, older } = Astro.props;
   @keyframes comments-arrive {
     from {
       opacity: 0;
-      transform: translateY(-14px);
+      transform: translateY(-20px);
     }
   }
   @media (max-width: 620px) {

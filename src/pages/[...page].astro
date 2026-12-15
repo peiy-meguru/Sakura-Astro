@@ -28,12 +28,13 @@ const first = page.currentPage === 1;
       )}
       {first && (
         <section>
-          <SectionHeading as="h2" title="收藏的片刻" />
+          <SectionHeading as="h2" icon="anchor" title="收藏的片刻" />
           <Featured />
         </section>
       )}
       <SectionHeading
         as={first ? 'h2' : 'h1'}
+        icon={first ? 'envira' : undefined}
         title={first ? '最近手记' : `第 ${page.currentPage} 页`}
       />
       <div id="posts" aria-live="polite">
@@ -97,7 +98,8 @@ const first = page.currentPage === 1;
     scroll-margin-top: calc(-1 * var(--bar));
   }
   aside {
-    border-left: 3px solid var(--accent);
+    background: var(--dawn);
+    border-block: 1px dashed var(--line);
     padding: 12px 20px;
     margin-bottom: 45px;
     color: var(--body);

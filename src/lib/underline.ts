@@ -1,15 +1,23 @@
 // Both ends travel together, with a faster leading edge. Sample the two springs once.
-const frames = Array.from({ length: 57 }, (_, i) => {
-  const t = i / 56;
-  const spring = (speed: number) => {
-    const x = speed * t;
-    return t === 1 ? 1 : 1 - Math.exp(-0.73 * x) * (Math.cos(x) + 0.73 * Math.sin(x));
-  };
-  return { front: spring(11), back: spring(7.5) };
-});
+function springFrames(damping: number) {
+  return Array.from({ length: 57 }, (_, i) => {
+    const t = i / 56;
+    const spring = (speed: number) => {
+      const x = speed * t;
+      return t === 1 ? 1 : 1 - Math.exp(-damping * x) * (Math.cos(x) + damping * Math.sin(x));
+    };
+    return { front: spring(11), back: spring(7.5) };
+  });
+}
+const navigation = springFrames(0.73);
+const feedback = springFrames(0.61);
 
 // Bound the stretch on long jumps. Both ends start exactly at the interrupted shape.
-function travelFrames(from: Pick<DOMRect, 'x' | 'width'>, to: Pick<DOMRect, 'x' | 'width'>) {
+function travelFrames(
+  frames: typeof navigation,
+  from: Pick<DOMRect, 'x' | 'width'>,
+  to: Pick<DOMRect, 'x' | 'width'>,
+) {
   const dx = from.x - to.x;
   const dw = from.width - to.width;
   const travel = Math.min(110, Math.abs(dx));
@@ -40,9 +48,9 @@ export function springNavigation() {
   });
   if (!from.width || !to.width) return;
   effect.setKeyframes(
-    travelFrames(from, to).map(({ x, width }, i) => {
+    travelFrames(navigation, from, to).map(({ x, width }, i) => {
       // The compact mast sits a few pixels higher after scrolling.
-      const y = from.y + (to.y - from.y) * frames[i].back;
+      const y = from.y + (to.y - from.y) * navigation[i].back;
       return { width: width + 'px', transform: 'translate(' + x + 'px,' + y + 'px)' };
     }),
   );
@@ -69,10 +77,10 @@ export function underline(track: HTMLElement, initial: HTMLElement | null) {
     if (!animate || !old.width) return;
     if (Math.abs(old.x - box.x) < 0.1 && Math.abs(old.width - box.width) < 0.1) return;
     animation = marker.animate(
-      travelFrames(old, box).map(({ x, width }) => ({
+      travelFrames(feedback, old, box).map(({ x, width }) => ({
         transform: 'translateX(' + (x - box.x) + 'px) scaleX(' + width / box.width + ')',
       })),
-      { duration: 920 },
+      { duration: 500 },
     );
   }
 

@@ -1,12 +1,15 @@
 ---
+import Icon from './Icon.astro';
 interface Props {
   title: string;
+  icon?: 'anchor' | 'envira';
   as?: 'h1' | 'h2';
 }
-const { title, as: Heading = 'h1' } = Astro.props;
+const { title, icon, as: Heading = 'h1' } = Astro.props;
 ---
 
 <Heading class="section-heading" data-reveal="heading">
+  {icon && <Icon name={icon} />}
   {title}
 </Heading>
 <style>
@@ -16,6 +19,15 @@ const { title, as: Heading = 'h1' } = Astro.props;
     font: 620 max(1.625rem, clamp(26px, 2.4vw, 36px))/1.36 var(--font);
     letter-spacing: 0.025em;
     overflow-wrap: anywhere;
+  }
+  .section-heading :global(.fa) {
+    font-size: max(1rem, 0.72em);
+    margin-inline-end: 0.45em;
+    color: var(--secondary);
+    vertical-align: 0.08em;
+  }
+  .section-heading :global(.fa-anchor) {
+    color: var(--coral);
   }
   h1.section-heading {
     font-size: max(1.875rem, clamp(32px, 3.3vw, 48px));

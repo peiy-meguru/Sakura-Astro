@@ -70,7 +70,7 @@ const hasContents = body.headings.length > 1;
         </>
       )}
     </header>
-    {hasContents && <ArticleContents headings={body.headings} />}
+    {hasContents && <ArticleContents headings={body.headings} hasTrigger={format !== 'status'} />}
     <Prose>{Content ? <Content /> : <div set:html={html ?? ''} />}</Prose>
   </article>
   <div class="wrap">
@@ -123,8 +123,9 @@ const hasContents = body.headings.length > 1;
     }
   }
   .status :global(.prose) {
-    padding: 18px 24px 0;
-    border-left: 3px solid var(--accent);
-    background: var(--surface);
+    padding: 20px clamp(16px, 4vw, 30px) 2px;
+    border-radius: var(--radius-card);
+    background: var(--dawn), var(--surface);
+    box-shadow: var(--shadow-ambient);
   }
 </style>

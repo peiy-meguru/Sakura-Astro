@@ -197,12 +197,12 @@ const section = extras.some(({ url }) => path === url)
     color: var(--title);
     background: var(--paper);
     transition:
-      transform 760ms var(--ease-arrive),
-      height 680ms var(--ease-arrive),
-      color 440ms ease,
-      background-color 480ms ease,
-      box-shadow 480ms ease,
-      text-shadow 480ms ease;
+      transform var(--motion-dialog) var(--ease-arrive),
+      height 360ms var(--ease-arrive),
+      color 210ms ease,
+      background-color 210ms ease,
+      box-shadow 280ms ease,
+      text-shadow 210ms ease;
   }
   .mast[data-away]:not(:focus-within, :has(details[open])) {
     transform: translateY(calc(-100% - 14px));
@@ -260,11 +260,11 @@ const section = extras.some(({ url }) => path === url)
     color: var(--brand-tint, var(--accent));
     margin-right: 12px;
     transition:
-      transform 1.08s var(--ease-arrive),
-      color 440ms ease;
+      transform var(--motion-dialog) var(--ease-spring),
+      color 210ms ease;
   }
   .brand:is(:hover, :focus-visible) :global(svg) {
-    transform: rotate(72deg) scale(1.12);
+    transform: rotate(90deg) scale(1.18);
   }
   .mast nav {
     position: relative;
@@ -284,11 +284,11 @@ const section = extras.some(({ url }) => path === url)
     width: 44px;
     margin-inline: -8px -11px;
     transition:
-      transform 680ms var(--ease-spring),
-      color 360ms ease;
+      transform var(--motion-dialog) var(--ease-spring),
+      color 210ms ease;
   }
   .search-link:is(:hover, :focus-visible) {
-    transform: rotate(-12deg) scale(1.15);
+    transform: rotate(-17deg) scale(1.18);
   }
   .mast a:is(:hover, :focus-visible) {
     color: var(--accent);
@@ -304,7 +304,7 @@ const section = extras.some(({ url }) => path === url)
     pointer-events: none;
     transform-origin: left;
     background: var(--brand-tint, var(--coral));
-    transition: background-color 420ms ease;
+    transition: background-color 210ms ease;
   }
   .marker:not([hidden]) {
     view-transition-name: nav-underline;
@@ -327,11 +327,11 @@ const section = extras.some(({ url }) => path === url)
     visibility: hidden;
     opacity: 0;
     pointer-events: none;
-    transform: translate(-50%, -12px) scale(0.92);
+    transform: translate(-50%, -17px) scale(0.92);
     transition:
-      opacity 350ms ease,
-      transform 720ms var(--ease-arrive),
-      visibility 350ms;
+      opacity 210ms ease,
+      transform var(--motion-dialog) var(--ease-spring),
+      visibility 210ms;
   }
   .submenu :global(i) {
     margin-right: 5px;
@@ -395,13 +395,13 @@ const section = extras.some(({ url }) => path === url)
     letter-spacing: 0.08em;
   }
   #drawer[open] nav a {
-    animation: slide-in 860ms var(--ease-arrive) both;
-    animation-delay: calc(110ms + var(--i) * 65ms);
+    animation: slide-in 390ms var(--ease-spring) both;
+    animation-delay: calc(38ms + var(--i) * 22ms);
   }
   @keyframes slide-in {
     from {
       opacity: 0;
-      transform: translateX(35px);
+      transform: translateX(46px);
     }
   }
   #drawer nav :global(i) {
@@ -427,7 +427,7 @@ const section = extras.some(({ url }) => path === url)
     padding: 5px;
     gap: 15px;
     margin-top: 28px;
-    transition: border-color 360ms ease;
+    transition: border-color 210ms ease;
   }
   #search input {
     border: none;

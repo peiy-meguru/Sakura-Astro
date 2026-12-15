@@ -73,7 +73,7 @@ const petals = [
             rel="external noopener noreferrer"
             aria-label={label}
             title={label}
-            style={{ '--tint': color, '--daylight': daylight, '--beat': `${500 + index * 95}ms` }}
+            style={{ '--tint': color, '--daylight': daylight, '--beat': `${100 + index * 34}ms` }}
           >
             <Icon name={icon} />
           </a>
@@ -233,14 +233,14 @@ const petals = [
   }
   .scene.active {
     z-index: 1;
-    animation: scene-breathe 2.4s var(--ease-glide) both;
+    animation: scene-breathe 980ms var(--ease-glide) both;
   }
   .hero[data-cycled] .scene.active {
-    animation-name: scene-crossfade;
+    animation: scene-crossfade 2.4s var(--ease-glide) both;
   }
   @keyframes scene-breathe {
     from {
-      transform: scale(1.065);
+      transform: scale(1.08);
     }
   }
   @keyframes scene-crossfade {
@@ -376,7 +376,7 @@ const petals = [
     margin-bottom: 0.23em;
     font: 650 clamp(64px, min(7.4vw, 12svh), 132px)/1.16 var(--font);
     letter-spacing: 0.005em;
-    animation: intro-title 1.42s var(--ease-arrive) 100ms backwards;
+    animation: intro-title 600ms var(--ease-spring) backwards;
   }
   h1 [lang='ja'] {
     font-family: var(--font-ja);
@@ -385,12 +385,12 @@ const petals = [
     font: 500 clamp(max(1rem, 16px), 1.28vw, 21px)/1.75 var(--font);
     text-wrap: balance;
     letter-spacing: 0.05em;
-    animation: introduce 1.23s var(--ease-arrive) 250ms backwards;
+    animation: introduce var(--motion-reveal) var(--ease-spring) 50ms backwards;
   }
   @keyframes intro-title {
     from {
-      opacity: 0;
-      transform: translateY(46px) scale(0.935);
+      opacity: 0.8;
+      transform: translateY(56px) scale(0.91);
     }
     to {
       opacity: 1;
@@ -399,8 +399,8 @@ const petals = [
   }
   @keyframes introduce {
     from {
-      opacity: 0;
-      translate: 0 28px;
+      opacity: 0.8;
+      translate: 0 var(--rise, 36px);
     }
     to {
       opacity: 1;
@@ -421,28 +421,34 @@ const petals = [
     display: grid;
     place-items: center;
     color: inherit;
-    transition:
-      color 420ms ease,
-      transform 720ms var(--ease-spring);
+    transition: color 210ms ease;
   }
   .shortcuts a {
     color: var(--tint);
-    transition:
-      color 420ms ease,
-      transform 720ms var(--ease-spring),
-      rotate 780ms var(--ease-spring);
-    animation: introduce 1s var(--ease-spring) var(--beat) backwards;
     font-size: 23px;
+  }
+  /* Keep the 46px hit targets stationary throughout the entrance and hover. */
+  .shortcuts :global(i) {
+    --rise: 15px;
+    pointer-events: none;
+    transition:
+      transform var(--motion-dialog) var(--ease-spring),
+      rotate var(--motion-dialog) var(--ease-spring);
+    animation: introduce 460ms var(--ease-spring) var(--beat) backwards;
   }
   :where(.stage:has(.scene.active[data-light])) .shortcuts a {
     color: var(--daylight);
   }
   .shortcuts a:is(:hover, :focus-visible) {
     color: var(--scene-hover, var(--tint));
-    rotate: -6deg;
-    transform: translateY(-7px) scale(1.16);
+  }
+  .shortcuts a:is(:hover, :focus-visible) :global(i) {
+    rotate: -10deg;
+    transform: translateY(-9px) scale(1.19);
   }
   .controls {
+    --rise: min(16px, var(--controls-bottom));
+    --enter-control: introduce 440ms var(--ease-spring) 110ms backwards;
     position: absolute;
     inset: auto calc(var(--gutter) - 12px) var(--controls-bottom);
     display: grid;
@@ -454,7 +460,12 @@ const petals = [
   .switcher,
   .down {
     pointer-events: auto;
-    animation: introduce 1.2s var(--ease-arrive) 560ms backwards;
+  }
+  .switcher svg,
+  .scene-label {
+    pointer-events: none;
+    animation: var(--enter-control);
+    transition: transform var(--motion-dialog) var(--ease-spring);
   }
   .switcher {
     justify-self: start;
@@ -465,11 +476,11 @@ const petals = [
   .switcher button {
     flex: none;
   }
-  .switcher button:first-child:hover {
-    transform: translateX(-6px);
+  .switcher button:first-child:is(:hover, :focus-visible) svg {
+    transform: translateX(-8px);
   }
-  .switcher button:last-child:hover {
-    transform: translateX(6px);
+  .switcher button:last-child:is(:hover, :focus-visible) svg {
+    transform: translateX(8px);
   }
   .scene-label {
     display: grid;
@@ -486,8 +497,8 @@ const petals = [
     letter-spacing: 0.12em;
     font: 500 max(1rem, 16px)/1.4 var(--font);
     transition:
-      opacity 480ms ease,
-      transform 840ms var(--ease-arrive);
+      opacity 210ms ease,
+      transform var(--motion-dialog) var(--ease-spring);
   }
   .scene-label > span > span {
     white-space: nowrap;
@@ -511,7 +522,11 @@ const petals = [
     height: 33px;
     width: 1px;
     background: currentColor;
-    animation: drift 2.75s ease-in-out infinite;
+    pointer-events: none;
+    animation:
+      drift 2.75s ease-in-out infinite,
+      var(--enter-control);
+    transition: scale var(--motion-dialog) var(--ease-spring);
   }
   .down i::after {
     content: '';
@@ -523,8 +538,8 @@ const petals = [
     border-width: 0 1px 1px 0;
     transform: rotate(45deg);
   }
-  .down:hover {
-    transform: scale(1.24);
+  .down:is(:hover, :focus-visible) i {
+    scale: 1.24;
   }
   @keyframes drift {
     0%,

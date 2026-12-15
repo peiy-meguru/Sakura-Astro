@@ -12,17 +12,17 @@ const { posts, searchText } = Astro.props;
   {posts.map((post, i) => (
     <article
       data-reveal="result"
-      style={{ '--stagger': `${(i % 3) * 75}ms` }}
+      style={{ '--stagger': `${(i % 3) * 22}ms` }}
       data-post={post.format !== 'status' ? postUrl(post) : undefined}
       data-search={searchText?.(post)}
     >
-      <a
-        style={`--view-transition-name:${postTransitionName(post.id, 'cover')}`}
-        tabindex="-1"
-        aria-hidden="true"
-        href={postUrl(post)}
-      >
-        <PostThumbnail {post} variant="result" />
+      <a tabindex="-1" aria-hidden="true" href={postUrl(post)}>
+        <span
+          class="cover"
+          style={`--view-transition-name:${postTransitionName(post.id, 'cover')}`}
+        >
+          <PostThumbnail {post} variant="result" />
+        </span>
       </a>
       <div>
         <header>
@@ -54,17 +54,22 @@ const { posts, searchText } = Astro.props;
   }
   article > a {
     position: relative;
-    view-transition-class: post-cover;
     display: block;
-    border-radius: var(--radius-card);
-    overflow: clip;
     aspect-ratio: 1.48;
+    border-radius: var(--radius-card);
+  }
+  .cover {
+    position: absolute;
+    inset: 0;
+    view-transition-class: post-cover;
+    border-radius: inherit;
+    overflow: clip;
     box-shadow: var(--shadow-ambient);
     transition:
       transform var(--motion-dialog) var(--ease-spring),
-      box-shadow 500ms ease;
+      box-shadow 280ms ease;
   }
-  article > a::after {
+  .cover::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -74,19 +79,19 @@ const { posts, searchText } = Astro.props;
       linear-gradient(transparent 48%, #102f4a20);
     mask-image: linear-gradient(128deg, #000 0%, #000b 42%, transparent 88%);
     opacity: 0.88;
-    transition: opacity 700ms ease;
+    transition: opacity 210ms ease;
   }
-  article:is(:hover, :focus-within) > a {
-    transform: translateY(-4px);
+  article:is(:hover, :focus-within) .cover {
+    transform: translateY(-7px);
     box-shadow: var(--shadow-lifted);
   }
   .results :global(img) {
-    transition: transform var(--motion-photo) var(--ease-expand);
+    transition: transform var(--motion-zoom) var(--ease-expand);
   }
   article:is(:hover, :focus-within) :global(img) {
-    transform: scale(1.07);
+    transform: scale(1.1);
   }
-  article:is(:hover, :focus-within) > a::after {
+  article:is(:hover, :focus-within) .cover::after {
     opacity: 1;
   }
   header {
@@ -124,7 +129,7 @@ const { posts, searchText } = Astro.props;
     color: var(--title);
     background-size: 100% 100%;
     background-repeat: no-repeat;
-    animation: underline-match 960ms var(--ease-expand) 300ms backwards;
+    animation: underline-match 420ms var(--ease-spring) 45ms backwards;
   }
   a:is(:hover, :focus-visible) :global(mark) {
     color: inherit;
