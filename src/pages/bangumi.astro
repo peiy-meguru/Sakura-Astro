@@ -57,20 +57,21 @@ const status = (show: (typeof shows)[number]) =>
   </div>
 </Site>
 <script>
+  import { underline } from '@/lib/underline';
   import { motionDuration } from '@/lib/motion';
 
   const filters = document.querySelector<HTMLElement>('.filters')!;
   const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
-  const marker = filters.querySelector<HTMLElement>('.marker')!;
   const grid = document.querySelector<HTMLElement>('.entries')!;
   const entries = [...grid.querySelectorAll<HTMLElement>('article')];
   const motion = getComputedStyle(grid);
   filters.hidden = false;
-  for (const [index, button] of buttons.entries()) {
+  const point = underline(filters, buttons[0]);
+  for (const button of buttons) {
     button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
       const filter = button.dataset.filter;
-      marker.style.setProperty('--watch-index', String(index));
+      point(button);
       for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
 
       // Read the positions currently on screen, even if the previous filter is still moving.
@@ -168,22 +169,14 @@ const status = (show: (typeof shows)[number]) =>
     padding: 5px 0 9px;
     font-size: max(1rem, 16px);
   }
-  /* Animate the selected slot. Actual distances always follow the grid. */
-  @property --watch-index {
-    syntax: '<number>';
-    inherits: false;
-    initial-value: 0;
-  }
   .marker {
     position: absolute;
-    inset: auto 0 0;
-    grid-column: 1 / 2;
-    height: 2px;
+    bottom: 0;
+    height: 3px;
     pointer-events: none;
     border-radius: var(--radius-inline);
-    background: var(--accent);
-    transform: translateX(calc(var(--watch-index, 0) * (100% + var(--space))));
-    transition: --watch-index 920ms var(--ease-arrive);
+    background: var(--coral);
+    transform-origin: left;
   }
   button[aria-pressed='true'] {
     color: var(--accent);

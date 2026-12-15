@@ -27,10 +27,34 @@ export const site = {
 };
 // 示例链接使用平台首页，避免公开个人账号。
 export const socialLinks = [
-  { icon: 'github', label: 'GitHub', url: 'https://github.com/', color: '#f5f0ff' },
-  { icon: 'telegram', label: 'Telegram', url: 'https://telegram.org/', color: '#77d9ff' },
-  { icon: 'instagram', label: 'Instagram', url: 'https://www.instagram.com/', color: '#ffaccc' },
-  { icon: 'weibo', label: '微博', url: 'https://weibo.com/', color: '#ffb28a' },
+  {
+    icon: 'github',
+    label: 'GitHub',
+    url: 'https://github.com/',
+    color: '#f5f0ff',
+    daylight: '#213a59',
+  },
+  {
+    icon: 'telegram',
+    label: 'Telegram',
+    url: 'https://telegram.org/',
+    color: '#77d9ff',
+    daylight: '#006599',
+  },
+  {
+    icon: 'instagram',
+    label: 'Instagram',
+    url: 'https://www.instagram.com/',
+    color: '#ffaccc',
+    daylight: '#993467',
+  },
+  {
+    icon: 'weibo',
+    label: '微博',
+    url: 'https://weibo.com/',
+    color: '#ffb28a',
+    daylight: '#b23245',
+  },
 ];
 export const menu = [
   { label: '首页', icon: 'home', url: '/' },

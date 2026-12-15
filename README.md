@@ -2,9 +2,9 @@
 
 一个以文字和插画为主的中文静态博客主题。在满屏风景中切换季节，沿时间轴翻阅手记，或从文章里的插图进入大图阅读。示例站点随仓库提供，可直接在本地运行。
 
-![海湾上空的云层与右侧左对齐的站名](docs/images/home.jpg)
+![海湾上空的云层，站名上探出一只小白猫](docs/images/home.jpg)
 
-[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机目录](docs/images/contents.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
+[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [风景集灯箱](docs/images/gallery.jpg) · [手机目录](docs/images/contents.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
 
 ## 快速开始
 
@@ -41,7 +41,7 @@ npm run preview
 
 编辑 [`src/site.ts`](src/site.ts) 调整站名、导航、推荐、壁纸和每页数量。`nameParts` 按语言拼出站名，`description` 设置首页简介，也是页面的默认描述。`wallpapers` 的第一项是默认场景，`notice` 留空时隐藏公告。插图放入 `src/assets/`，由 Astro 在构建期生成不同尺寸。图标使用本地 [Font Awesome 4.7](https://fontawesome.com/v4/icons/) 开源字体。
 
-首页简介下方的社交链接由 `socialLinks` 配置，按数组顺序显示。每项的 `icon` 填图标名（省略 `fa-` 前缀），`label` 提供提示和无障碍名称，`url` 填目标网址，`color` 控制颜色。示例使用平台首页，点击后在新标签页打开。
+首页简介下方的社交链接由 `socialLinks` 配置，按数组顺序显示。每项的 `icon` 填图标名（省略 `fa-` 前缀），`label` 提供提示和无障碍名称，`url` 填目标网址，`color` 和 `daylight` 分别控制深色、浅色场景中的图标颜色。示例使用平台首页，点击后在新标签页打开。
 
 `featured` 和 `friends` 的站内链接用向右箭头，指向其他网站的链接用右上箭头。追番页用 `shows` 配置海报和进度。`position` 对应海报的 `object-position`，例如 `9% 50%` 能保留画面左侧的主体。`watched` 为 0 时标为“想看”，等于 `total` 时标为“看过”，其余为“在看”。总集数不超过 24 时，进度条按集分段。
 
@@ -93,7 +93,7 @@ format: post
 
 ## 运行边界
 
-前端按公开界面的布局和行为独立实现。示例文章、留言及友人信息均为虚构，四幅风景和樱花图标为本项目绘制。全站无播放器组件、播放入口或音视频请求。追番页只展示剧集和进度。站点不包含后台、统计脚本或投稿接口。点赞只在当前页面生效。
+前端按公开界面的布局和行为独立实现。示例文章、留言及友人信息均为虚构，四幅风景、樱花图标和站名上的小猫为本项目绘制。全站无播放器组件、播放入口或音视频请求。追番页只展示剧集和进度。站点不包含后台、统计脚本或投稿接口。点赞只在当前页面生效。
 
 页面仅在浏览器本地保存 `reading.font` 与 `reading.paper` 两项偏好。搜索在浏览器内筛选，查询词随站内 URL 进入浏览历史，也可能出现在托管服务的访问日志中。复制链接只取当前页面的域名和路径。
 

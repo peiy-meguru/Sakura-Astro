@@ -1,7 +1,3 @@
-@view-transition {
-  navigation: auto;
-}
-
 /* Only the selected entry leaves the page snapshot. */
 [data-sharing] > :is(a, .backdrop, .cover, .photo),
 [data-sharing] :is(h1, h2, h3, .title) {
@@ -16,6 +12,11 @@
 ::view-transition-group(site-mast) {
   animation-duration: 780ms;
   z-index: 3;
+}
+::view-transition-group(nav-underline) {
+  z-index: 4;
+  animation-duration: 920ms;
+  animation-timing-function: var(--ease-spring);
 }
 ::view-transition-group(root) {
   --distance: 42px;

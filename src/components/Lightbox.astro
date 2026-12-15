@@ -45,6 +45,8 @@ const thumbnails = await Promise.all(
   </button>
   <figure>
     <div class="photo-stage">
+      <span class="neighbor" data-side="-1" aria-hidden="true" hidden></span>
+      <span class="neighbor" data-side="1" aria-hidden="true" hidden></span>
       <img id="enlarged" alt="" hidden />
     </div>
     <figcaption aria-live="polite"></figcaption>
@@ -83,6 +85,7 @@ const thumbnails = await Promise.all(
   const caption = viewer.querySelector('figcaption')!;
   const motion = getComputedStyle(viewer);
   const previews = [...viewer.querySelectorAll<HTMLButtonElement>('.strip button')];
+  const neighbors = viewer.querySelectorAll<HTMLElement>('.neighbor');
   const lights = viewer.querySelectorAll('canvas');
   let light = 0;
   // Two tiny colour fields crossfade without reading pixels or filtering the full-size photo.
@@ -97,6 +100,29 @@ const thumbnails = await Promise.all(
     brush.drawImage(photo, 0, 0, layer.width, layer.height);
     last.classList.remove('lit');
     layer.classList.add('lit');
+  }
+  // Reuse the strip's 144px images, or a thumbnail already loaded in the article.
+  function showNeighbors(position: number) {
+    if (images.length < 2) return;
+    for (const side of neighbors) {
+      const direction = Number(side.dataset.side);
+      const at = (position + direction + images.length) % images.length;
+      const url = images[at].currentSrc;
+      const preview =
+        previews[at]?.style.getPropertyValue('--preview') ||
+        (url && 'url(' + JSON.stringify(url) + ')');
+      side.hidden = !preview;
+      if (!preview) continue;
+      side.style.setProperty('--preview', preview);
+      side.getAnimations().forEach((effect) => effect.cancel());
+      side.animate(
+        [
+          { opacity: 0, transform: 'translateX(' + -direction * 12 + 'px)' },
+          { opacity: 1, transform: 'none' },
+        ],
+        { duration: motionDuration(motion, 'slide'), easing: ease('glide') },
+      );
+    }
   }
   let index = 0;
   let request = 0;
@@ -159,8 +185,8 @@ const thumbnails = await Promise.all(
     full.before(previous);
     outgoing = previous;
     const slide = previous.animate(
-      [currentFrame(), { opacity: 0, transform: `translateX(${-direction * 20}%) scale(0.94)` }],
-      { duration: motionDuration(motion, 'dialog'), easing: ease('glide'), fill: 'forwards' },
+      [currentFrame(), { opacity: 0, transform: `translateX(${-direction * 9}%) scale(0.94)` }],
+      { duration: motionDuration(motion, 'slide'), easing: ease('glide'), fill: 'forwards' },
     );
     slide.onfinish = () => {
       previous.remove();
@@ -210,6 +236,7 @@ const thumbnails = await Promise.all(
     full.hidden = false;
     displayed = image;
     illuminate(next);
+    showNeighbors(index);
     previews.forEach((button, i) => {
       if (i === index) button.setAttribute('aria-current', 'true');
       else button.removeAttribute('aria-current');
@@ -223,22 +250,21 @@ const thumbnails = await Promise.all(
     if (images.length > 1) caption.append(' ', count);
 
     const from = sliding
-      ? { transform: `translateX(${direction * 20}%) scale(0.95)`, opacity: 0 }
+      ? { transform: `translateX(${direction * 9}%) scale(0.95)`, opacity: 0 }
       : thumbnailFrame(image);
     move = full.animate([from, expanded], {
-      duration: motionDuration(motion, sliding ? 'dialog' : 'reveal'),
-      easing: ease(sliding ? 'arrive' : 'expand'),
+      duration: motionDuration(motion, sliding ? 'slide' : 'open'),
+      easing: ease('glide'),
     });
     caption.getAnimations().forEach((animation) => animation.cancel());
     caption.animate(
       [
-        { opacity: 0, transform: 'translateY(18px)' },
+        { opacity: 0, transform: 'translateY(6px)' },
         { opacity: 1, transform: 'none' },
       ],
       {
-        duration: motionDuration(motion, 'dialog'),
-        delay: 180,
-        easing: ease('arrive'),
+        duration: motionDuration(motion, 'slide'),
+        easing: ease('glide'),
         fill: 'backwards',
       },
     );
@@ -271,6 +297,9 @@ const thumbnails = await Promise.all(
     button.hidden = images.length < 2;
     button.addEventListener('click', () => step(Number(button.dataset.move)));
   });
+  for (const side of neighbors) {
+    side.addEventListener('click', () => step(Number(side.dataset.side)));
+  }
   previews.forEach((button, i) => {
     button.addEventListener('click', () => {
       if (viewer.hasAttribute('data-leaving')) return;
@@ -297,14 +326,15 @@ const thumbnails = await Promise.all(
       caption.getAnimations().forEach((animation) => animation.cancel());
       move?.cancel();
       move = full.animate([from, thumbnailFrame(displayed)], {
-        duration: motionDuration(motion, 'dialog'),
-        easing: ease('expand'),
+        duration: motionDuration(motion, 'slide'),
+        easing: 'ease-out',
         fill: 'forwards',
       });
       await move.finished;
       displayed.removeAttribute('data-enlarged');
     }
     viewer.close();
+    for (const side of neighbors) side.hidden = true;
     lights[light].classList.remove('lit');
     previews.forEach((button) => button.removeAttribute('aria-current'));
     move?.cancel();
@@ -356,6 +386,8 @@ const thumbnails = await Promise.all(
     visibility: hidden;
   }
   #viewer {
+    --motion-slide: 130ms;
+    --motion-open: 170ms;
     transition: none;
   }
   #viewer[aria-busy='true']::after {
@@ -387,7 +419,7 @@ const thumbnails = await Promise.all(
     background:
       radial-gradient(ellipse 70% 60% at 14% 12%, #ffbac944, transparent),
       radial-gradient(ellipse 80% 80% at 86% 82%, #63e1de42, transparent), var(--paper, #fff);
-    transition: opacity var(--motion-dialog) ease;
+    transition: opacity var(--motion-slide) ease;
     opacity: 0;
   }
   :global([data-paper='night']) #viewer::backdrop {
@@ -409,7 +441,7 @@ const thumbnails = await Promise.all(
     height: 100%;
     pointer-events: none;
     opacity: 0;
-    transition: opacity var(--motion-dialog) ease;
+    transition: opacity var(--motion-slide) ease;
   }
   .light {
     z-index: -1;
@@ -424,17 +456,55 @@ const thumbnails = await Promise.all(
   }
   .photo-stage {
     position: relative;
-    filter: drop-shadow(0 12px 27px #13395633) drop-shadow(0 3px 6px #07203b1c);
+    isolation: isolate;
+    width: fit-content;
+    margin-inline: auto;
   }
-  dialog[data-leaving] :is(button, figcaption, .strip) {
+  .neighbor {
+    position: absolute;
+    inset-block: 9%;
+    width: 48%;
+    z-index: -1;
+    overflow: clip;
+    border-radius: var(--radius-control);
+    cursor: pointer;
+    box-shadow: 0 8px 24px -10px #13395655;
+    --edge: min(9vw, 152px, 50vw - 50% - 62px);
+  }
+  .neighbor[data-side='-1'] {
+    left: calc(-1 * var(--edge));
+    --crop: 24%;
+  }
+  .neighbor[data-side='1'] {
+    right: calc(-1 * var(--edge));
+    --crop: 76%;
+  }
+  .neighbor::before {
+    content: '';
+    position: absolute;
+    inset: -14px;
+    background: var(--preview) var(--crop) center / cover;
+    filter: blur(clamp(3px, 0.48vw, 8px)) brightness(0.58) saturate(0.82);
+    transition: filter var(--motion-slide) ease;
+  }
+  .neighbor:hover::before {
+    filter: blur(3px) brightness(0.76);
+  }
+  #viewer:has(.neighbor:not([hidden])) figure img {
+    max-width: min(82vw, calc(100vw - 184px));
+  }
+  dialog[data-leaving] :is(button, figcaption, .strip, .neighbor) {
     opacity: 0;
-    transition: opacity 360ms ease;
+    transition: opacity var(--motion-slide) ease;
   }
   figure img {
     max-height: min(82dvh, calc(100dvh - 124px));
     max-width: calc(100vw - 148px);
     width: auto;
     height: auto;
+    box-shadow:
+      0 12px 38px #13395633,
+      0 3px 8px #07203b26;
     cursor: zoom-out;
     margin: auto;
     border-radius: var(--radius-control);
@@ -453,7 +523,7 @@ const thumbnails = await Promise.all(
     padding-top: 20px;
     color: var(--title);
     font-size: max(1.0625rem, 17px);
-    transition: opacity 360ms ease;
+    transition: opacity var(--motion-slide) ease;
     letter-spacing: 0.025em;
   }
   figcaption :global(span) {
@@ -480,9 +550,9 @@ const thumbnails = await Promise.all(
     color: var(--ink);
     border-radius: var(--radius-control);
     transition:
-      opacity var(--motion-touch) ease,
-      transform var(--motion-touch) var(--ease-spring),
-      color 400ms ease;
+      opacity var(--motion-open) ease,
+      transform var(--motion-open) var(--ease-glide),
+      color var(--motion-slide) ease;
   }
   @starting-style {
     dialog[open] > button {
@@ -518,6 +588,12 @@ const thumbnails = await Promise.all(
     display: none;
   }
   @media (max-width: 840px) and (min-height: 521px), (max-width: 480px) {
+    .neighbor {
+      --edge: clamp(18px, 5.4vw, 36px);
+    }
+    #viewer:has(.neighbor:not([hidden])) figure img {
+      max-width: calc(100vw - 2 * clamp(26px, 7.5vw, 48px));
+    }
     [data-move] {
       top: auto;
       bottom: max(4px, env(safe-area-inset-bottom));
@@ -540,13 +616,13 @@ const thumbnails = await Promise.all(
       overflow-x: auto;
       scrollbar-width: none;
       transition:
-        transform 900ms var(--ease-arrive),
-        opacity 560ms ease;
+        transform var(--motion-open) var(--ease-glide),
+        opacity var(--motion-slide) ease;
     }
     @starting-style {
       dialog[open] .strip {
         opacity: 0;
-        transform: translateY(26px);
+        transform: translateY(9px);
       }
     }
     .strip button {
@@ -555,7 +631,7 @@ const thumbnails = await Promise.all(
       height: 44px;
       border-radius: var(--radius-control);
       position: relative;
-      transition: transform var(--motion-dialog) var(--ease-arrive);
+      transition: transform var(--motion-slide) var(--ease-glide);
     }
     .strip button::before {
       content: '';
@@ -565,9 +641,9 @@ const thumbnails = await Promise.all(
       opacity: 0.65;
       border-radius: var(--radius-control);
       transition:
-        opacity 440ms ease,
-        transform var(--motion-dialog) var(--ease-arrive),
-        box-shadow 540ms ease;
+        opacity var(--motion-slide) ease,
+        transform var(--motion-slide) var(--ease-glide),
+        box-shadow var(--motion-slide) ease;
     }
     .strip button:is([aria-current], :hover, :focus-visible)::before {
       opacity: 1;
@@ -581,7 +657,7 @@ const thumbnails = await Promise.all(
       height: 2px;
       background: var(--accent);
       transform: scaleX(0);
-      transition: transform var(--motion-dialog) var(--ease-spring);
+      transition: transform var(--motion-slide) var(--ease-glide);
     }
     .strip button[aria-current]::after {
       transform: none;

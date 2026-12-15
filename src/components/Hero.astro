@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import { site, socialLinks } from '@/site';
 import Icon from './Icon.astro';
+import Kitten from './Kitten.astro';
 import SpringScene from './SpringScene.astro';
 
 const number = (value: number) => String(value).padStart(2, '0');
@@ -61,17 +62,18 @@ const petals = [
         {site.nameParts.map(({ lang, text }) => (
           <span lang={lang}>{text}</span>
         ))}
+        <Kitten />
       </h1>
       <p class="description">{site.description}</p>
       <div class="motto shortcuts" role="group" aria-label="社交链接">
-        {socialLinks.map(({ icon, label, url, color }, index) => (
+        {socialLinks.map(({ icon, label, url, color, daylight }, index) => (
           <a
             href={url}
             target="_blank"
             rel="external noopener noreferrer"
             aria-label={label}
             title={label}
-            style={{ '--tint': color, '--beat': `${500 + index * 95}ms` }}
+            style={{ '--tint': color, '--daylight': daylight, '--beat': `${500 + index * 95}ms` }}
           >
             <Icon name={icon} />
           </a>
@@ -368,6 +370,9 @@ const petals = [
     padding: 18px 16px;
   }
   h1 {
+    position: relative;
+    width: fit-content;
+    margin-inline: auto;
     margin-bottom: 0.23em;
     font: 650 clamp(64px, min(7.4vw, 12svh), 132px)/1.16 var(--font);
     letter-spacing: 0.005em;
@@ -421,11 +426,20 @@ const petals = [
       transform 720ms var(--ease-spring);
   }
   .shortcuts a {
+    color: var(--tint);
+    transition:
+      color 420ms ease,
+      transform 720ms var(--ease-spring),
+      rotate 780ms var(--ease-spring);
     animation: introduce 1s var(--ease-spring) var(--beat) backwards;
     font-size: 23px;
   }
+  :where(.stage:has(.scene.active[data-light])) .shortcuts a {
+    color: var(--daylight);
+  }
   .shortcuts a:is(:hover, :focus-visible) {
     color: var(--scene-hover, var(--tint));
+    rotate: -6deg;
     transform: translateY(-7px) scale(1.16);
   }
   .controls {
