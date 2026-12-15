@@ -8,6 +8,7 @@ import 'font-awesome/css/font-awesome.min.css';
 import '@/styles/global.css';
 import '@/styles/reveal.css';
 import '@/styles/navigation.css';
+import Blossom from '@/components/Blossom.astro';
 import Header from '@/components/Header.astro';
 import Tools from '@/components/Tools.astro';
 import { site } from '@/site';
@@ -152,14 +153,17 @@ const { title, description = site.description, home = false, standalone = false 
     {!standalone && (
       <Fragment>
         <footer>
-          <p>
-            ©{' '}
+          <p class="signature">
+            <Blossom />©{' '}
             {site.nameParts.map(({ lang, text }) => (
               <span lang={lang}>{text}</span>
             ))}
           </p>
-          <p>
-            Theme <a href="/about/">Sakura</a> · Built with Astro
+          <p class="credits" lang="en">
+            <span>
+              Theme <a href="/about/">Sakura</a>
+            </span>
+            <span>Built with Astro</span>
           </p>
         </footer>
         <Tools />
@@ -188,18 +192,73 @@ const { title, description = site.description, home = false, standalone = false 
     min-height: 100svh;
   }
   footer {
-    margin-top: auto;
-    text-align: center;
-    font-size: max(1rem, 16px);
-    color: var(--body);
-    padding: 40px 16px 50px;
-  }
-  footer p + p {
-    margin-top: 14px;
-    font-family: var(--sans);
+    margin: auto auto 0;
+    width: min(100% - 2 * var(--gutter), 1060px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 28px;
+    font: 450 max(1rem, 16px)/1.55 var(--sans);
     color: var(--muted);
+    --clearance: clamp(32px, 4vw, 54px);
+    padding-block: calc(var(--clearance) + 24px) 32px;
+    position: relative;
   }
-  footer a {
-    border-bottom: 1px dotted;
+  footer::before {
+    content: '';
+    position: absolute;
+    inset: var(--clearance) 0 auto;
+    height: 1px;
+    background: linear-gradient(
+      90deg,
+      var(--petal),
+      var(--line) 18%,
+      var(--line) 80%,
+      var(--lagoon)
+    );
+  }
+  .signature {
+    color: var(--title);
+    font-weight: 550;
+  }
+  .signature :global(svg) {
+    color: var(--accent);
+    width: 23px;
+    height: 23px;
+    margin-right: 10px;
+    vertical-align: -0.3em;
+  }
+  .credits {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px 1.25em;
+  }
+  .credits span {
+    text-wrap: nowrap;
+  }
+  .credits a {
+    padding-block: 8px;
+    color: var(--secondary);
+    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: 0.22em;
+    text-decoration-color: color-mix(in srgb, currentColor 42%, transparent);
+  }
+  .credits a:is(:focus-visible, :hover) {
+    color: var(--accent);
+    text-decoration-color: currentColor;
+  }
+  @media (min-width: 861px) {
+    footer {
+      width: min(100% - 2 * max(80px, var(--gutter) + 56px), 1060px);
+    }
+  }
+  @media (max-width: 860px) {
+    footer {
+      flex-direction: column;
+    }
   }
 </style>

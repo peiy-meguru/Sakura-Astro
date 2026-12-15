@@ -7,15 +7,25 @@ import Icon from '@/components/Icon.astro';
 <Site standalone title="找不到页面">
   <div class="lost">
     <h1 aria-label="404 找不到页面">
-      4<img src="/cat.svg" alt="" width="180" height="180" />4
+      4
+      <svg aria-hidden="true" viewBox="0 0 100 100" fill="none" width="100" height="100">
+        <circle cx="50" cy="50" r="44" stroke="currentColor" stroke-width="11" />
+        <path d="M50 14v6m0 60v6M14 50h6m60 0h6" stroke="currentColor" stroke-width="2" />
+        <g class="needle">
+          <path d="M50 16 60 50H40Z" fill="var(--coral)" />
+          <path d="M50 84 60 50H40Z" fill="var(--lagoon)" />
+          <circle cx="50" cy="50" r="3.5" fill="var(--paper)" />
+        </g>
+      </svg>
+      4
     </h1>
     <div class="bay">
       <Coast />
     </div>
-    <p>这条小路走到尽头了。</p>
+    <p>找不到这个页面</p>
     <nav>
       <a class="pill" id="back" href="/archive/">
-        返回上一页
+        浏览归档
       </a>
       <a class="pill primary" href="/">
         返回首页
@@ -31,12 +41,18 @@ import Icon from '@/components/Icon.astro';
 </Site>
 <script>
   const back = document.querySelector<HTMLAnchorElement>('#back')!;
-  if (history.length > 1)
+  // An initial blank tab can count towards history.length.
+  const { navigation } = window as Window & { navigation?: { canGoBack: boolean } };
+  if (
+    navigation?.canGoBack ??
+    (history.length > 1 && document.referrer.startsWith(location.origin + '/'))
+  ) {
+    back.textContent = '返回上一页';
     back.addEventListener('click', (event) => {
       event.preventDefault();
       history.back();
     });
-  else back.textContent = '浏览归档';
+  }
 </script>
 <style>
   .lost {
@@ -52,16 +68,20 @@ import Icon from '@/components/Icon.astro';
   h1 {
     display: flex;
     align-items: center;
-    gap: 0.08em;
+    gap: 0.025em;
     font: 700 min(27vw, 22svh, 188px)/1 var(--sans);
-    color: var(--accent);
+    color: var(--title);
     animation: appear var(--motion-reveal) var(--ease-arrive) both;
   }
-  img {
-    width: 0.78em;
-    transform-origin: center bottom;
-    animation: drift 5.6s ease-in-out infinite;
-    filter: drop-shadow(0 0.06em 0.055em #7d35411c);
+  h1 svg {
+    width: 0.75em;
+    height: auto;
+    translate: 0 0.055em;
+    color: var(--secondary);
+  }
+  .needle {
+    transform-origin: 50% 50%;
+    animation: find-north 9s ease-in-out infinite;
   }
   .bay {
     width: min(92vw, 72svh, 560px);
@@ -74,20 +94,32 @@ import Icon from '@/components/Icon.astro';
       transform: translateY(24px);
     }
   }
-  @keyframes drift {
+  @keyframes find-north {
     0%,
     100% {
-      transform: translateY(-4%) rotate(-8deg);
+      transform: rotate(34deg);
     }
-    50% {
-      transform: translateY(3%) rotate(5deg);
+    36% {
+      transform: rotate(-24deg);
+    }
+    44% {
+      transform: rotate(-16deg);
+    }
+    52% {
+      transform: rotate(-19deg);
+    }
+    82% {
+      transform: rotate(40deg);
+    }
+    91% {
+      transform: rotate(32deg);
     }
   }
   p {
     margin: clamp(12px, 3svh, 28px) 0 clamp(20px, 5svh, 40px);
     color: var(--title);
-    font-size: clamp(18px, 2vw, 23px);
-    letter-spacing: 0.07em;
+    font: 600 max(1rem, clamp(20px, 2.2vw, 28px))/1.4 var(--font);
+    letter-spacing: 0.035em;
   }
   nav {
     width: min(100%, 410px);
@@ -111,8 +143,22 @@ import Icon from '@/components/Icon.astro';
     width: min(100%, 328px);
     display: flex;
     border-bottom: 1px solid var(--muted);
+    position: relative;
     margin-top: clamp(16px, 6svh, 54px);
     text-align: left;
+  }
+  form::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 -1px;
+    height: 2px;
+    transform-origin: left;
+    transform: scaleX(0);
+    background: var(--secondary);
+    transition: transform var(--motion-dialog) var(--ease-expand);
+  }
+  form:focus-within::after {
+    transform: scaleX(1);
   }
   input {
     border: 0;
