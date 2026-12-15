@@ -21,7 +21,7 @@
 ## 内容与路由
 
 - 按[内容集合指南](https://docs.astro.build/en/guides/content-collections/)使用 `defineCollection()`、`astro/loaders` 的 `glob()` 和 `astro/zod`。通过 `CollectionEntry` 获取类型，通过 [`astro:content`](https://docs.astro.build/en/reference/modules/astro-content/) 查询和渲染。
-- 两组集合都设置 `retainBody: false`。[加载器](https://docs.astro.build/en/reference/content-loader-reference/)默认在同步时生成 HTML。搜索页在构建时从 `entry.rendered.html` 提取纯文本，连同分类和标签写入 `data-search`。文章页通过 `render(entry)` 取得 `Content` 组件与标题，再由 Astro 编译器渲染正文，让本地 Markdown 图片继续经过 `astro:assets` 处理。若改为延迟渲染，须同步调整索引生成方式。
+- 两组集合都设置 `retainBody: false`。[加载器](https://docs.astro.build/en/reference/content-loader-reference/)默认在同步时生成 HTML。搜索页在构建时从 `entry.rendered.html` 提取保留原始大小写的正文纯文本，写入 `data-search`。分类和标签单独输出到隐藏的 `data-topic` 元素中，查询命中时显示。文章页通过 `render(entry)` 取得 `Content` 组件与标题，再由 Astro 编译器渲染正文，让本地 Markdown 图片继续经过 `astro:assets` 处理。若改为延迟渲染，须同步调整索引生成方式。
 - 按[静态路由指南](https://docs.astro.build/en/guides/routing/)使用 `getStaticPaths()` 枚举动态路径。`params` 表示 URL 参数，`props` 传递页面数据。首页通过 [`paginate()`](https://docs.astro.build/en/reference/routing-reference/) 生成分页和上下页地址，分类与标签共用 `listingPaths()`。`src/fetch.ts` 是 Astro 7 高级路由入口，本站使用默认文件路由。
 - [TypeScript](https://docs.astro.build/en/guides/typescript/) 继承 `astro/tsconfigs/strict`。动态路由用 `satisfies GetStaticPaths` 检查返回值，以 `InferGetStaticPropsType` 推导页面数据。组件以 `Props` 描述输入，通过 `Astro.props` 和 `<slot />` 组合内容。
 

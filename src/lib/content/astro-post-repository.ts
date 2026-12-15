@@ -58,7 +58,7 @@ export const astroPostRepository: PostRepository = {
         const post = toPost(entry);
         return {
           post,
-          text: [post.category, ...post.tags, toText(article)].join(' ').toLowerCase(),
+          text: toText(article),
         };
       }),
     );

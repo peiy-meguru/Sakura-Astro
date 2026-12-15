@@ -93,8 +93,8 @@
   [data-sharing] > :is(a, .backdrop, .cover, .photo) > img[data-art] {
     position: absolute;
     max-width: none;
-    width: max(100cqw, 100cqh * var(--photo-aspect));
-    height: max(100cqh, 100cqw / var(--photo-aspect));
+    width: calc(max(100cqw, 100cqh * var(--photo-aspect)) * var(--photo-zoom, 1));
+    height: calc(max(100cqh, 100cqw / var(--photo-aspect)) * var(--photo-zoom, 1));
     top: var(--crop-y, 50%);
     left: var(--crop-x, 50%);
     translate: calc(-1 * var(--crop-x, 50%)) calc(-1 * var(--crop-y, 50%));
@@ -157,7 +157,8 @@
 
 /* Keep the small label beside the returning title out of its path. */
 [data-sharing] > small,
-[data-sharing]:not(.banner) time,
+[data-sharing]:not(.banner) time:not(.results time),
+.results [data-sharing] .meta,
 li:has(> [data-sharing]) > time {
   view-transition-name: post-source-note;
 }

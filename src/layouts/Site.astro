@@ -182,7 +182,13 @@ const { title, description = site.description, home = false, standalone = false 
   .inset {
     padding-top: var(--bar);
   }
+  body:has(main > :global(.page)) {
+    display: flex;
+    flex-direction: column;
+    min-height: 100svh;
+  }
   footer {
+    margin-top: auto;
     text-align: center;
     font-size: max(1rem, 16px);
     color: var(--body);
