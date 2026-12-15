@@ -96,7 +96,6 @@ const extras = [
   const header = document.querySelector<HTMLElement>('.mast')!;
   const menuLink = header.querySelector('.menu')!;
   menuLink.setAttribute('aria-label', '打开菜单');
-  menuLink.setAttribute('aria-haspopup', 'dialog');
   let lastY = window.scrollY;
   let ticking = false;
   function update() {
@@ -126,8 +125,12 @@ const extras = [
     ['.search-link', 'search'],
   ]) {
     const dialog = document.getElementById(id) as HTMLDialogElement;
-    header.querySelector(trigger)?.addEventListener('click', (e) => {
+    const link = header.querySelector<HTMLAnchorElement>(trigger)!;
+    link.setAttribute('aria-haspopup', 'dialog');
+    link.addEventListener('click', (e) => {
+      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      link.focus({ preventScroll: true });
       dialog.showModal();
     });
     dialog.addEventListener('click', (e) => {

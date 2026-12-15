@@ -444,21 +444,26 @@ const petals = [
   }
   .controls {
     position: absolute;
-    inset: 0;
+    inset: auto calc(var(--gutter) - 12px) var(--controls-bottom);
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    column-gap: 14px;
     pointer-events: none;
   }
   .switcher,
   .down {
     pointer-events: auto;
-    position: absolute;
-    bottom: var(--controls-bottom);
     animation: introduce 1.2s var(--ease-arrive) 560ms backwards;
   }
   .switcher {
-    left: calc(var(--gutter) - 12px);
+    justify-self: start;
     display: flex;
     align-items: center;
     text-shadow: var(--scene-shadow);
+  }
+  .switcher button {
+    flex: none;
   }
   .switcher button:first-child:hover {
     transform: translateX(-6px);
@@ -468,10 +473,12 @@ const petals = [
   }
   .scene-label {
     display: grid;
+    min-width: 0;
     margin-inline: 9px;
   }
   .scene-label > span {
     grid-area: 1 / 1;
+    min-width: 0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -481,6 +488,11 @@ const petals = [
     transition:
       opacity 480ms ease,
       transform 840ms var(--ease-arrive);
+  }
+  .scene-label > span > span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .scene-label > span[aria-hidden='true'] {
     opacity: 0;
@@ -501,7 +513,7 @@ const petals = [
     opacity: 0.6;
   }
   .down {
-    left: calc(50% - 23px);
+    grid-column: 2;
   }
   .down i {
     position: relative;
@@ -752,6 +764,16 @@ const petals = [
     .shortcuts a {
       font-size: 21px;
     }
+  }
+  @media (max-width: 860px) {
+    .controls {
+      grid-template-columns: minmax(0, 1fr) auto;
+      right: calc(var(--gutter) - 8px);
+    }
+    .switcher {
+      min-width: 0;
+      max-width: 100%;
+    }
     .scene-label {
       margin-inline: 2px;
     }
@@ -762,16 +784,17 @@ const petals = [
     .scene-label b::after {
       width: 12px;
     }
-    .down {
-      bottom: var(--controls-bottom);
-      left: auto;
-      right: calc(var(--gutter) - 8px);
-    }
     .down i {
       height: 26px;
     }
   }
   @media (max-width: 360px) {
+    .scene-label > span {
+      letter-spacing: 0.04em;
+    }
+    .scene-label b::after {
+      display: none;
+    }
     .eyebrow {
       gap: 8px;
       letter-spacing: 0.115em;
@@ -879,7 +902,12 @@ const petals = [
   }
   @media (max-width: 720px) and (max-height: 740px) and (max-aspect-ratio: 6/5) {
     .switcher {
-      left: calc(50% - 60px);
+      grid-column: 1 / -1;
+      grid-row: 1;
+      justify-self: center;
+    }
+    .down {
+      grid-row: 1;
     }
   }
   @media (max-height: 540px) and (min-aspect-ratio: 6/5) {

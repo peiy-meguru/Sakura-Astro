@@ -179,6 +179,8 @@ import Icon from './Icon.astro';
       full.hidden = true;
       displayed = undefined;
       caption.textContent = '';
+      // Give the dialog a return target even when a pointer click leaves focus on the body.
+      anchor.focus({ preventScroll: true });
       viewer.showModal();
       show(i);
     });
