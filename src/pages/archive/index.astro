@@ -108,7 +108,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     align-items: center;
     justify-content: space-between;
     gap: 16px;
-    font-size: clamp(19px, 1.8vw, 23px);
+    font-size: max(1.1875rem, clamp(19px, 1.8vw, 23px));
     font-weight: 560;
     cursor: pointer;
   }
@@ -137,7 +137,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
 
   .entry {
     display: grid;
-    grid-template-columns: 36px 112px minmax(0, 1fr) 16px;
+    grid-template-columns: max(36px, 1.5rem) 112px minmax(0, 1fr) 16px;
     align-items: center;
     gap: clamp(10px, 1.5vw, 18px);
     min-height: 92px;
@@ -214,7 +214,8 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     font-size: max(1rem, 16px);
     line-height: 1.7;
     -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
+    -webkit-line-clamp: 3;
+    text-wrap: pretty;
   }
   .entry > :global(i) {
     color: var(--muted);
@@ -236,7 +237,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
       padding-block: 12px;
     }
     .entry {
-      grid-template-columns: 32px 78px minmax(0, 1fr) 12px;
+      grid-template-columns: max(32px, 1.5rem) 78px minmax(0, 1fr) 12px;
       gap: 10px;
       min-height: 78px;
       padding: 6px 7px 6px 2px;
@@ -254,7 +255,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
   }
   @media (max-width: 360px) {
     .entry {
-      grid-template-columns: 30px 68px minmax(0, 1fr) 10px;
+      grid-template-columns: max(30px, 1.5rem) 68px minmax(0, 1fr) 10px;
       gap: 8px;
       padding-inline: 0;
     }

@@ -140,7 +140,7 @@ const extras = [
 </script>
 <style>
   .mast {
-    --mast-expanded: 68px;
+    --mast-expanded: var(--bar);
     --mast-compact: 58px;
     position: fixed;
     inset: 0 0 auto;
@@ -208,7 +208,7 @@ const extras = [
   .brand {
     display: flex;
     align-items: center;
-    font-size: 20px;
+    font-size: max(1.125rem, 20px);
     white-space: nowrap;
     font-weight: 650;
     letter-spacing: 0.06em;
@@ -374,7 +374,7 @@ const extras = [
     box-shadow: var(--shadow);
   }
   #search label {
-    font-size: 28px;
+    font-size: max(1.5rem, 28px);
     font-weight: 600;
   }
   #search div {
@@ -388,7 +388,7 @@ const extras = [
   }
   #search input {
     border: none;
-    font: 17px/46px var(--sans);
+    font: max(1rem, 17px)/46px var(--sans);
     flex: 1;
     min-width: 0;
     outline: none;
@@ -396,11 +396,12 @@ const extras = [
   #search div:focus-within {
     border-color: var(--accent);
   }
-  @media (max-width: 860px) {
+  @media (max-width: 860px), (max-height: 540px) {
     .mast {
-      --mast-expanded: 58px;
       --mast-compact: 52px;
     }
+  }
+  @media (max-width: 860px) {
     :global(body:has(main > .page)) .mast:not([data-scrolled]) {
       background: transparent;
     }
@@ -408,7 +409,7 @@ const extras = [
       height: var(--mast-compact);
     }
     .brand {
-      font-size: 18px;
+      font-size: max(1rem, 18px);
     }
     .brand :global(svg) {
       width: 25px;

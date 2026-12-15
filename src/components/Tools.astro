@@ -204,6 +204,7 @@ const papers = [
     }
   }
   .options {
+    width: max(246px, 12.5rem);
     padding: 6px 20px 20px;
   }
   .palette {
@@ -236,8 +237,10 @@ const papers = [
   }
   .fonts button {
     font-family: var(--serif);
-    flex: 1;
-    height: 40px;
+    flex: 1 0 auto;
+    padding-inline: 0.25em;
+    white-space: nowrap;
+    min-height: 44px;
     border-radius: var(--radius-control);
   }
   .fonts button:last-child {
@@ -292,7 +295,7 @@ const papers = [
       position: absolute;
       right: -34px;
       top: calc(100% + 10px);
-      width: min(266px, calc(100vw - 32px));
+      width: min(max(266px, 12.5rem), 100vw - 34px);
       padding-top: 16px;
       max-height: calc(100dvh - var(--bar) - 16px);
       overflow-y: auto;

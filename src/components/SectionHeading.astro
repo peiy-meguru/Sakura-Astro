@@ -31,12 +31,12 @@ const { title, eyebrow, as: Heading = 'h1', landscape = Heading === 'h1' } = Ast
     gap: 9px 30px;
     margin-bottom: clamp(24px, 2.4vw, 38px);
     color: var(--title);
-    font: 620 clamp(26px, 2.4vw, 36px)/1.36 var(--font);
+    font: 620 max(1.625rem, clamp(26px, 2.4vw, 36px))/1.36 var(--font);
     letter-spacing: 0.025em;
     overflow-wrap: anywhere;
   }
   h1.section-heading {
-    font-size: clamp(32px, 3.3vw, 48px);
+    font-size: max(1.875rem, clamp(32px, 3.3vw, 48px));
     margin-bottom: clamp(32px, 4vw, 56px);
   }
   .eyebrow {

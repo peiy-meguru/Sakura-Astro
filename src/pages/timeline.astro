@@ -44,7 +44,7 @@ const posts = await published();
 </Site>
 <style>
   .page {
-    --axis: 130px;
+    --axis: max(130px, 6.25rem + 28px);
     --inset: 36px;
   }
   ol {
@@ -132,7 +132,7 @@ const posts = await published();
     letter-spacing: 0.04em;
     text-wrap: balance;
     overflow-wrap: anywhere;
-    font-size: clamp(20px, 2vw, 26px);
+    font-size: max(1.25rem, clamp(20px, 2vw, 26px));
     font-weight: 600;
     color: var(--title);
   }

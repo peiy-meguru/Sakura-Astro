@@ -287,20 +287,32 @@ const petals = [
     position: absolute;
     inset: 0;
     background:
-      radial-gradient(ellipse 42% 51% at 73% 53%, #f6ffffc9 0%, #f2ffffa6 56%, transparent 100%),
+      radial-gradient(
+        ellipse max(42vw, 20rem) max(51dvh, 21rem) at 73% 53%,
+        #f6ffffc9 0%,
+        #f2ffffad 56%,
+        transparent 100%
+      ),
       linear-gradient(transparent 75%, #ebfbffe8);
   }
+  .scene[data-light][data-blossoms]::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 16rem 11rem at 73% 45%, #ecffff88, transparent);
+  }
   .art::after {
+    --scene-edges: linear-gradient(
+      #10142bbc,
+      #10142ba6 46px,
+      transparent max(132px, 22%),
+      transparent 65%,
+      #17132b9c
+    );
     background:
-      linear-gradient(
-        #10142bb5,
-        #10142ba1 46px,
-        transparent max(132px, 22%),
-        transparent 65%,
-        #17132b9c
-      ),
+      var(--scene-edges),
       radial-gradient(
-        ellipse 44% max(365px, 50dvh) at 73% 53%,
+        ellipse max(44vw, 22rem) max(365px, 20rem, 50dvh) at 73% 53%,
         #15122ac2 0%,
         #21193ca1 54%,
         #21193c40 74%,
@@ -354,6 +366,8 @@ const petals = [
   .intro {
     grid-column: 2;
     place-self: center;
+    min-width: 0;
+    max-width: 100%;
     text-align: center;
     text-shadow: var(--scene-shadow);
     transition: text-shadow 580ms ease;
@@ -375,6 +389,8 @@ const petals = [
   .eyebrow::after {
     content: '';
     width: clamp(1.4em, 6vw, 2.4em);
+    /* Let the rules yield space to the journal name before the words wrap. */
+    max-width: max(0px, 50% - 5.45em - 13px);
     border-bottom: 1px solid currentColor;
     opacity: 0.64;
   }
@@ -389,6 +405,7 @@ const petals = [
   }
   .description {
     font: 500 clamp(max(1rem, 16px), 1.28vw, 21px)/1.75 var(--font);
+    text-wrap: balance;
     letter-spacing: 0.05em;
     animation: introduce 1.23s var(--ease-arrive) 250ms backwards;
   }
@@ -712,36 +729,39 @@ const petals = [
   @media (max-aspect-ratio: 6/5) {
     .stage {
       grid-template-columns: minmax(0, 1fr);
-      padding-block: max(110px, 12svh) max(145px, 16svh);
+      padding-block: clamp(78px, 12svh, 110px) clamp(108px, 16svh, 145px);
     }
     .intro {
       grid-column: 1;
     }
     .art::after {
       background:
-        linear-gradient(#10142b88, transparent 20%, transparent 65%, #17132b9c),
+        var(--scene-edges),
         radial-gradient(
-          ellipse 82% 42% at 50% 48%,
+          ellipse max(82vw, 20rem) max(42dvh, 18rem) at 50% 48%,
           #15122acc 0%,
-          #21193c8c 55%,
+          #21193c96 56%,
           #21193c24 78%,
           transparent 100%
         );
     }
+    .scene[data-light][data-blossoms]::after {
+      background: radial-gradient(ellipse 15rem 12rem at 50% 28%, #f5ffffaf 50%, transparent);
+    }
     .scene[data-blossoms] > img {
       object-position: 26% center;
     }
-    .scene[data-light]:not([data-blossoms])::before {
-      content: '';
-      position: absolute;
-      z-index: 1;
-      inset: 0;
-      background: radial-gradient(
-        ellipse 88% 39% at 50% 47%,
-        #ffffffd6 0%,
-        #f6ffff91 56%,
-        transparent 93%
-      );
+    /* Replace the desktop spotlight so the mountains stay visible on tall screens. */
+    .scene[data-light]:not([data-blossoms])::after {
+      --shore: linear-gradient(transparent 79%, #ebfbffce);
+      background:
+        radial-gradient(
+          ellipse max(88vw, 20rem) max(39dvh, 17rem) at 50% 47%,
+          #ffffffd6 0%,
+          #f6ffff91 56%,
+          transparent 93%
+        ),
+        var(--shore);
     }
     h1 {
       font-size: clamp(52px, 12vw, 98px);
@@ -771,6 +791,7 @@ const petals = [
     .controls {
       grid-template-columns: minmax(0, 1fr) auto;
       right: calc(var(--gutter) - 8px);
+      container: scenes / inline-size;
     }
     .switcher {
       min-width: 0;
@@ -790,13 +811,24 @@ const petals = [
       height: 26px;
     }
   }
-  @media (max-width: 360px) {
+  /* Keep the three controls separate as the text and the viewport change size. */
+  @container scenes (width < calc(8.5rem + 183px)) {
     .scene-label > span {
       letter-spacing: 0.04em;
     }
     .scene-label b::after {
       display: none;
     }
+  }
+  @container scenes (width < calc(7.6rem + 162px)) {
+    .scene-label > span > span {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+    }
+  }
+  @media (max-width: 360px) {
     .eyebrow {
       gap: 8px;
       letter-spacing: 0.115em;
@@ -819,19 +851,19 @@ const petals = [
     }
   }
   @media (max-height: 740px) and (max-aspect-ratio: 6/5) {
+    .intro {
+      padding-block: 10px;
+    }
     .stage:has(.scene.active[data-light][data-blossoms]) .intro {
       top: min(0px, calc(179px - 39svh));
     }
     .stage:has(.scene.active[data-light][data-blossoms]) .shortcuts {
       margin-top: 4px;
     }
-    .scene[data-light]:not([data-blossoms])::before {
-      background: radial-gradient(
-        ellipse 92% 54% at 50% 45%,
-        #f4ffffec 6%,
-        #efffff99 64%,
-        transparent
-      );
+    .scene[data-light]:not([data-blossoms])::after {
+      background:
+        radial-gradient(ellipse 92% 54% at 50% 45%, #f4ffffec 6%, #efffff99 64%, transparent),
+        var(--shore);
     }
     .art::after {
       background:
@@ -839,22 +871,46 @@ const petals = [
         radial-gradient(ellipse 91% 58% at 50% 44%, #16152ab8 0%, #171731ad 59%, transparent 93%);
     }
   }
-  @media (max-height: 580px) and (min-aspect-ratio: 6/5) {
+  @media (max-height: 580px) and (aspect-ratio > 6/5) {
     .art::after {
+      --scene-edges: linear-gradient(
+        #161932be,
+        #1619329c 40px,
+        transparent 25%,
+        transparent 65%,
+        #161933aa
+      );
       background:
-        linear-gradient(#161932be, #1619329c 40px, transparent 25%, transparent 65%, #161933aa),
-        radial-gradient(ellipse 45% 74% at 73% 48%, #141528bb 0%, #191934a6 57%, transparent 96%);
+        var(--scene-edges),
+        radial-gradient(
+          ellipse max(45vw, 16rem) max(74dvh, 13rem) at 73% 48%,
+          #141528bb 0%,
+          #191934a6 57%,
+          transparent 96%
+        );
+    }
+    .scene[data-light][data-blossoms]::after {
+      background: radial-gradient(
+        ellipse max(46vw, 17rem) max(60dvh, 11rem) at 68% 40%,
+        #f5ffffb3 48%,
+        transparent
+      );
     }
     .art::before {
       background: linear-gradient(#fffe 0, #fffb 9%, transparent 20%, transparent 80%, #edffface);
     }
     .scene[data-light]:not([data-blossoms])::after {
       background:
-        radial-gradient(ellipse 55% 74% at 71% 48%, #f6ffffd4 0%, #efffffba 62%, transparent),
+        radial-gradient(
+          ellipse max(55vw, 16rem) max(74dvh, 12rem) at 71% 48%,
+          #f6ffffd4 0%,
+          #efffffba 62%,
+          transparent
+        ),
         linear-gradient(transparent 75%, #ebfbffe8);
     }
     .stage {
-      grid-template-columns: min(46%, max(22%, 100% - 374px)) 1fr;
+      grid-template-columns: min(46%, max(12%, 100% - max(374px, 16rem))) 1fr;
     }
     .eyebrow {
       gap: 12px;
@@ -864,10 +920,35 @@ const petals = [
       width: 1.75em;
     }
   }
-  @media (max-height: 580px) and (min-aspect-ratio: 6/5) and (max-width: 860px) {
+  @media (max-height: 580px) and (aspect-ratio > 6/5) and (max-width: 860px) {
     .motto p {
       max-width: 33ch;
       margin-inline: auto;
+    }
+  }
+  /* The copy moves back toward the centre as the first grid track narrows. */
+  @media (max-width: 560px) and (aspect-ratio > 6/5) {
+    .art::after {
+      background:
+        var(--scene-edges),
+        radial-gradient(ellipse 86% 76% at 56% 48%, #141528bb 0%, #191934ac 57%, transparent 96%);
+    }
+    .scene[data-light]:not([data-blossoms])::after {
+      background:
+        radial-gradient(ellipse 92% 70% at 52% 44%, #f4ffffec 6%, #efffffba 64%, transparent),
+        linear-gradient(transparent 76%, #ebfbffce);
+    }
+    .scene[data-light][data-blossoms]::after {
+      background: radial-gradient(
+        ellipse max(62vw, 16rem) max(60dvh, 12rem) at 56% 40%,
+        #f5ffffbd 50%,
+        transparent
+      );
+    }
+  }
+  @media (max-height: 600px) {
+    .intro {
+      padding-block: 2px;
     }
   }
   @media (max-height: 540px) {
@@ -893,13 +974,21 @@ const petals = [
       margin-top: 4px;
     }
   }
-  @media (max-height: 360px) {
+  /* Fit two lines of each caption in a short split-screen window. */
+  @media (max-height: 440px) {
+    .intro {
+      padding-block: 0;
+    }
     .eyebrow,
     .description {
-      line-height: 1.3;
+      line-height: clamp(max(1.06em, 22px), 12svh - 17px, 1.4em);
+    }
+    .motto p {
+      line-height: clamp(max(1.16em, 22px), 9svh - 4px, 1.35em);
     }
     h1 {
-      margin-block: 3px;
+      line-height: 1.1;
+      margin-block: 2px;
     }
   }
   @media (max-width: 720px) and (max-height: 740px) and (max-aspect-ratio: 6/5) {
@@ -912,7 +1001,7 @@ const petals = [
       grid-row: 1;
     }
   }
-  @media (max-height: 540px) and (min-aspect-ratio: 6/5) {
+  @media (max-height: 540px) and (aspect-ratio > 6/5) {
     .stage {
       padding-block: 52px 56px;
     }
@@ -920,8 +1009,26 @@ const petals = [
       padding-block: 0;
     }
   }
-  @media (max-height: 540px), (max-width: 335px), (max-height: 740px) and (max-width: 720px) {
-    .scene-label > span > span,
+  @media (max-width: 430px) and (max-height: 360px) {
+    .stage {
+      grid-template-columns: minmax(0, 1fr);
+      padding-block: 52px 56px;
+    }
+    .intro {
+      grid-column: 1;
+      padding-inline: 8px;
+    }
+    .description {
+      letter-spacing: 0;
+    }
+  }
+  @media (max-height: 540px), (max-height: 740px) and (max-width: 720px) {
+    .scene-label > span > span {
+      position: absolute;
+      clip-path: inset(50%);
+      width: 1px;
+      height: 1px;
+    }
     .scene-label b::after {
       display: none;
     }

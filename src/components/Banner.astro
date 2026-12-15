@@ -64,6 +64,7 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     position: absolute;
     inset: 0;
     z-index: -1;
+    container-type: size;
     view-transition-class: post-cover;
   }
   .shade {
@@ -71,9 +72,9 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     inset: 0;
     background:
       radial-gradient(
-        ellipse 69% 98% at 19% 70%,
+        ellipse max(69vw, 31rem) max(98cqh, 18rem) at 19% 70%,
         #123550d1 0%,
-        #0d3a57b0 40%,
+        #0d3a57ba 47%,
         #1d57754a 72%,
         transparent 92%
       ),
@@ -115,7 +116,7 @@ const titleTransition = postId && postTransitionName(postId, 'title');
   h1 {
     width: fit-content;
     view-transition-class: post-title;
-    font: 650 clamp(34px, 4.4vw, 68px)/1.32 var(--font);
+    font: 650 max(2rem, clamp(34px, 4.4vw, 68px))/1.32 var(--font);
     letter-spacing: 0.005em;
     text-align: left;
     max-width: 100%;
@@ -145,7 +146,7 @@ const titleTransition = postId && postTransitionName(postId, 'title');
       min-height: clamp(270px, 42svh, 408px);
     }
     h1 {
-      font-size: clamp(30px, 7.6vw, 46px);
+      font-size: max(1.75rem, clamp(30px, 7.6vw, 46px));
     }
     .heading {
       width: calc(100% - 2 * var(--gutter));
@@ -160,7 +161,12 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     }
     .shade {
       background:
-        radial-gradient(ellipse 113% 84% at 15% 75%, #103854d1 0%, #104362ba 55%, transparent 93%),
+        radial-gradient(
+          ellipse max(113vw, 21rem) max(84cqh, 15rem) at 15% 75%,
+          #103854d1 0%,
+          #104362ba 55%,
+          transparent 93%
+        ),
         radial-gradient(ellipse 52% 62% at 88% 18%, var(--veil-photo-sun), transparent 82%),
         radial-gradient(ellipse 56% 68% at 91% 86%, var(--veil-photo-lagoon), transparent 82%),
         linear-gradient(122deg, transparent 45%, var(--veil-photo-rose) 83%, transparent);

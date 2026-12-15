@@ -96,7 +96,7 @@ const { posts, searchText } = Astro.props;
   }
   h2 {
     view-transition-class: post-title;
-    font: 600 clamp(21px, 2vw, 26px)/1.45 var(--font);
+    font: 600 max(1.25rem, clamp(21px, 2vw, 26px))/1.45 var(--font);
     color: var(--title);
     overflow-wrap: anywhere;
     width: fit-content;
@@ -160,7 +160,7 @@ const { posts, searchText } = Astro.props;
       gap: 4px;
     }
     h2 {
-      font-size: max(1rem, 18px);
+      font-size: max(1.125rem, 18px);
     }
     p {
       font-size: max(1rem, 16px);

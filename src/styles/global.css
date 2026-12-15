@@ -84,7 +84,7 @@
 }
 :root:has(.scene.active[data-light]) {
   --scene-ink: #132f4a;
-  --scene-accent: #942544;
+  --scene-accent: #831938;
   --scene-flower: #e34974;
   --scene-hover: #a52d59;
   --scene-shadow: 0 1px 3px #ffffff80, 0 8px 26px #f3ffff59;
@@ -337,8 +337,8 @@ main:has(> .page),
   padding-top: clamp(48px, 6.2svh, 88px);
 }
 .page-title {
-  font-size: 25px;
-  font-weight: 400;
+  font-size: max(1.5rem, 25px);
+  font-weight: 600;
   text-align: center;
   color: var(--title);
   overflow-wrap: anywhere;
@@ -380,16 +380,20 @@ main:has(> .page),
 ::selection {
   background: #ffbcbf66;
 }
-@media (max-width: 860px) {
+@media (max-width: 860px), (max-height: 540px) {
   :root {
     --bar: 58px;
+  }
+}
+@media (max-width: 860px) {
+  :root {
     --controls-bottom: 16px;
   }
   .page {
     padding-top: 40px;
   }
   .page-title {
-    font-size: 22px;
+    font-size: max(1.375rem, 22px);
   }
 }
 @media (max-height: 540px) {
