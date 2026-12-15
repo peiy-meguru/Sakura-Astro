@@ -62,6 +62,15 @@ const papers = [
     }
   });
   const mobile = matchMedia('(max-width:860px)');
+  const menu = document.querySelector('.mast .menu')!;
+  function placeTools() {
+    const focus = panel.querySelector<HTMLElement>(':focus');
+    if (mobile.matches) menu.before(panel);
+    else cat.after(panel);
+    focus?.focus({ preventScroll: true });
+  }
+  placeTools();
+  mobile.addEventListener('change', placeTools);
   for (const key of ['paper', 'font']) {
     const options = panel.querySelectorAll<HTMLButtonElement>(`button[data-${key}]`);
     const root = document.documentElement;
@@ -165,27 +174,29 @@ const papers = [
   details[open] summary svg {
     transform: rotate(180deg);
   }
-  details:not([open], [data-floating]) summary {
-    color: white;
-    text-shadow: 0 1px 4px #0007;
-  }
-  details[open],
-  details[data-floating]:not([open]) summary {
-    background-color: var(--paper);
-    background-image: var(--pattern);
-    background-size: var(--pattern-size);
-    background-attachment: fixed;
-    box-shadow:
-      var(--shadow),
-      0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent);
-  }
-  details[data-floating]:not([open]) span {
-    display: none;
-  }
-  details[open] summary {
-    padding: 4px 18px 0;
-    justify-content: space-between;
-    flex-direction: row-reverse;
+  @media (width > 860px) {
+    details:not([open], [data-floating]) summary {
+      color: var(--scene-ink);
+      text-shadow: var(--scene-shadow);
+    }
+    details[open],
+    details[data-floating]:not([open]) summary {
+      background-color: var(--paper);
+      background-image: var(--pattern);
+      background-size: var(--pattern-size);
+      background-attachment: fixed;
+      box-shadow:
+        var(--shadow),
+        0 0 0 1px color-mix(in srgb, var(--line) 55%, transparent);
+    }
+    details[data-floating]:not([open]) span {
+      display: none;
+    }
+    details[open] summary {
+      padding: 4px 18px 0;
+      justify-content: space-between;
+      flex-direction: row-reverse;
+    }
   }
   .options {
     padding: 6px 20px 20px;
@@ -241,8 +252,59 @@ const papers = [
     }
   }
   @media (max-width: 860px) {
-    .cat {
+    .cat,
+    summary span {
       display: none;
+    }
+    details {
+      position: relative;
+      inset: auto;
+      color: inherit;
+      width: 44px;
+      height: 44px;
+      margin-left: auto;
+    }
+    summary {
+      padding: 0;
+      min-height: 44px;
+      justify-content: center;
+    }
+    summary svg {
+      width: 21px;
+    }
+    details[open] summary {
+      color: var(--accent);
+    }
+    :global(.mast.home:not([data-reading])) details[open] summary {
+      color: var(--scene-hover, #ffcfde);
+    }
+    .options {
+      position: absolute;
+      right: -34px;
+      top: calc(100% + 10px);
+      width: min(266px, calc(100vw - 32px));
+      padding-top: 16px;
+      max-height: calc(100dvh - var(--bar) - 16px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      background: var(--paper) var(--pattern) 0 0 / var(--pattern-size) fixed;
+      color: var(--body);
+      text-shadow: none;
+      border-radius: var(--radius-card);
+      box-shadow:
+        var(--shadow-lifted),
+        0 0 0 1px color-mix(in srgb, var(--line) 65%, transparent);
+      transform-origin: 78% top;
+      animation: unfold 690ms var(--ease-arrive) both;
+    }
+    details::details-content {
+      overflow: visible;
+    }
+    @keyframes unfold {
+      from {
+        transform: translateY(-9px) scale(0.93);
+        opacity: 0;
+      }
     }
   }
 </style>

@@ -3,6 +3,13 @@ import comet from '@/assets/comet.webp';
 import harbor from '@/assets/harbor.webp';
 import dusk from '@/assets/dusk.webp';
 
+export const landscapes = [
+  { image: sakura, title: '春夜的秋千', petals: true },
+  { image: harbor, title: '海风穿过小镇', daylight: true },
+  { image: comet, title: '流星划过山间' },
+  { image: dusk, title: '日暮时分' },
+];
+
 const nameParts = [
   { lang: 'ja', text: '桜の' },
   { lang: 'zh-CN', text: '小窝' },
@@ -16,7 +23,8 @@ export const site = {
   description: '关于旅行、创作与日常的小小手帖。',
   pageSize: 4,
   notice: '',
-  wallpapers: [sakura, harbor, comet, dusk],
+  wallpapers: [{ image: null, title: '晴日的秋千', daylight: true, petals: true }, ...landscapes],
+  defaultCover: sakura,
 };
 // 示例链接使用平台首页，避免公开个人账号。
 export const socialLinks = [
@@ -37,12 +45,6 @@ export const featured = [
   { label: '风景集', url: '/gallery/', cover: harbor },
   { label: '时光轴', url: '/timeline/', cover: comet },
   { label: '友人帐', url: '/links/', cover: dusk },
-];
-export const landscapes = [
-  { image: sakura, title: '春夜的秋千' },
-  { image: harbor, title: '海风穿过小镇' },
-  { image: comet, title: '流星划过山间' },
-  { image: dusk, title: '日暮时分' },
 ];
 // 示例友链均指向站内栏目。
 export const friends = [

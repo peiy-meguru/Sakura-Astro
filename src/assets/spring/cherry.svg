@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1190" viewBox="0 -190 900 1190">
+  <defs>
+    <linearGradient id="bark" x2=".78" y2=".29">
+      <stop stop-color="#563d5c"/><stop offset=".47" stop-color="#774a62"/>
+      <stop offset=".74" stop-color="#ae6e72"/><stop offset="1" stop-color="#d8927d"/>
+    </linearGradient>
+    <linearGradient id="pink" x1=".55" y1=".05" x2=".34" y2=".9">
+      <stop stop-color="#fff7e9"/><stop offset=".37" stop-color="#ffd6d9"/>
+      <stop offset=".71" stop-color="#ffa8ba"/><stop offset="1" stop-color="#ed7497"/>
+    </linearGradient>
+    <linearGradient id="shadow" x1=".55" y1="0" x2=".34" y2=".95">
+      <stop stop-color="#ffb8c7"/><stop offset=".53" stop-color="#e27698"/>
+      <stop offset="1" stop-color="#a84c76"/>
+    </linearGradient>
+    <linearGradient id="grass" x2=".19" y2="1">
+      <stop stop-color="#d1ed90"/><stop offset=".38" stop-color="#96d585"/>
+      <stop offset="1" stop-color="#45b89a"/>
+    </linearGradient>
+    <g id="flower">
+      <path fill="currentColor" d="M0 0q-8-7-4-12l4 2 2-3q5 3 0 12 4-8 11-6l-1 4 3 1Q12 4 2 1q11 2 9 8l-4-1v4Q2 12 0 2q0 10-7 10l1-4-4-1q-1-5 9-6-11 2-13-5l4 1v-4Q-3-8 0 0"/>
+      <path fill="#ec7896" d="M-4-4l4 2 4-3-2 5 4 3-6-1-3 4 1-5-5-1 5-1z"/>
+      <circle r="1.6" fill="#fff4b7"/>
+    </g>
+    <g id="spray">
+      <path d="M-40-5l18 3m4-19 11 7m-20 1 5 1m18 15 19-16M8 4l17-4m9-18-9 12" stroke="#be5978" fill="none" stroke-width="1.3"/>
+      <path fill="currentColor" d="M-45 1q-11-6 0-13 5-4 13 0l-3 8 7-3q-1-11 10-8l7 6q3-5 9 0l0 7-4 4 5 2 6-6 5 1q-3-11 7-13 8 0 8 6 3-4 6 0l-3 7-10 3 8 4 1 4-7 1-4-6-5 5-1 6-7-5-1-4-5 2-5-7-5 4q-4 5-13 4l-5-5-3 4-7-5 5-2zm29-19-4-8 8 3 3 6zm7 4-1-9 6 4 2 7zM2-7l5-9 5 4-5 6zm30 8 5-8 6 5-3 4zm13 9 7 2-8 3zm-62 4-4 5-3-7zm-26-4-6 5 2-7z"/>
+      <use href="#flower" transform="translate(-28 -4) scale(.7)"/>
+      <use href="#flower" transform="translate(-11 6) rotate(30) scale(.58)"/>
+      <use href="#flower" transform="translate(5 -4) rotate(25) scale(.63)"/>
+      <use href="#flower" transform="translate(25 -5) scale(.47)"/>
+    </g>
+    <g id="blossoms">
+      <path fill="url(#pink)" d="M-83 4q-22-19 4-33-1-14 22-11 17-31 43-24 7-13 32-6 10-2 17 13 20-5 21 11 32-2 26 19 19 7 16 18 9 16-4 26-2 15-21 12-6 29-36 16-8 21-32 10-18 16-35-3-23 12-30-15-24-1-21-14-23-8-2-19"/>
+      <g color="#fc94aa">
+        <use href="#spray" transform="translate(-65 26) rotate(33)"/>
+        <use href="#spray" transform="translate(-3 46) rotate(14) scale(.83)"/>
+        <use href="#spray" transform="translate(56 27) rotate(-17) scale(1.16)"/>
+      </g>
+      <g color="#ffbbca">
+        <use href="#spray" transform="translate(-72 -16) rotate(-45) scale(.91)"/>
+        <use href="#spray" transform="translate(-21 18) rotate(-28) scale(1.06)"/>
+        <use href="#spray" transform="translate(28 23) rotate(-52) scale(.68)"/>
+        <use href="#spray" transform="translate(72 -4) rotate(28) scale(.83)"/>
+      </g>
+      <g color="#ffdfdd">
+        <use href="#spray" transform="translate(-42 -36) rotate(-41) scale(.85)"/>
+        <use href="#spray" transform="translate(-12 -14) rotate(25) scale(1.07)"/>
+        <use href="#spray" transform="translate(24 -42) rotate(-10) scale(1.22)"/>
+        <use href="#spray" transform="translate(68 -18) rotate(44) scale(.8)"/>
+      </g>
+      <g color="#fff4ec">
+        <use href="#spray" transform="translate(-20 -60) rotate(-13) scale(.79)"/>
+        <use href="#spray" transform="translate(26 -54) rotate(16) scale(.76)"/>
+        <use href="#spray" transform="translate(55 -14) rotate(-29) scale(.55)"/>
+        <use href="#flower" transform="translate(-38 -24) rotate(-23) scale(.86)"/>
+        <use href="#flower" transform="translate(14 13) rotate(47) scale(.73)"/>
+        <use href="#flower" transform="translate(-57 12) rotate(18) scale(.58)"/>
+      </g>
+    </g>
+    <g id="shade">
+      <path fill="url(#shadow)" d="M-95-5q-5-29 19-33 4-29 38-31 20-14 39 1 20-1 21 9 19-2 26 13 31-10 44 27 11 14-3 35-3 19-23 18-13 21-36 10-14 10-19 4-28 23-56 4-22 5-27-20-28-5-23-37"/>
+      <g color="#bf5c83">
+        <use href="#spray" transform="translate(-55 28) rotate(32) scale(1.12)"/>
+        <use href="#spray" transform="translate(-13 51) rotate(-4)"/>
+        <use href="#spray" transform="translate(59 25) rotate(-16)"/>
+      </g>
+      <g color="#e581a3">
+        <use href="#spray" transform="translate(-77 -4) rotate(-58) scale(.92)"/>
+        <use href="#spray" transform="translate(-33 17) rotate(-21)"/>
+        <use href="#spray" transform="translate(36 20) rotate(33) scale(.8)"/>
+        <use href="#spray" transform="translate(74 -9) rotate(44)"/>
+      </g>
+      <use href="#spray" color="#ffaaba" transform="translate(5 -20) rotate(24) scale(1.4)"/>
+      <use href="#spray" color="#ffbdc3" transform="translate(58 0) rotate(-48) scale(.81)"/>
+    </g>
+    <g id="twig">
+      <path fill="#8d5264" d="M0 0l36-7 32 1 53-25 28-26 7-13-3 12-21 22 54-12 24-10-10 7 14 3-18-1-59 14-41 20 45 3 12 9-10-5-58-3-14 6-27 2 15 8 51 9-26-1 7 9 11 8-12-6-11-11-32-6-16-9z"/>
+      <use href="#spray" transform="translate(147 -64) rotate(-56) scale(.72)" color="#ffc8cd"/>
+      <use href="#spray" transform="translate(201 -55) rotate(-16) scale(.5)" color="#ffadb7"/>
+      <use href="#spray" transform="translate(152 -6) rotate(14) scale(.72)" color="#ffa6bc"/>
+      <use href="#spray" transform="translate(100 27) rotate(29) scale(.55)" color="#f584a1"/>
+      <use href="#blossoms" transform="translate(117 -43) scale(.46)"/>
+      <use href="#blossoms" transform="translate(45 -9) rotate(27) scale(.47)"/>
+    </g>
+    <g id="tuft">
+      <path fill="currentColor" d="M-12 0q-3-10-16-13 12 0 18 6l-7-19 14 21q-7-18-4-34l8 32q-1-9 13-24L5-7q4-10 18-11Q11-10 10-2l14-4-10 9z"/>
+    </g>
+    <g id="meadow">
+      <use href="#tuft" transform="translate(-51 7) rotate(-10) scale(.68)"/>
+      <use href="#tuft" transform="translate(-28 -1) rotate(12)"/>
+      <use href="#tuft" transform="translate(-9 9) rotate(-8) scale(.8)"/>
+      <use href="#tuft" transform="translate(15 2) rotate(8) scale(.54)"/>
+      <use href="#tuft" transform="translate(31 10) rotate(31) scale(.86)"/>
+      <use href="#tuft" transform="translate(58 10) rotate(10) scale(.62)"/>
+      <path fill="none" stroke="#75b76e" stroke-width="1.3" d="M-28 0q1-18-11-31M0 4q-5-24 10-40M36 7q3-14 9-23"/>
+      <g color="#ffffec">
+        <use href="#flower" transform="translate(-39 -31) scale(.43)"/>
+        <use href="#flower" transform="translate(10 -36) scale(.61)"/>
+        <use href="#flower" transform="translate(45 -16) scale(.42)"/>
+      </g>
+    </g>
+  </defs>
+  <path fill="url(#grass)" d="M0 766q249 4 537 117 110 43 242 117H0z"/>
+  <path fill="#51b297" d="M0 789q119 5 275 59l-113-4 175 34-100-9 175 49-212-26 21 15-221 22z"/>
+  <g color="#c6eb83">
+    <use href="#meadow" transform="translate(224 811) scale(.87)"/>
+    <use href="#meadow" transform="translate(329 827) rotate(11) scale(.92)"/>
+    <use href="#meadow" transform="translate(426 852) rotate(9) scale(.71)"/>
+    <use href="#meadow" transform="translate(505 878) rotate(18) scale(.64)"/>
+    <use href="#meadow" transform="translate(588 915) rotate(18) scale(.91)"/>
+    <use href="#meadow" transform="translate(692 963) rotate(15) scale(1.1)"/>
+    <use href="#meadow" transform="translate(764 1005) rotate(14) scale(.7)"/>
+  </g>
+  <use href="#blossoms" transform="translate(76 -17) rotate(28) scale(1.39)"/>
+  <use href="#blossoms" transform="translate(212 -10) rotate(-2) scale(1.24)"/>
+  <use href="#blossoms" transform="translate(322 -35) rotate(10) scale(1.12)"/>
+  <use href="#blossoms" transform="translate(408 32) rotate(13) scale(1.27)"/>
+  <use href="#shade" transform="translate(20 452) scale(1.33 1.5)"/>
+  <use href="#shade" transform="translate(173 365) scale(1.4)"/>
+  <use href="#shade" transform="translate(287 342) rotate(-20) scale(.81)"/>
+  <use href="#shade" transform="translate(33 272) scale(1.87)"/>
+  <use href="#shade" transform="translate(395 289) rotate(-15) scale(1.04)"/>
+  <use href="#shade" transform="translate(508 228) scale(1.1)"/>
+  <use href="#shade" transform="translate(570 174) scale(1.17)"/>
+  <use href="#blossoms" transform="translate(635 165) rotate(-13) scale(.92)"/>
+  <use href="#twig" transform="translate(557 196) rotate(10)"/>
+  <use href="#twig" transform="translate(483 282) rotate(29) scale(.98)"/>
+  <use href="#twig" transform="translate(530 322) rotate(67) scale(.54)"/>
+  <use href="#twig" transform="translate(194 398) rotate(19) scale(.62)"/>
+  <use href="#twig" transform="translate(102 499) rotate(36) scale(.68)"/>
+  <path fill="url(#bark)" d="M-15 827q55-60 69-113l6-69-12-67 2-49-32-55-45-27v-66l46 29 39 29-41-136-34-21v-77l56 30 30 73 16 68 15 31 33-62 30-87 123-96-38 54-51 61-22 62-7 56 55-38 78-23 71-11 62-37 20-45 23 4-29 52 31 5 82-20 44-57 40-1-66 76-39 17-64 13-34-3-48 34-24 6-63 10-61 23-67 55-56 77-20 56-5 66 12 46 3 62 47 36 68 32-88-14-15-16-34-1-55 11-51 54z"/>
+  <path fill="#493c5c" d="M-7 810l47-65 23-73-12-89 1-60-15-19 9-22-38-36 51 33 27 57-8 76 12 86-6 69 29 21-25 5-9 10-29-1-21 22zM79 444l-16-82 31 71 28-45-20 48-4 37zm68 22 69-96 72-25 64-12-20 9-16 6-47 8-48 24zm75-49 42-36 67-20-55 23z"/>
+  <path fill="#fbc79e" d="M119 760l-14-49 1-53-10-39 4-57 13-45 44-48-31 48-16 46-3 58 11 40 2 67 26 32 46 29 35 17-65-21zm133-381 90-36 36-3 54-30 21 3-66 34-56 6zm210-78 21-7 37-5 38-18-34 25-24 2zM161 354l9-62 31-22-14 34-12 54-18 31z"/>
+  <path fill="#9f6677" d="M80 556l19-44-7 73 8 46-3 34-5-15-3-36-8-32zm21 118 15 57 1 33 25 16-35-8-8-37zM50 524l13 26 3 54-9-16zM104 473l42-96-7 43 32-20-52 53zm-47 251 3-28 9 39-6 21-28 27z"/>
+  <path fill="#e9aa90" d="M110 551l12-46 34-44-11 22-16 19zm-4 32 7 16-3 16 4 17-4 12zm67-152 61-62 15-1-38 24zm-17 59 45-60 30-18-30 27zm-14-101 13-66 2 23z"/>
+  <path fill="#493953" d="M101 477l114-92 70-60 22-60 12-14-19 69 41-10 39-48 20-13-50 67-59 28-37 34-78 59zM525 302l43-36 79-32-58 26-26 22zm-57 11 69 16 56-6-46 11-44-6 20 24-34-25-35-9z"/>
+  <use href="#twig" transform="translate(430 221) rotate(-16) scale(1.42)"/>
+  <use href="#twig" transform="translate(645 137) rotate(18) scale(.96)"/>
+  <use href="#blossoms" transform="translate(515 69) rotate(14) scale(1.4)"/>
+  <use href="#blossoms" transform="translate(450 171) rotate(3) scale(.99)"/>
+  <use href="#blossoms" transform="translate(353 217) rotate(-11) scale(1.2)"/>
+  <use href="#blossoms" transform="translate(274 86) rotate(12) scale(1.62)"/>
+  <use href="#blossoms" transform="translate(113 193) rotate(-20) scale(1.68)"/>
+  <use href="#blossoms" transform="translate(44 7) rotate(-6) scale(1.96)"/>
+  <use href="#blossoms" transform="translate(23 308) rotate(18) scale(.94)"/>
+  <use href="#blossoms" transform="translate(111 330) rotate(47) scale(.71)"/>
+  <use href="#blossoms" transform="translate(20 448) rotate(12) scale(.45)"/>
+  <use href="#blossoms" transform="translate(267 388) rotate(-15) scale(.4)"/>
+  <use href="#blossoms" transform="translate(228 266) rotate(-8) scale(.78)"/>
+  <use href="#blossoms" transform="translate(354 43) rotate(-15) scale(.85)"/>
+  <use href="#blossoms" transform="translate(615 88) rotate(14) scale(.76)"/>
+  <use href="#blossoms" transform="translate(725 45) rotate(-13) scale(.91)"/>
+  <use href="#blossoms" transform="translate(357 336) rotate(-10) scale(.36)"/>
+  <use href="#spray" color="#ffaac0" transform="translate(150 441) rotate(28) scale(.68)"/>
+  <use href="#spray" color="#ff8eb0" transform="translate(63 560) rotate(63) scale(.53)"/>
+  <use href="#spray" color="#fff2f2" transform="translate(216 374) rotate(-37) scale(.58)"/>
+  <g color="#63c692">
+    <use href="#meadow" transform="translate(36 810) scale(1.34)"/>
+    <use href="#meadow" transform="translate(157 824) rotate(7) scale(.88)"/>
+    <use href="#meadow" transform="translate(283 855) rotate(18) scale(.76)"/>
+    <use href="#meadow" transform="translate(79 898) scale(1.33)"/>
+  </g>
+  <g color="#bde885">
+    <use href="#meadow" transform="translate(271 916) rotate(-8) scale(1.17)"/>
+    <use href="#meadow" transform="translate(488 936) rotate(13) scale(1.12)"/>
+    <use href="#meadow" transform="translate(380 982) rotate(7) scale(1.62)"/>
+    <use href="#meadow" transform="translate(133 983) rotate(-12) scale(1.36)"/>
+  </g>
+  <path fill="#eff6a9" d="M293 834l45 10-31-3zm-67-13 51 7-15 4zm126 32 50 4-22 3zm100 34 77 12-46 1zm-5 32 44-3-17 5zm86 19 121 29-39-5-44-13zM193 870l59 6-29 3zm-95-44 73 9-49-1z"/>
+</svg>

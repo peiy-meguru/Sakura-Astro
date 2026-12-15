@@ -105,7 +105,7 @@ const extras = [
     header.toggleAttribute('data-scrolled', y > 15);
     header.toggleAttribute('data-reading', y > window.innerHeight * 0.53);
     if (y < 18 || delta < -4) header.removeAttribute('data-away');
-    else if (delta > 5 && y > 120 && !header.matches(':focus-within'))
+    else if (delta > 5 && y > 120 && !header.matches(':focus-within, :has(details[open])'))
       header.setAttribute('data-away', '');
     lastY = y;
     ticking = false;
@@ -159,17 +159,20 @@ const extras = [
       box-shadow 480ms ease,
       text-shadow 480ms ease;
   }
-  .mast[data-away]:not(:focus-within) {
+  .mast[data-away]:not(:focus-within, :has(details[open])) {
     transform: translateY(calc(-100% - 14px));
     pointer-events: none;
+  }
+  :global(body:has(main > .page)) .mast:not([data-scrolled]) {
+    background: transparent;
   }
   .mast[data-scrolled] {
     height: var(--mast-compact);
     background: color-mix(in srgb, var(--paper) 94%, transparent);
     box-shadow:
       0 1px 0 color-mix(in srgb, var(--line) 54%, transparent),
-      0 12px 30px -18px #19112426,
-      0 24px 42px -30px color-mix(in srgb, var(--accent) 34%, transparent);
+      0 12px 30px -18px #1e496226,
+      0 24px 42px -30px color-mix(in srgb, var(--lagoon) 20%, transparent);
   }
   @keyframes mast-compact {
     from {
@@ -295,17 +298,17 @@ const extras = [
   }
   @media (scripting: enabled) {
     .mast.home:not([data-reading]) {
-      --brand-tint: #ffc6d4;
-      color: #fffbf9;
+      --brand-tint: var(--scene-flower);
+      color: var(--scene-ink);
       background: transparent;
-      text-shadow: 0 1px 7px #241432bb;
+      text-shadow: var(--scene-shadow);
       box-shadow: none;
     }
     .mast.home:not([data-reading]) :is(.brand, .group > a, .search-link, .menu):hover {
-      color: #ffcfde;
+      color: var(--scene-hover, #ffcfde);
     }
     .mast.home:not([data-reading])::before {
-      background: linear-gradient(#1712297a, transparent);
+      background: linear-gradient(var(--scene-edge), transparent);
       backdrop-filter: blur(6px);
     }
   }
@@ -394,6 +397,9 @@ const extras = [
     .mast {
       --mast-expanded: 58px;
       --mast-compact: 52px;
+    }
+    :global(body:has(main > .page)) .mast:not([data-scrolled]) {
+      background: transparent;
     }
     .mast[data-scrolled] {
       height: var(--mast-compact);

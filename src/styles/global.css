@@ -1,15 +1,25 @@
 :root {
+  --scene-ink: #fffaf6;
+  --scene-accent: #fff2e5;
+  --scene-flower: #ffc6d4;
+  --scene-shadow: 0 2px 12px #24132e91, 0 10px 40px #24132e66;
+  --scene-edge: #111937ad;
   --paper: #fff;
   --surface: #fff;
-  --ink: #34303e;
-  --title: #312a3a;
-  --body: #554f5e;
-  --muted: #756a79;
-  --line: #dfd9e1;
-  --soft: #eee9ee;
-  --accent: #ab4662;
-  --orange: #a55126;
-  --petal: #f7b6c7;
+  --ink: #253d53;
+  --title: #18354d;
+  --body: #40566a;
+  --muted: #536a7b;
+  --line: #d3e4ea;
+  --soft: #e8f3f5;
+  --accent: #b4305c;
+  --secondary: #066d75;
+  --petal: #fba6b9;
+  --dawn:
+    radial-gradient(ellipse 64% 78% at 9% 35%, #ffb9c62b, transparent 78%),
+    radial-gradient(ellipse 70% 76% at 90% 34%, #62dada2e, transparent 83%);
+  --coral: #f6557c;
+  --lagoon: #22bfbe;
   --serif:
     Georgia, 'Noto Serif SC Variable', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
     'Noto Serif CJK SC', SimSun, serif;
@@ -34,15 +44,10 @@
   --radius-inline: 2px;
   --radius-small: 4px;
   --radius-card: 6px;
-  --shadow:
-    0 1px 1px #20153112, 0 8px 18px -10px #2e183d42,
-    0 26px 54px -25px color-mix(in srgb, var(--accent) 24%, #29153766);
+  --shadow: 0 1px 2px #153e5512, 0 9px 18px -11px #184e7233, 0 24px 52px -26px #266f964d;
   --shadow-lifted:
-    0 2px 3px -1px #20153120, 0 14px 26px -10px #2e183d4c,
-    0 38px 68px -27px color-mix(in srgb, var(--accent) 38%, #29153780);
-  --shadow-ambient:
-    inset 0 1px 0 #ffffff42, 0 1px 0 #20153112,
-    0 10px 22px -16px color-mix(in srgb, var(--accent) 46%, #29153788);
+    0 2px 3px -1px #163e5524, 0 15px 24px -11px #174f7542, 0 36px 62px -26px #266f9654;
+  --shadow-ambient: inset 0 1px 0 #ffffff52, 0 1px 0 #15395412, 0 11px 23px -15px #30698f45;
   --ease-spring: cubic-bezier(0.3, 1.45, 0.42, 1);
   --ease-arrive: cubic-bezier(0.28, 1.28, 0.45, 1);
   --ease-glide: cubic-bezier(0.22, 0.82, 0.28, 1);
@@ -70,6 +75,14 @@
     background-color 0.42s ease;
   scroll-padding-top: calc(var(--bar) + 14px);
   scroll-behavior: smooth;
+}
+:root:has(.scene.active[data-light]) {
+  --scene-ink: #132f4a;
+  --scene-accent: #942544;
+  --scene-flower: #e34974;
+  --scene-hover: #a52d59;
+  --scene-shadow: 0 1px 3px #ffffff80, 0 8px 26px #f3ffff59;
+  --scene-edge: #ecfbffcc;
 }
 :root[data-font='sans'] {
   --font: var(--sans);
@@ -126,17 +139,23 @@ time {
 :root[data-paper='night'] {
   color-scheme: dark;
   --paper: #232327;
+  --dawn: radial-gradient(ellipse 90% 74% at 88% 36%, #4881a625, transparent 85%);
   --surface: #323238;
-  --ink: #e3e3e3;
-  --title: #f2eded;
+  --ink: #e1ecf4;
+  --title: #f2f8ff;
   --body: #ccc;
   --muted: #aaa;
   --line: #555;
   --soft: #444;
-  --accent: #ff9a9a;
-  --orange: #ffb254;
+  --accent: #ffadc4;
+  --secondary: #85e0df;
+  --coral: #ff94b4;
+  --lagoon: #64d6cc;
+  --shadow: 0 1px 2px #0409145c, 0 12px 25px -12px #040914a3, 0 32px 50px -30px #15293e7a;
+  --shadow-lifted:
+    0 2px 4px -1px #0409146b, 0 15px 26px -8px #04091496, 0 36px 62px -26px #08111c87;
 }
-[data-paper='night'] img {
+[data-paper='night'] img:not(.scene img) {
   filter: brightness(0.8);
 }
 *,
@@ -181,7 +200,7 @@ summary:active,
 }
 a:hover,
 button:hover {
-  color: var(--orange);
+  color: var(--secondary);
 }
 button,
 input {
@@ -207,7 +226,7 @@ a:focus-visible,
 button:focus-visible,
 input:focus-visible,
 summary:focus-visible {
-  outline: 2px solid var(--orange);
+  outline: 2px solid var(--secondary);
   outline-offset: 3px;
 }
 summary {
@@ -277,6 +296,14 @@ dialog[open]::backdrop {
   width: min(92%, 780px);
   margin-inline: auto;
 }
+/* Fade to the selected paper before the reading column begins. */
+main:has(> .page),
+.discovery-surface {
+  background-image: var(--dawn);
+  background-repeat: no-repeat;
+  background-size: 100% clamp(240px, 28vw, 340px);
+  background-position: top center;
+}
 .page {
   padding-top: clamp(48px, 6.2svh, 88px);
 }
@@ -298,8 +325,8 @@ dialog[open]::backdrop {
   padding: 9px 26px;
 }
 .pill:hover {
-  border-color: var(--orange);
-  color: var(--orange);
+  border-color: var(--secondary);
+  color: var(--secondary);
 }
 .empty {
   text-align: center;

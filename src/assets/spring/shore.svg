@@ -1,0 +1,83 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" preserveAspectRatio="none" width="1600" height="1000">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#75cfee"/>
+      <stop offset=".32" stop-color="#afeafa"/>
+      <stop offset=".67" stop-color="#e9f9f6"/>
+      <stop offset=".78" stop-color="#fff8e3"/>
+    </linearGradient>
+    <radialGradient id="sun">
+      <stop stop-color="#fffff6"/>
+      <stop offset=".22" stop-color="#fffeed" stop-opacity=".8"/>
+      <stop offset=".55" stop-color="#fffde0" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#fffffe" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="water" x2=".4" y2="1">
+      <stop stop-color="#98dfeb"/>
+      <stop offset=".25" stop-color="#72d7e1"/>
+      <stop offset=".8" stop-color="#98ebec"/>
+      <stop offset="1" stop-color="#bcf3ef"/>
+    </linearGradient>
+    <linearGradient id="glare" x2="1" y2="0">
+      <stop stop-color="#ffffeb" stop-opacity="0"/>
+      <stop offset=".54" stop-color="#fffce6" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#fffeeb" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="cloud" x2="0" y2="1">
+      <stop stop-color="#fffef8"/>
+      <stop offset=".65" stop-color="#fffef7"/>
+      <stop offset="1" stop-color="#e9f6fc"/>
+    </linearGradient>
+    <g id="cumulus">
+      <path fill="url(#cloud)" d="M0 202q26-4 45-14 12-11 28-6 5-13 23-12 7-27 29-26 8-11 22-9-3-17 21-20 7-25 26-23 23-22 53-6 12-18 35-17-1-16 17-18 6-35 45-34 41-40 79 11 28-5 32 26 36 6 44 45 12-7 21 3 30-9 56 15 8 1 9 14 18-2 34 19 23-3 38 15 15 0 24 15l46 9-169 4 31 3-199 3 30 4-107-2-32 5-103-3 60-3-217 4 22-4z"/>
+      <path fill="#cee9f8" opacity=".65" d="M85 195q32-4 42-17 17 2 39-6 11-20 28-18 7-23 21-23-12 11-4 20 9-4 12-14 12-8 27-3 19-28 52-23 7-24 26-29-22 29-5 53 8-27 27-23 21-28 43-10 24-2 35 27 24-2 32 18 19-6 28 5 30-6 41 18l39 6 15 10-110-3 70 7-259 4 48-5-130 5 26-5z"/>
+      <path fill="#fffdf6" d="M262 170q16-18 32-14 21-12 39-2 19-25 38-25 9-17 31-12-26 4-27 24 18-8 26-1 27-2 29 20l18 8-85-4 19-5-55 7-26-3z"/>
+      <path fill="#fffdf3" d="M-51 186l87-4-46 5zm119 28l150-3-42 4zm407-6l190-5-44 5zM97 152l49-4-9 4z"/>
+    </g>
+    <g id="sail">
+      <path fill="#fefef6" d="M0 0v-50q-20 32-17 51zm2-3v-38L15-5z"/>
+      <path fill="#5594a8" d="M-20 3h40l-9 5h-24z"/>
+      <path fill="#fff" opacity=".75" d="M-46 9l64-2 5 3zm38 6l31-2-10 3zm-12 7l25-1-6 3z"/>
+    </g>
+    <g id="town">
+      <path fill="#489ea7" d="M0 31V15l10-5 8 5 1-7 10-3 7 5 9-4 3-5 7 5v6l17-4 10 6 8-3 10 3 9-5 10 6v16z"/>
+      <path fill="#fff7e8" d="M1 19l6-4 5 4v9H1zm21-7 7-4 6 4v12H22zm19 0 6-4 7 4v16H41zm14 7 7-4 6 4v8H55zm21-2 4-4 5 4v10h-9zm10 0h14v11H86zm20-1 5-3 6 3v14h-11z"/>
+      <path fill="#f4957b" d="M20 12l8-6 8 6zm20 0 7-6 8 6zm44 6 5-5h9l4 5zm-29 1 6-6 9 6z"/>
+      <path fill="#6eb3c2" d="M5 22h2v5H5zm19-7h3v4h-3zm6 0h3v4h-3zm13 0h3v4h-3zm4 7h4v6h-4zm14-1h3v5h-3zm29 1h7v5h-7zm21-3h3v8h-3z"/>
+    </g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v1000H0z"/>
+  <ellipse fill="url(#sun)" cx="874" cy="367" rx="630" ry="558"/>
+  <g fill="#fff" opacity=".63">
+    <path d="M658 242q280-26 545-110-225 82-478 110l88-18zM886 224l143-31-35 10zm440 66q110-46 274-64l-146 28zM18 368l380-49-107 20z"/>
+    <path d="M1264 88l157-31-119 27zm-105 32 202-46-37 13zM544 555l250-19-36 8z"/>
+  </g>
+  <use href="#cumulus" transform="translate(1725 214) scale(-.7 .6)" opacity=".66"/>
+  <use href="#cumulus" transform="translate(1165 393) scale(1.01 1.15)"/>
+  <use href="#cumulus" transform="translate(1160 554) scale(.59 .47)" opacity=".89"/>
+  <use href="#cumulus" transform="translate(670 572) scale(.5 .31)" opacity=".76"/>
+  <use href="#cumulus" transform="translate(888 409) scale(-1.2 1.04)"/>
+  <use href="#cumulus" transform="translate(-262 415) scale(1.3 1.32)"/>
+  <path fill="#c7e4e9" d="M0 732l352-125 97 67 47-5 67 33 28-6 38 14 56-26 34 2 58 22 31 19 20-4 52 15 20-9 36 8 22 10 33-13 61 8 48-20 30 2 70-36 41 22 32-9 65 13 60-39 48-7 107-52 47 3 50-41v205H0z"/>
+  <path fill="#acd8e1" d="M0 666l392 22 47-30 61 56 70-16 92 24 17-4 62 15 14-5 64 21 54 3 15 8 26 1 64 20H0zM1020 771l44-18 39-2 62-20 21 2 52-21 39 10 49-12 24 6 42-26 58 7 39-28 38 2 73-54v157z"/>
+  <path fill="#87c7d1" d="M0 758l472-58 53 20 34-2 104 27 55 5 82 25H0zm1100 18q54-16 76-17l38-15 45 6 61-24 46 5 45-20 26 8 47-28 44 10 61-23 11 93z"/>
+  <path fill="#61b9ba" d="M1239 772q63-6 110-19t64-16l19-9 22 6 35-19 15 3 28-18 27-1 41-27v103z"/>
+  <path fill="#95d4c2" d="M1293 764l74-16 66-20-26 14 50-7 31-21-15 17 49-6-4-7 39-18 43-26v44l-60 2-96 31-54 8z"/>
+  <use href="#town" transform="translate(1319 752) scale(.61)"/>
+  <use href="#town" transform="translate(1435 741) scale(.9)"/>
+  <use href="#town" transform="translate(1514 727) scale(1.4)"/>
+  <use href="#town" transform="translate(1398 751) scale(.73)"/>
+  <path fill="#479ab1" d="M1248 774l91-8 19-3 38 4 22-4 53 3 37-6 29 3 63-9v30h-352z"/>
+  <path fill="url(#water)" d="M0 777h1600v223H0z"/>
+  <path fill="url(#glare)" d="M557 777h716l-26 223H447z"/>
+  <path fill="#2e9cb0" opacity=".36" d="M1250 776h350v45l-75-4 27-5-103-2 42-6-101-3 54-3-136-5 53-4-95-1 43-6zM1284 812l151 3-49 4zm143 20 173-4v6zM0 777h735l-89 7 46 3-187 1 77 6-220 21H0z"/>
+  <g fill="#fffff6" opacity=".93">
+    <path d="M580 780h642l-210 3 58 2-125 2 36 2-164-2 56-3-128 1zM773 798h114l-19 2-54-1zm136-4 147-2-47 3zm22 8 84-1-48 3zm-30 5 48-1-9 3zm-101 5 107 1-53 3zM716 827l155-4-42 5zm172-3 75 1-33 3zm46-7 139-3-49 5zm-74 18 67-1-17 4zm58 10 81-4-21 5zm-162 4 60-3 39 4zm45 13 88-2-15 5zm134 12 119-5-59 6zm-35 9 65-2-40 5zm-106-5 75-3-41 6zM1241 810l107-2-36 4zm144-17 101 2-70 2zm92 41 135 4-85 1zm-362 7 76-3-30 4zm129 40 124-5-60 6zM944 912l164-7-57 7zm-231-10 123-5-55 6zm118 28 88-4-19 6zm106 10 132-6-30 6zm-268 22 105-6-16 7z"/>
+  </g>
+  <g fill="#4cb9cc" opacity=".44">
+    <path d="M1050 821l123-6-61 6zm121 40 112-4-56 6zm-151 20 227-5-71 7zm397-22 163-6-50 5zM673 939l140-3-65 7zm369 18 330-9-104 9zm120 28 199-9-39 7zm261-72 177-2v5zm-742-1 103 2-40 3zm-88-21 96-2-35 4z"/>
+  </g>
+  <use href="#sail" transform="translate(1393 835) scale(.83)"/>
+  <use href="#sail" transform="translate(1093 806) scale(.4)"/>
+  <use href="#sail" transform="translate(1190 824) scale(.27)"/>
+</svg>

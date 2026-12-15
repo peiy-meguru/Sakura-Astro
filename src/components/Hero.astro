@@ -1,7 +1,8 @@
 ---
 import { Image } from 'astro:assets';
-import { landscapes, site, socialLinks } from '@/site';
+import { site, socialLinks } from '@/site';
 import Icon from './Icon.astro';
+import SpringScene from './SpringScene.astro';
 
 const number = (value: number) => String(value).padStart(2, '0');
 // Each petal has its own starting position, fall time and apparent distance.
@@ -24,16 +25,25 @@ const petals = [
 <section class="hero" aria-label={site.greeting}>
   <div class="stage">
     <div class="art" aria-hidden="true">
-      {site.wallpapers.map((src, index) => (
-        <Image
+      {site.wallpapers.map(({ image, petals, daylight }, index) => (
+        <div
           class:list={['scene', { active: index === 0 }]}
-          src={src}
-          alt=""
-          priority={index === 0}
-          widths={[960, 1440, 1920]}
-          sizes="(max-aspect-ratio: 8/5) 160vh, 100vw"
-          quality={90}
-        />
+          data-light={daylight}
+          data-blossoms={petals}
+        >
+          {image ? (
+            <Image
+              src={image}
+              alt=""
+              priority={index === 0}
+              widths={[960, 1440, 1920]}
+              sizes="(max-aspect-ratio: 8/5) 160vh, 100vw"
+              quality={90}
+            />
+          ) : (
+            <SpringScene />
+          )}
+        </div>
       ))}
       <div class="petals">
         {petals.map(([x, duration, delay, scale]) => (
@@ -90,13 +100,10 @@ const petals = [
             </svg>
           </button>
           <div class="scene-label" aria-live="polite" aria-atomic="true">
-            {site.wallpapers.map((image, index) => (
+            {site.wallpapers.map(({ title }, index) => (
               <span aria-hidden={index !== 0}>
                 <b>{number(index + 1)}</b>
-                <span>
-                  {landscapes.find((entry) => entry.image === image)?.title ??
-                    number(site.wallpapers.length)}
-                </span>
+                <span>{title}</span>
               </span>
             ))}
           </div>
@@ -125,28 +132,39 @@ const petals = [
 </section>
 <script>
   document.querySelectorAll<HTMLElement>('.hero').forEach((hero) => {
-    const scenes = hero.querySelectorAll<HTMLImageElement>('.scene');
+    const scenes = hero.querySelectorAll<HTMLElement>('.scene');
     const labels = hero.querySelectorAll('.scene-label > span');
     if (scenes.length < 2) return;
     let current = 0;
     let requested = 0;
+    let transition = 0;
     async function cycle(step: number) {
       requested = (requested + step + scenes.length) % scenes.length;
       const scene = scenes[requested];
-      scene.loading = 'eager';
       try {
-        await scene.decode();
+        await Promise.all(
+          [...scene.querySelectorAll('img')].map((image) => {
+            image.loading = 'eager';
+            return image.decode();
+          }),
+        );
       } catch {
         if (scenes[requested] === scene) requested = current;
         return;
       }
       if (scenes[requested] !== scene || current === requested) return;
-      scenes.forEach((img, i) => {
-        img.classList.toggle('previous', i === current);
-        img.classList.toggle('active', i === requested);
+      const id = ++transition;
+      const previous = scenes[current];
+      hero.setAttribute('data-cycled', '');
+      scenes.forEach((panel, i) => {
+        panel.classList.toggle('previous', i === current);
+        panel.classList.toggle('active', i === requested);
         labels[i].setAttribute('aria-hidden', String(i !== requested));
       });
       current = requested;
+      // Keep the outgoing layer only while the incoming artwork dissolves in.
+      await Promise.allSettled(scene.getAnimations().map((animation) => animation.finished));
+      if (id === transition) previous.classList.remove('previous');
     }
     hero
       .querySelectorAll<HTMLButtonElement>('[data-step]')
@@ -174,7 +192,8 @@ const petals = [
 <style>
   .hero {
     isolation: isolate;
-    color: #fffaf4;
+    color: var(--scene-ink);
+    transition: color 620ms ease;
     font-family: var(--sans);
     view-timeline: --hero block;
     view-timeline-inset: 0;
@@ -190,6 +209,7 @@ const petals = [
     padding-block: max(var(--bar), 19svh) max(100px, 8svh);
   }
   .art,
+  .art::before,
   .art::after,
   .scene,
   .petals {
@@ -198,14 +218,16 @@ const petals = [
     pointer-events: none;
   }
   .art {
-    background: #373050;
+    background: #d4f4fc;
     z-index: -1;
   }
   .scene {
+    display: none;
+  }
+  .scene > img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: none;
   }
   .scene.previous,
   .scene.active {
@@ -215,7 +237,7 @@ const petals = [
     z-index: 1;
     animation: scene-breathe 2.4s var(--ease-glide) both;
   }
-  .art:has(.previous) .active {
+  .hero[data-cycled] .scene.active {
     animation-name: scene-crossfade;
   }
   @keyframes scene-breathe {
@@ -236,15 +258,43 @@ const petals = [
       transform: scale(1);
     }
   }
+  .art::before,
   .art::after {
     content: '';
     z-index: 2;
+    transition: opacity 650ms ease;
+  }
+  .art::before {
+    opacity: 0;
+    background: linear-gradient(
+      #fffc 0,
+      #fffa 4%,
+      transparent 17%,
+      transparent 87%,
+      #edfffaad 100%
+    );
+  }
+  .art:has(.active[data-light])::before {
+    opacity: 1;
+  }
+  .art:has(.active[data-light])::after {
+    opacity: 0;
+  }
+  .scene[data-light]:not([data-blossoms])::after {
+    content: '';
+    position: absolute;
+    inset: 0;
     background:
-      linear-gradient(#10142b82, transparent 19%, transparent 65%, #17132b9c),
+      radial-gradient(ellipse 42% 51% at 73% 53%, #f6ffffc9 0%, #f2ffffa6 56%, transparent 100%),
+      linear-gradient(transparent 75%, #ebfbffe8);
+  }
+  .art::after {
+    background:
+      linear-gradient(#10142ba1, transparent 22%, transparent 65%, #17132b9c),
       radial-gradient(
-        ellipse 42% 46% at 73% 53%,
+        ellipse 44% 50% at 73% 53%,
         #15122ac2 0%,
-        #21193c91 54%,
+        #21193ca1 54%,
         #21193c40 74%,
         transparent 100%
       );
@@ -253,7 +303,7 @@ const petals = [
     z-index: 3;
     transition: opacity 900ms ease;
   }
-  .art:not(:has(.scene:first-child.active)) .petals {
+  .art:not(:has(.scene.active[data-blossoms])) .petals {
     opacity: 0;
   }
   .petals span {
@@ -297,9 +347,8 @@ const petals = [
     grid-column: 2;
     place-self: center;
     text-align: center;
-    text-shadow:
-      0 2px 12px #24132e91,
-      0 10px 40px #24132e66;
+    text-shadow: var(--scene-shadow);
+    transition: text-shadow 580ms ease;
     padding: 18px 16px;
   }
   .eyebrow {
@@ -307,7 +356,8 @@ const petals = [
     align-items: center;
     justify-content: center;
     gap: 18px;
-    color: #ffe4d1;
+    color: var(--scene-accent);
+    transition: color 620ms ease;
     font: 600 max(1rem, 16px)/1.4 var(--sans);
     letter-spacing: 0.32em;
     animation: intro-title 1.1s var(--ease-arrive) backwards;
@@ -316,20 +366,21 @@ const petals = [
   .eyebrow::after {
     content: '';
     width: 3em;
-    border-bottom: 1px solid #ffe4d199;
+    border-bottom: 1px solid currentColor;
+    opacity: 0.64;
   }
   h1 {
     margin: 0.18em 0 0.24em;
-    font: 600 clamp(68px, min(7.2vw, 12svh), 140px)/1.32 var(--serif);
+    font: 600 clamp(68px, min(7.2vw, 12svh), 140px)/1.32 var(--font);
     letter-spacing: 0.07em;
     padding-left: 0.07em;
     animation: intro-title 1.42s var(--ease-arrive) 100ms backwards;
   }
   h1 [lang='ja'] {
-    font-family: var(--serif-ja);
+    font-family: var(--font-ja);
   }
   .description {
-    font: 500 clamp(max(1rem, 16px), 1.28vw, 22px)/1.9 var(--serif);
+    font: 500 clamp(max(1rem, 16px), 1.28vw, 22px)/1.9 var(--font);
     letter-spacing: 0.16em;
     animation: introduce 1.23s var(--ease-arrive) 250ms backwards;
   }
@@ -374,7 +425,7 @@ const petals = [
     height: 46px;
     display: grid;
     place-items: center;
-    color: #fff;
+    color: inherit;
     transition:
       color 420ms ease,
       transform 720ms var(--ease-spring);
@@ -384,7 +435,7 @@ const petals = [
     font-size: 23px;
   }
   .shortcuts a:is(:hover, :focus-visible) {
-    color: var(--tint);
+    color: var(--scene-hover, var(--tint));
     transform: translateY(-7px) scale(1.16);
   }
   .controls {
@@ -403,7 +454,7 @@ const petals = [
     left: calc(var(--gutter) - 12px);
     display: flex;
     align-items: center;
-    text-shadow: 0 2px 8px #17112699;
+    text-shadow: var(--scene-shadow);
   }
   .switcher button:first-child:hover {
     transform: translateX(-6px);
@@ -422,7 +473,7 @@ const petals = [
     justify-content: center;
     gap: 14px;
     letter-spacing: 0.12em;
-    font: 500 max(1rem, 16px)/1.4 var(--serif);
+    font: 500 max(1rem, 16px)/1.4 var(--font);
     transition:
       opacity 480ms ease,
       transform 840ms var(--ease-arrive);
@@ -443,7 +494,8 @@ const petals = [
   .scene-label b::after {
     content: '';
     width: 35px;
-    border-bottom: 1px solid #ffffff9c;
+    border-bottom: 1px solid currentColor;
+    opacity: 0.6;
   }
   .down {
     left: calc(50% - 23px);
@@ -635,8 +687,20 @@ const petals = [
           transparent 100%
         );
     }
-    .scene:first-child {
+    .scene[data-blossoms] > img {
       object-position: 26% center;
+    }
+    .scene[data-light]:not([data-blossoms])::before {
+      content: '';
+      position: absolute;
+      z-index: 1;
+      inset: 0;
+      background: radial-gradient(
+        ellipse 88% 39% at 50% 47%,
+        #ffffffd6 0%,
+        #f6ffff91 56%,
+        transparent 93%
+      );
     }
     h1 {
       font-size: clamp(52px, 12vw, 105px);
@@ -644,11 +708,7 @@ const petals = [
   }
   @media (max-width: 720px) {
     .stage {
-      grid-template-columns: minmax(0, 1fr);
       padding-block: max(78px, 11svh) max(108px, 16svh);
-    }
-    .intro {
-      grid-column: 1;
     }
     .eyebrow {
       font-size: max(1rem, 16px);
@@ -683,10 +743,74 @@ const petals = [
       width: 12px;
     }
     .down {
-      bottom: calc(var(--controls-bottom) + 61px);
+      bottom: var(--controls-bottom);
+      left: auto;
+      right: calc(var(--gutter) - 8px);
     }
     .down i {
       height: 26px;
+    }
+  }
+  @media (max-aspect-ratio: 6/5) and (min-height: 541px) {
+    .intro {
+      position: relative;
+      transition:
+        top 1050ms var(--ease-glide),
+        text-shadow 580ms ease;
+      top: 0;
+    }
+    .stage:has(.scene.active[data-light][data-blossoms]) .intro {
+      top: clamp(-14svh, calc(172px - 40svh), 0px);
+    }
+  }
+  @media (max-height: 740px) and (max-aspect-ratio: 6/5) {
+    .stage:has(.scene.active[data-light][data-blossoms]) .intro {
+      top: min(0px, calc(179px - 39svh));
+    }
+    .stage:has(.scene.active[data-light][data-blossoms]) .shortcuts {
+      margin-top: 4px;
+    }
+    .scene[data-light]:not([data-blossoms])::before {
+      background: radial-gradient(
+        ellipse 92% 54% at 50% 45%,
+        #f4ffffec 6%,
+        #efffff99 64%,
+        transparent
+      );
+    }
+    .art::after {
+      background:
+        linear-gradient(#161932a6, transparent 20%, transparent 68%, #151931a6),
+        radial-gradient(ellipse 91% 58% at 50% 44%, #16152ab8 0%, #171731ad 59%, transparent 93%);
+    }
+  }
+  @media (max-height: 580px) and (min-aspect-ratio: 6/5) {
+    .art::after {
+      background:
+        linear-gradient(#161932be, transparent 24%, transparent 65%, #161933aa),
+        radial-gradient(ellipse 45% 74% at 73% 48%, #141528bb 0%, #191934a6 57%, transparent 96%);
+    }
+    .art::before {
+      background: linear-gradient(#fffe 0, #fffb 9%, transparent 20%, transparent 80%, #edffface);
+    }
+    .scene[data-light]:not([data-blossoms])::after {
+      background:
+        radial-gradient(ellipse 55% 74% at 71% 48%, #f6ffffd4 0%, #efffffba 62%, transparent),
+        linear-gradient(transparent 75%, #ebfbffe8);
+    }
+    .stage {
+      grid-template-columns: min(46%, max(22%, 100% - 374px)) 1fr;
+    }
+    .eyebrow {
+      gap: 12px;
+    }
+    .eyebrow::before,
+    .eyebrow::after {
+      width: 1.75em;
+    }
+    .motto p {
+      max-width: 33ch;
+      margin-inline: auto;
     }
   }
   @media (max-height: 540px) {
@@ -711,9 +835,21 @@ const petals = [
     .shortcuts {
       margin-top: 4px;
     }
-    .down {
-      bottom: var(--controls-bottom);
+  }
+  @media (max-width: 720px) and (max-height: 740px) and (max-aspect-ratio: 6/5) {
+    .switcher {
+      left: calc(50% - 60px);
     }
+  }
+  @media (max-height: 540px) and (min-aspect-ratio: 6/5) {
+    .stage {
+      padding-block: 52px 48px;
+    }
+    .intro {
+      padding-block: 0;
+    }
+  }
+  @media (max-height: 540px), (max-width: 335px), (max-height: 740px) and (max-width: 720px) {
     .scene-label > span > span,
     .scene-label b::after {
       display: none;

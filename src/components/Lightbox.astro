@@ -66,8 +66,16 @@ import Icon from './Icon.astro';
     );
     move = full.animate(
       [
-        { opacity: direction ? 0.25 : 0.85, transform: from, borderRadius: '16px' },
-        { opacity: 1, transform: 'translate(0, 0) scale(1)', borderRadius: '4px' },
+        {
+          opacity: direction ? 0.25 : 0.85,
+          transform: from,
+          borderRadius: motion.getPropertyValue('--radius-card'),
+        },
+        {
+          opacity: 1,
+          transform: 'translate(0, 0) scale(1)',
+          borderRadius: motion.getPropertyValue('--radius-control'),
+        },
       ],
       { duration, easing: motion.getPropertyValue(direction ? '--ease-arrive' : '--ease-expand') },
     );

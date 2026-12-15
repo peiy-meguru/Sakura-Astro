@@ -40,7 +40,7 @@ const searchTextByPost = new Map<string, string>(
     if (!row.hidden) hits++;
   }
   if (term) {
-    document.querySelector('main h1 span:last-child')!.textContent = `「${term}」`;
+    document.querySelector('main h1 .label')!.textContent = `「${term}」`;
   }
   document.querySelector<HTMLElement>('main .empty')!.hidden = hits > 0;
 </script>

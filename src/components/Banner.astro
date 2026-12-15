@@ -11,7 +11,7 @@ interface Props {
   category?: string;
   alt?: string;
 }
-const { title, cover = site.wallpapers[0], postId, date, category, alt = '' } = Astro.props;
+const { title, cover = site.defaultCover, postId, date, category, alt = '' } = Astro.props;
 const coverTransition = postId && postTransitionName(postId, 'cover');
 const titleTransition = postId && postTransitionName(postId, 'title');
 ---
@@ -50,7 +50,15 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(18deg, #150e27cf, #170f2a47 53%, transparent 88%);
+    background:
+      radial-gradient(
+        ellipse 69% 98% at 19% 70%,
+        #102541bf 0%,
+        #0b2541a6 40%,
+        #112b4533 72%,
+        transparent 92%
+      ),
+      linear-gradient(transparent 80%, #14304c33);
   }
   .backdrop :global(img) {
     width: 100%;
@@ -66,7 +74,7 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     text-shadow: 0 2px 18px #180f264a;
   }
   .category {
-    color: #ffebef;
+    color: #fff9fa;
     font: 500 max(1rem, 16px)/1.5 var(--sans);
     letter-spacing: 0.19em;
     margin-bottom: 16px;
@@ -122,7 +130,12 @@ const titleTransition = postId && postTransitionName(postId, 'title');
       margin-top: 10px;
     }
     .backdrop::after {
-      background: linear-gradient(8deg, #130d24d4, #170e2930 73%, transparent);
+      background: radial-gradient(
+        ellipse 113% 84% at 15% 75%,
+        #0f2548be 0%,
+        #1028489e 55%,
+        transparent 93%
+      );
     }
     .backdrop :global(img) {
       object-position: 28% center;

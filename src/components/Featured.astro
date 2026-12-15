@@ -65,13 +65,15 @@ import { featured } from '@/site';
   }
   a::after {
     content: '';
-    background: linear-gradient(172deg, transparent 35%, #11102921 46%, #100b23b8 100%);
+    background:
+      linear-gradient(transparent 30%, #12274426 55%, #092442ad 100%),
+      radial-gradient(ellipse 72% 72% at 12% 96%, #0b2135ab 20%, transparent 86%);
   }
   img {
     transition: transform 1.35s var(--ease-glide);
   }
   span {
-    font: 600 clamp(22px, 2.05vw, 30px)/1.2 var(--serif);
+    font: 600 clamp(22px, 2.05vw, 30px)/1.2 var(--font);
     letter-spacing: 0.09em;
     text-shadow: 0 2px 12px #15102761;
     transition: transform 820ms var(--ease-arrive);
