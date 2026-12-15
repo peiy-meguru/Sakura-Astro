@@ -2,6 +2,7 @@
 import SectionHeading from '@/components/SectionHeading.astro';
 import { published, postUrl, groups, labelUrl } from '@/lib/posts';
 import Site from '@/layouts/Site.astro';
+import PostImage from '@/components/PostImage.astro';
 import Icon from '@/components/Icon.astro';
 const posts = await published();
 const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
@@ -26,11 +27,31 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     {[...months].map(([month, entries]) => (
       <details open data-reveal="month">
         <summary>{month.replace('-', ' 年 ')} 月</summary>
-        {entries.map((post) => (
-          <a href={postUrl(post)}>
-            <time datetime={post.date}>{post.date.slice(8)} 日</time> {post.title}
-          </a>
-        ))}
+        <div class="entries">
+          {entries.map((post) => (
+            <a class="entry" href={postUrl(post)}>
+              <time datetime={post.date}>
+                <span>{post.date.slice(8)}</span>
+                <span>日</span>
+              </time>
+              <span class="cover" aria-hidden="true">
+                <PostImage
+                  src={post.cover}
+                  alt=""
+                  width={320}
+                  height={214}
+                  widths={[96, 144, 192, 256, 320]}
+                  sizes="(max-width: 360px) 68px, (max-width: 600px) 78px, 112px"
+                />
+              </span>
+              <span class="copy">
+                <span class="title">{post.title}</span>
+                <span class="description">{post.description}</span>
+              </span>
+              <Icon name="angle-right" />
+            </a>
+          ))}
+        </div>
       </details>
     ))}
   </section>
@@ -65,19 +86,14 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
   }
   details {
     margin: 0;
-    padding: 22px 0;
+    padding: 16px 0;
     border-bottom: 1px solid var(--soft);
     color: var(--title);
   }
-  details a {
-    display: block;
-    margin: 18px 0 0 6px;
-    border-left: 2px solid var(--soft);
-    padding: 3px 15px;
-  }
-  details a:is(:hover, :focus-visible) {
-    transform: translateX(7px);
-    border-color: currentColor;
+  .entries {
+    display: grid;
+    gap: 10px;
+    margin-top: 8px;
   }
   summary {
     list-style: none;
@@ -104,15 +120,134 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
   details[open] summary::after {
     transform: rotate(225deg) translate(-2px, -1px);
   }
-  time {
-    color: var(--muted);
-    margin-right: 22px;
-    font-size: max(1rem, 16px);
-  }
   #toggle {
     display: block;
     margin-left: auto;
     padding-block: 6px;
     color: var(--accent);
+  }
+
+  .entry {
+    display: grid;
+    grid-template-columns: 36px 112px minmax(0, 1fr) 16px;
+    align-items: center;
+    gap: clamp(10px, 1.5vw, 18px);
+    min-height: 92px;
+    padding: 8px 10px 8px 4px;
+    border: 1px solid transparent;
+    border-radius: var(--radius-small);
+    transition:
+      background-color 520ms ease,
+      border-color 520ms ease,
+      transform 820ms var(--ease-spring),
+      box-shadow 720ms var(--ease-arrive);
+  }
+  .entry:is(:hover, :focus-visible) {
+    background: color-mix(in srgb, var(--surface) 82%, var(--accent) 4%);
+    border-color: color-mix(in srgb, var(--accent) 18%, transparent);
+    box-shadow: var(--shadow-ambient);
+    transform: translateY(-2px);
+  }
+  .entry time {
+    display: grid;
+    justify-items: center;
+    color: var(--muted);
+    font-size: max(1rem, 16px);
+    line-height: 1.25;
+  }
+  .entry time span:first-child {
+    color: var(--title);
+    font-size: max(1.1875rem, 19px);
+    font-weight: 620;
+  }
+  .cover {
+    display: block;
+    width: 112px;
+    aspect-ratio: 1.5;
+    overflow: clip;
+    border: 1px solid color-mix(in srgb, var(--line) 60%, transparent);
+    border-radius: var(--radius-small);
+    box-shadow: var(--shadow-ambient);
+  }
+  .cover :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 1.1s var(--ease-glide);
+  }
+  .entry:is(:hover, :focus-visible) .cover :global(img) {
+    transform: scale(1.06);
+  }
+  .copy {
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .title {
+    color: var(--title);
+    font-size: clamp(max(1rem, 17px), 1.4vw, 19px);
+    font-weight: 600;
+    line-height: 1.55;
+    transition: color 420ms ease;
+  }
+  .entry:is(:hover, :focus-visible) .title {
+    color: var(--accent);
+  }
+  .description {
+    display: -webkit-box;
+    overflow: hidden;
+    color: var(--muted);
+    font-size: max(1rem, 16px);
+    line-height: 1.7;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .entry > :global(i) {
+    color: var(--muted);
+    font-size: 16px;
+    transition:
+      color 420ms ease,
+      transform 720ms var(--ease-spring);
+  }
+  .entry:is(:hover, :focus-visible) > :global(i) {
+    color: var(--accent);
+    transform: translateX(3px);
+  }
+  .entry:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+  @media (max-width: 600px) {
+    details {
+      padding-block: 12px;
+    }
+    .entry {
+      grid-template-columns: 32px 78px minmax(0, 1fr) 12px;
+      gap: 10px;
+      min-height: 78px;
+      padding: 6px 7px 6px 2px;
+    }
+    .cover {
+      width: 78px;
+    }
+    .title {
+      font-size: max(1rem, 16px);
+      line-height: 1.5;
+    }
+    .description {
+      display: none;
+    }
+  }
+  @media (max-width: 360px) {
+    .entry {
+      grid-template-columns: 30px 68px minmax(0, 1fr) 10px;
+      gap: 8px;
+      padding-inline: 0;
+    }
+    .cover {
+      width: 68px;
+    }
   }
 </style>
