@@ -58,7 +58,10 @@ const titleTransition = postId && postTransitionName(postId, 'title');
         #1d577544 72%,
         transparent 92%
       ),
-      linear-gradient(transparent 80%, #1e587033);
+      linear-gradient(transparent 80%, #1e587033),
+      radial-gradient(ellipse 52% 62% at 88% 18%, var(--veil-photo-sun), transparent 82%),
+      radial-gradient(ellipse 56% 68% at 91% 86%, var(--veil-photo-lagoon), transparent 82%),
+      linear-gradient(122deg, transparent 45%, var(--veil-photo-rose) 83%, transparent);
   }
   .backdrop :global(img) {
     width: 100%;
@@ -132,12 +135,11 @@ const titleTransition = postId && postTransitionName(postId, 'title');
       margin-top: 10px;
     }
     .shade {
-      background: radial-gradient(
-        ellipse 113% 84% at 15% 75%,
-        #103854d1 0%,
-        #104362ba 55%,
-        transparent 93%
-      );
+      background:
+        radial-gradient(ellipse 113% 84% at 15% 75%, #103854d1 0%, #104362ba 55%, transparent 93%),
+        radial-gradient(ellipse 52% 62% at 88% 18%, var(--veil-photo-sun), transparent 82%),
+        radial-gradient(ellipse 56% 68% at 91% 86%, var(--veil-photo-lagoon), transparent 82%),
+        linear-gradient(122deg, transparent 45%, var(--veil-photo-rose) 83%, transparent);
     }
     .backdrop :global(img) {
       --crop-x: 28%;

@@ -14,9 +14,16 @@
   --accent: #af2756;
   --secondary: #066d75;
   --petal: #fba6b9;
+  --veil-rose: #ffb9c62b;
+  --veil-lagoon: #62dada2e;
+  --veil-sun: #ffd77b26;
+  --veil-photo-rose: #ffb9c648;
+  --veil-photo-lagoon: #62dada43;
+  --veil-photo-sun: #ffd77b38;
   --dawn:
-    radial-gradient(ellipse 64% 56% at 9% 44%, #ffb9c62b, transparent 78%),
-    radial-gradient(ellipse 70% 54% at 90% 45%, #62dada2e, transparent 83%);
+    radial-gradient(ellipse 64% 56% at 9% 44%, var(--veil-rose), transparent 78%),
+    radial-gradient(ellipse 70% 54% at 90% 45%, var(--veil-lagoon), transparent 83%),
+    radial-gradient(ellipse 38% 44% at 52% 13%, var(--veil-sun), transparent 82%);
   --coral: #f6557c;
   --lagoon: #22bfbe;
   --serif:
@@ -145,9 +152,16 @@ time {
 }
 :root[data-paper='night'] {
   color-scheme: dark;
+  --veil-rose: #e58dac14;
+  --veil-lagoon: #56d7e21f;
+  --veil-sun: #ffd47512;
+  --veil-photo-rose: #e58dac25;
+  --veil-photo-lagoon: #56d7e22d;
+  --veil-photo-sun: #ffd47520;
   --dawn:
-    radial-gradient(ellipse 64% 56% at 9% 44%, #e58dac14, transparent 78%),
-    radial-gradient(ellipse 70% 54% at 90% 45%, #56d7e21f, transparent 83%);
+    radial-gradient(ellipse 64% 56% at 9% 44%, var(--veil-rose), transparent 78%),
+    radial-gradient(ellipse 70% 54% at 90% 45%, var(--veil-lagoon), transparent 83%),
+    radial-gradient(ellipse 38% 44% at 52% 13%, var(--veil-sun), transparent 82%);
   --surface: #1b364b;
   --ink: #e0ecf5;
   --title: #f2f8ff;
@@ -314,7 +328,7 @@ main:has(> .page),
 .discovery-surface {
   background-image: var(--dawn);
   background-repeat: no-repeat;
-  background-size: 100% clamp(240px, 28vw, 340px);
+  background-size: 100% clamp(300px, 38vw, 500px);
   background-position: top center;
 }
 .page {

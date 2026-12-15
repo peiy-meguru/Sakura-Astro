@@ -76,6 +76,13 @@ import Lightbox from './Lightbox.astro';
   .prose :global(blockquote) {
     padding: 40px 60px 20px;
     position: relative;
+    margin-inline: 0;
+    border-inline-start: 3px solid color-mix(in srgb, var(--secondary) 52%, transparent);
+    border-radius: var(--radius-card);
+    background:
+      radial-gradient(ellipse 86% 100% at 0% 0%, var(--veil-rose), transparent 82%),
+      radial-gradient(ellipse 78% 100% at 100% 100%, var(--veil-lagoon), transparent 86%),
+      color-mix(in srgb, var(--surface) 72%, transparent);
   }
   .prose :global(blockquote::before),
   .prose :global(blockquote::after) {

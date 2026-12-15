@@ -63,11 +63,35 @@ import { featured } from '@/site';
     height: 100%;
     object-fit: cover;
   }
+  a::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background: linear-gradient(
+      128deg,
+      var(--veil-photo-rose),
+      transparent 40%,
+      var(--veil-photo-lagoon) 78%,
+      var(--veil-photo-sun)
+    );
+    background-size: 185% 100%;
+    background-position: 0% 50%;
+    mask-image: linear-gradient(128deg, #000 0%, #000b 35%, transparent 84%);
+    transition: background-position 1100ms var(--ease-glide);
+  }
   a::after {
     content: '';
+    z-index: 0;
     background:
       linear-gradient(transparent 30%, #12274426 55%, #092442ad 100%),
       radial-gradient(ellipse 72% 72% at 12% 96%, #0b2135ab 20%, transparent 86%);
+  }
+  span,
+  svg {
+    position: relative;
+    z-index: 1;
   }
   img {
     transition: transform 1.35s var(--ease-glide);
@@ -94,6 +118,9 @@ import { featured } from '@/site';
   }
   a:is(:hover, :focus-visible) img {
     transform: scale(1.11);
+  }
+  a:is(:hover, :focus-visible)::before {
+    background-position: 100% 50%;
   }
   a:is(:hover, :focus-visible) span {
     transform: translateX(6px);
