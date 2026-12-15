@@ -1,6 +1,6 @@
 ---
 import { site } from '@/site';
-import { postTransitionName } from '@/lib/posts';
+import { formatPostDate, postTransitionName } from '@/lib/posts';
 import PostImage from './PostImage.astro';
 import type { PostCover } from '@/lib/content/models';
 interface Props {
@@ -24,7 +24,7 @@ const titleTransition = postId && postTransitionName(postId, 'title');
   <div class="heading">
     {category && <p class="category">{category}</p>}
     <h1 style={titleTransition && `--view-transition-name:${titleTransition}`}>{title}</h1>
-    {date && <time datetime={date}>Posted on {date}</time>}
+    {date && <time datetime={date}>{formatPostDate(date)}</time>}
   </div>
 </header>
 <style>
@@ -110,9 +110,9 @@ const titleTransition = postId && postTransitionName(postId, 'title');
   time {
     display: block;
     margin-top: 18px;
-    font:
-      italic 18px/1.6 Georgia,
-      serif;
+    font: 500 max(1rem, 16px)/1.6 var(--sans);
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.035em;
     color: #eefcff;
   }
   @media (max-width: 860px) {
@@ -131,7 +131,6 @@ const titleTransition = postId && postTransitionName(postId, 'title');
       margin-bottom: 12px;
     }
     time {
-      font-size: max(1rem, 16px);
       margin-top: 10px;
     }
     .shade {

@@ -10,6 +10,7 @@ export type {
   Taxonomy,
 } from './content/models';
 
+export const formatPostDate = (date: Post['date']) => date.replaceAll('-', '.');
 export const postUrl = (post: Post) => `/posts/${encodeURIComponent(post.id)}/`;
 
 /** A stable, CSS-safe name for pairing a post element across native MPA transitions. */

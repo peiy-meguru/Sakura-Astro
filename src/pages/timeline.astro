@@ -1,7 +1,7 @@
 ---
 import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
-import { published, postUrl, postTransitionName } from '@/lib/posts';
+import { formatPostDate, published, postUrl, postTransitionName } from '@/lib/posts';
 import Icon from '@/components/Icon.astro';
 import PostImage from '@/components/PostImage.astro';
 const posts = await published();
@@ -13,7 +13,7 @@ const posts = await published();
     <ol>
       {posts.map((post, i) => (
         <li data-reveal="timeline" style={{ '--stagger': `${(i % 4) * 85}ms` }}>
-          <time datetime={post.date}>{post.date}</time>
+          <time datetime={post.date}>{formatPostDate(post.date)}</time>
           <a
             class="entry"
             href={postUrl(post)}
@@ -121,9 +121,8 @@ const posts = await published();
     transform: translateX(10px);
   }
   time {
-    font:
-      italic 17px Georgia,
-      serif;
+    font: 500 max(1rem, 16px)/1.5 var(--sans);
+    font-variant-numeric: tabular-nums;
     position: absolute;
     right: calc(100% + 28px);
     line-height: 30px;

@@ -1,6 +1,6 @@
 ---
 import type { GetStaticPaths } from 'astro';
-import { published, labelUrl, renderPublished } from '@/lib/posts';
+import { formatPostDate, published, labelUrl, renderPublished } from '@/lib/posts';
 import Site from '@/layouts/Site.astro';
 import Prose from '@/components/Prose.astro';
 import Banner from '@/components/Banner.astro';
@@ -40,7 +40,7 @@ const { title, date, category, format, cover } = post;
       {format === 'status' && <h1 class="page-title">{title}</h1>}
       {format === 'status' && (
         <>
-          <time datetime={date}>Posted on {date}</time> ·{' '}
+          <time datetime={date}>{formatPostDate(date)}</time> ·{' '}
           <a href={labelUrl('category', category)}>{category}</a>
         </>
       )}
@@ -68,6 +68,9 @@ const { title, date, category, format, cover } = post;
     text-align: center;
     font-size: max(1rem, 16px);
     margin-bottom: 41px;
+  }
+  header time {
+    font-family: var(--sans);
   }
   article:not(.status) > header {
     display: none;

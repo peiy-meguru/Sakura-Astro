@@ -1,5 +1,5 @@
 ---
-import { postUrl, postTransitionName, type Post } from '@/lib/posts';
+import { formatPostDate, postUrl, postTransitionName, type Post } from '@/lib/posts';
 import PostImage from './PostImage.astro';
 interface Props {
   posts: Post[];
@@ -35,7 +35,7 @@ const { posts, searchText } = Astro.props;
           <h2 style={`--view-transition-name:${postTransitionName(post.id, 'title')}`}>
             <a href={postUrl(post)}>{post.title}</a>
           </h2>
-          <time datetime={post.date}>Posted on {post.date}</time>
+          <time datetime={post.date}>{formatPostDate(post.date)}</time>
         </header>
         <p>{post.description}</p>
       </div>
@@ -106,9 +106,8 @@ const { posts, searchText } = Astro.props;
     text-wrap: balance;
   }
   time {
-    font:
-      italic max(1rem, 16px)/1.4 Georgia,
-      serif;
+    font: 500 max(1rem, 16px)/1.4 var(--sans);
+    font-variant-numeric: tabular-nums;
     color: var(--muted);
   }
   p {
@@ -139,9 +138,6 @@ const { posts, searchText } = Astro.props;
       font-size: max(1rem, 16px);
       line-height: 1.7;
       margin-top: 8px;
-    }
-    time {
-      font-size: max(1rem, 16px);
     }
   }
 </style>

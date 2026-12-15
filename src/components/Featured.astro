@@ -6,13 +6,17 @@ import { featured } from '@/site';
 <div class="featured">
   {featured.map(({ cover, label, url }, index) => (
     <a href={url} data-reveal="card" style={{ '--stagger': `${index * 110}ms` }}>
-      <Image
-        src={cover}
-        alt=""
-        widths={[480, 720, 1050, 1320]}
-        sizes="(max-width:680px) 92vw, (max-width:1200px) 52vw, 650px"
-        quality={88}
-      />
+      {cover.format === 'svg' ? (
+        <img src={cover.src} width={cover.width} height={cover.height} alt="" loading="lazy" />
+      ) : (
+        <Image
+          src={cover}
+          alt=""
+          widths={[480, 720, 1050, 1320]}
+          sizes="(max-width:680px) 92vw, (max-width:1200px) 52vw, 650px"
+          quality={88}
+        />
+      )}
       <span>{label}</span>
       <svg
         width="22"

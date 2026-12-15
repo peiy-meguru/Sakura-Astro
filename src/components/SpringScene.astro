@@ -1,6 +1,13 @@
 ---
 import shore from '@/assets/spring/shore.svg?url';
 import cherry from '@/assets/spring/cherry.svg?url';
+
+interface Props {
+  priority: boolean;
+}
+const { priority } = Astro.props;
+const loading = priority ? 'eager' : 'lazy';
+const fetchpriority = priority ? 'high' : 'auto';
 ---
 
 <div class="spring">
@@ -9,12 +16,19 @@ import cherry from '@/assets/spring/cherry.svg?url';
     src={shore}
     width="1600"
     height="1000"
-    loading="eager"
-    fetchpriority="high"
+    loading={loading}
+    fetchpriority={fetchpriority}
     alt=""
   />
   <div class="tree">
-    <img src={cherry} width="900" height="1190" loading="eager" fetchpriority="high" alt="" />
+    <img
+      src={cherry}
+      width="900"
+      height="1190"
+      loading={loading}
+      fetchpriority={fetchpriority}
+      alt=""
+    />
     <svg class="swing" viewBox="0 0 900 1000" fill="none">
       <g stroke-linecap="round" stroke-linejoin="round">
         <path stroke="#ffe3ae" stroke-width="4" d="M407 334L400 720M526 291l10 429" />

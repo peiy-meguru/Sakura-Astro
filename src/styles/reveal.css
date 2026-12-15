@@ -37,19 +37,20 @@
     translate: none;
   }
 }
-@supports (animation-timeline: view()) and (animation-range: entry 0% entry 60%) {
+/* Ignore header scroll-padding and include the 46px rise above the viewport on fast jumps. */
+@supports (animation-timeline: view(-46px 0px)) and (animation-range: entry 0% entry 60%) {
   :where([data-reveal], .prose img, .prose blockquote) {
     animation: var(--arrival, result-arrive) linear both;
     animation-duration: auto;
-    animation-timeline: view();
+    animation-timeline: view(-46px 0px);
     animation-range: entry 0% entry 60%;
   }
 }
 @supports (animation-trigger: --enter play-once) and
-  (timeline-trigger: --enter view() entry 0% exit 100%) and (trigger-scope: --enter) {
+  (timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%) and (trigger-scope: --enter) {
   :where([data-reveal], .prose img, .prose blockquote) {
     trigger-scope: --enter;
-    timeline-trigger: --enter view() entry 0% exit 100%;
+    timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%;
     animation: var(--arrival, result-arrive) var(--motion-reveal) var(--ease-arrive)
       var(--stagger, 0ms) backwards;
     animation-timeline: auto;

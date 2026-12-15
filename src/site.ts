@@ -1,11 +1,12 @@
 import sakura from '@/assets/sakura.webp';
 import comet from '@/assets/comet.webp';
 import harbor from '@/assets/harbor.webp';
+import shore from '@/assets/spring/shore.svg';
 import dusk from '@/assets/dusk.webp';
 
 export const landscapes = [
-  { image: sakura, title: '春夜的秋千', petals: true },
   { image: harbor, title: '海风穿过小镇', daylight: true },
+  { image: sakura, title: '春夜的秋千', petals: true },
   { image: comet, title: '流星划过山间' },
   { image: dusk, title: '日暮时分' },
 ];
@@ -18,12 +19,12 @@ const nameParts = [
 export const site = {
   name: nameParts.map(({ text }) => text).join(''),
   nameParts,
-  greeting: 'HI, SAKURA!',
-  motto: 'You got to put the past behind you before you can move on.',
-  description: '关于旅行、创作与日常的小小手帖。',
+  greeting: 'VISUAL JOURNAL',
+  motto: 'Places, images, and moments worth keeping.',
+  description: '记录旅行、创作与日常观察。',
   pageSize: 4,
   notice: '',
-  wallpapers: [{ image: null, title: '晴日的秋千', daylight: true, petals: true }, ...landscapes],
+  wallpapers: [...landscapes, { image: null, title: '晴日的秋千', daylight: true, petals: true }],
   defaultCover: sakura,
 };
 // 示例链接使用平台首页，避免公开个人账号。
@@ -42,7 +43,7 @@ export const menu = [
   { label: '关于', icon: 'leaf', url: '/about/' },
 ];
 export const featured = [
-  { label: '风景集', url: '/gallery/', cover: harbor },
+  { label: '风景集', url: '/gallery/', cover: shore },
   { label: '时光轴', url: '/timeline/', cover: comet },
   { label: '友人帐', url: '/links/', cover: dusk },
 ];

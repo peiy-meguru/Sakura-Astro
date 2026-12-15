@@ -2,7 +2,7 @@
 
 一个以文字和插画为主的中文静态博客主题。在满屏风景中切换季节，沿时间轴翻阅手记，或从文章里的插图进入大图阅读。示例站点随仓库提供，可直接在本地运行。
 
-![樱树、海湾与秋千猫的清亮首页](docs/images/home.jpg)
+![海湾上空的云层与右侧左对齐的站名](docs/images/home.jpg)
 
 [文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
 
@@ -39,9 +39,9 @@ npm run preview
 
 ## 写作和定制
 
-编辑 [`src/site.ts`](src/site.ts) 调整站名、导航、推荐、壁纸和每页数量。`greeting` 设置首页标题，`notice` 留空时隐藏公告。插图放入 `src/assets/`，由 Astro 在构建期生成不同尺寸。图标使用本地 [Font Awesome 4.7](https://fontawesome.com/v4/icons/) 开源字体。
+编辑 [`src/site.ts`](src/site.ts) 调整站名、导航、推荐、壁纸和每页数量。`nameParts` 按语言拼出站名，`greeting`、`description` 和 `motto` 分别设置眉题、简介和短句。`wallpapers` 的第一项是默认场景，`notice` 留空时隐藏公告。插图放入 `src/assets/`，由 Astro 在构建期生成不同尺寸。图标使用本地 [Font Awesome 4.7](https://fontawesome.com/v4/icons/) 开源字体。
 
-桌面首页短句下方的社交链接由 `socialLinks` 配置，按数组顺序显示。每项的 `icon` 填图标名（省略 `fa-` 前缀），`label` 提供提示和无障碍名称，`url` 填目标网址，`color` 控制颜色。示例使用平台首页，点击后在新标签页打开。
+首页短句下方的社交链接由 `socialLinks` 配置，按数组顺序显示。每项的 `icon` 填图标名（省略 `fa-` 前缀），`label` 提供提示和无障碍名称，`url` 填目标网址，`color` 控制颜色。示例使用平台首页，点击后在新标签页打开。
 
 在 `src/content/posts/` 新建 `rain.md` 即可生成 `/posts/rain/`。使用不重复的文件名，日期用引号包裹，图片路径相对当前 Markdown 文件解析。以下示例可以直接保存。
 
@@ -67,7 +67,7 @@ format: post
 
 ## 中文、日文与公式
 
-桌面默认使用 Noto Serif SC 和 Noto Serif JP，手机默认使用 Noto Sans SC 和 Noto Sans JP。右下角的明暗主题按钮可打开阅读偏好并切换两种风格。全站普通文字和控件不小于 16 CSS px，衬线模式的中文正文至少为 17px、字重 500，并略微提高文字对比度。手机手动切换到衬线模式时也应用相同优化。西文优先沿用 Georgia 或 Arial。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
+全站默认使用本地 Noto Sans SC 和 Noto Sans JP。西文也优先使用这两款可变字体，缺失时回退到 Arial。桌面右下角和手机顶部的主题按钮都能切换字体，选择会保存在当前浏览器中。衬线模式下，中日文使用 Noto Serif SC 和 Noto Serif JP，西文优先使用 Georgia。全站普通文字和控件不小于 16 CSS px，衬线模式的中文正文至少为 17px，字重 500，并略微提高文字对比度。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
 
 - 写日文时用 `<span lang="ja">桜の季節</span>` 标明语言，日文汉字也会使用日本字形。站名按语言分段配置在 `src/site.ts` 的 `nameParts` 中。中日混排示例见 [关于页](src/content/pages/about.md)。
 - 数学符号可写为 `<span class="math">∑</span>`。带分数、根号或上下标的公式使用原生 MathML，独立公式加 `display="block"`，见[星光手记](src/content/posts/starlight.md)。公式使用 STIX Two Math，切换阅读字体时保持不变。
@@ -81,7 +81,7 @@ format: post
 | `src/lib/posts.ts`      | 页面读取文章、正文、分类、标签和搜索文档的稳定门面。未来数据源可在适配器边界替换。                            |
 | `src/pages/`            | 以文件路由生成静态 HTML。动态路由在构建期枚举，首页通过 `paginate()` 分页。                                   |
 | `src/layouts/`          | 共享文档头、导航、阅读设置及分类列表布局。                                                                    |
-| `src/components/`       | 各组件管理自己的标记、交互与局部样式。`src/styles/global.css` 提供全站排版、配色与 4px/6px/8px 的小圆角刻度。 |
+| `src/components/`       | 各组件管理自己的标记、交互与局部样式。`src/styles/global.css` 提供全站排版、配色与 2px/4px/6px 的小圆角刻度。 |
 
 ## 运行边界
 

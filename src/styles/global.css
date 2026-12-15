@@ -30,19 +30,19 @@
     Georgia, 'Noto Serif SC Variable', 'Noto Serif SC', 'Source Han Serif SC', 'Songti SC',
     'Noto Serif CJK SC', SimSun, serif;
   --sans:
-    Arial, 'Noto Sans SC Variable', 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
+    'Noto Sans SC Variable', Arial, 'Noto Sans SC', 'PingFang SC', 'Microsoft YaHei',
     'Noto Sans CJK SC', sans-serif;
   --serif-ja:
     Georgia, 'Noto Serif JP Variable', 'Noto Serif JP', 'Yu Mincho', 'Hiragino Mincho ProN',
     'Noto Serif CJK JP', var(--serif);
   --sans-ja:
-    Arial, 'Noto Sans JP Variable', 'Noto Sans JP', 'Yu Gothic', 'Hiragino Sans',
+    'Noto Sans JP Variable', Arial, 'Noto Sans JP', 'Yu Gothic', 'Hiragino Sans',
     'Noto Sans CJK JP', Meiryo, var(--sans);
-  --font: var(--serif);
-  --font-ja: var(--serif-ja);
-  --prose-size: max(1rem, 17px);
-  --prose-weight: 500;
-  --prose-color: color-mix(in srgb, var(--body) 90%, var(--ink));
+  --font: var(--sans);
+  --font-ja: var(--sans-ja);
+  --prose-size: max(1rem, 16px);
+  --prose-weight: 450;
+  --prose-color: var(--body);
   --bar: 68px;
   --gutter: clamp(20px, 4vw, 92px);
   --controls-bottom: clamp(26px, 4svh, 62px);
@@ -88,12 +88,12 @@
   --scene-shadow: 0 1px 3px #ffffff80, 0 8px 26px #f3ffff59;
   --scene-edge: #ecfbffcc;
 }
-:root[data-font='sans'] {
-  --font: var(--sans);
-  --font-ja: var(--sans-ja);
-  --prose-size: max(1rem, 16px);
-  --prose-weight: 450;
-  --prose-color: var(--body);
+:root[data-font='serif'] {
+  --font: var(--serif);
+  --font-ja: var(--serif-ja);
+  --prose-size: max(1rem, 17px);
+  --prose-weight: 500;
+  --prose-color: color-mix(in srgb, var(--body) 90%, var(--ink));
 }
 [lang|='ja'] {
   font-family: var(--font-ja);
@@ -382,18 +382,6 @@ main:has(> .page),
   :root {
     --bar: 58px;
     --controls-bottom: 16px;
-    --font: var(--sans);
-    --font-ja: var(--sans-ja);
-    --prose-size: max(1rem, 16px);
-    --prose-weight: 450;
-    --prose-color: var(--body);
-  }
-  :root[data-font='serif'] {
-    --font: var(--serif);
-    --font-ja: var(--serif-ja);
-    --prose-size: max(1rem, 17px);
-    --prose-weight: 500;
-    --prose-color: color-mix(in srgb, var(--body) 90%, var(--ink));
   }
   .page {
     padding-top: 40px;

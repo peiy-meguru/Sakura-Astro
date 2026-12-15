@@ -1,7 +1,7 @@
 ---
 import Icon from './Icon.astro';
 import PostImage from './PostImage.astro';
-import { type Post, postUrl, labelUrl, postTransitionName } from '@/lib/posts';
+import { formatPostDate, type Post, postUrl, labelUrl, postTransitionName } from '@/lib/posts';
 interface Props {
   post: Post;
 }
@@ -21,35 +21,33 @@ const url = postUrl(post);
     <PostImage src={cover} alt={alt} width={1180} height={740} />
   </a>
   <div class="copy">
-    <time datetime={date}>Posted on {date}</time>
+    <div class="meta">
+      <a href={labelUrl('category', category)}>{category}</a>
+      <time datetime={date}>{formatPostDate(date)}</time>
+    </div>
     <h3 style={`--view-transition-name:${postTransitionName(post.id, 'title')}`}>
       <a href={url}>{title}</a>
     </h3>
-    <div class="meta">
-      <Icon name={{ post: 'file-text-o', image: 'picture-o', status: 'quote-left' }[format]} />
-      <a href={`${url}#comments`}>
-        {' '}
-        <Icon name="commenting-o" /> {comments.length} 条评论{' '}
+    <p>{description}</p>
+    <div class="actions">
+      <a class="more" href={url} aria-label={`继续阅读${title}`}>
+        阅读全文
+        <svg
+          width="32"
+          height="16"
+          viewBox="0 0 32 16"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.3"
+          aria-hidden="true"
+        >
+          <path d="M1 8h29m-7-7 7 7-7 7" />
+        </svg>
       </a>
-      <a href={labelUrl('category', category)}>
-        <Icon name="folder-open-o" /> {category}
+      <a class="comments" href={`${url}#comments`}>
+        <Icon name="comment-o" /> {comments.length} 条评论
       </a>
     </div>
-    <p>{description}</p>
-    <a class="more" href={url} aria-label={`继续阅读${title}`}>
-      阅读全文
-      <svg
-        width="32"
-        height="16"
-        viewBox="0 0 32 16"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.3"
-        aria-hidden="true"
-      >
-        <path d="M1 8h29m-7-7 7 7-7 7" />
-      </svg>
-    </a>
   </div>
 </article>
 <style>
@@ -114,19 +112,40 @@ const url = postUrl(post);
     padding-right: 0;
     padding-left: 2%;
   }
+  .meta,
+  .actions,
+  .comments {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 16px;
+    font: 500 max(1rem, 16px)/1.5 var(--sans);
+  }
+  .meta a {
+    color: var(--accent);
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .actions {
+    justify-content: space-between;
+  }
+  .comments {
+    gap: 8px;
+    min-height: 44px;
+    font-weight: 450;
+  }
   time {
     display: flex;
     align-items: center;
     gap: 14px;
-    font:
-      italic max(1rem, 16px)/1.5 Georgia,
-      serif;
+    letter-spacing: 0.035em;
   }
   time::before {
     content: '';
-    width: 30px;
+    width: 24px;
     height: 1px;
-    background: var(--accent);
+    background: currentColor;
+    opacity: 0.55;
   }
   h3 {
     view-transition-class: post-title;
@@ -137,16 +156,6 @@ const url = postUrl(post);
     color: var(--title);
     text-wrap: balance;
     overflow-wrap: anywhere;
-  }
-  .meta {
-    font: 450 max(1rem, 16px)/1.8 var(--sans);
-  }
-  .meta a + a {
-    margin-left: 14px;
-  }
-  .meta > :global(i) {
-    margin-right: 6px;
-    color: var(--accent);
   }
   p {
     margin: 18px 0;
@@ -162,8 +171,7 @@ const url = postUrl(post);
     gap: 14px;
     min-height: 44px;
     color: var(--accent);
-    font: 500 max(1rem, 16px)/1.5 var(--sans);
-    letter-spacing: 0.09em;
+    letter-spacing: 0.04em;
   }
   .more svg {
     transition: transform 800ms var(--ease-spring);
@@ -198,9 +206,6 @@ const url = postUrl(post);
     article:nth-child(even) .copy {
       width: 100%;
       padding: 0 6px;
-    }
-    time {
-      font-size: max(1rem, 16px);
     }
     h3 {
       margin: 10px 0;

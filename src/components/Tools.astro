@@ -11,8 +11,18 @@ const papers = [
 ];
 ---
 
-<a href="#top" class="cat" aria-label="返回顶部">
-  <img src="/cat.svg" alt="" width="56" height="56" />
+<a href="#top" class="back-top" aria-label="返回顶部">
+  <svg
+    width="24"
+    height="24"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    stroke-width="1.5"
+    aria-hidden="true"
+  >
+    <path d="M5 11l7-7 7 7M12 4v16" />
+  </svg>
 </a>
 <details id="tools" data-requires-js>
   <summary aria-label="切换主题">
@@ -44,10 +54,10 @@ const papers = [
 </details>
 <script>
   const panel = document.querySelector<HTMLDetailsElement>('#tools')!;
-  const cat = document.querySelector<HTMLAnchorElement>('.cat')!;
+  const backTop = document.querySelector<HTMLAnchorElement>('.back-top')!;
   const home = document.querySelector('.mast.home');
   function scrollState() {
-    cat.toggleAttribute('data-shown', scrollY > 500);
+    backTop.toggleAttribute('data-shown', scrollY > 500);
     panel.toggleAttribute('data-floating', scrollY > 75 || !home);
   }
   scrollState();
@@ -66,7 +76,7 @@ const papers = [
   function placeTools() {
     const focus = panel.querySelector<HTMLElement>(':focus');
     if (mobile.matches) menu.before(panel);
-    else cat.after(panel);
+    else backTop.after(panel);
     focus?.focus({ preventScroll: true });
   }
   placeTools();
@@ -75,14 +85,12 @@ const papers = [
     const options = panel.querySelectorAll<HTMLButtonElement>(`button[data-${key}]`);
     const root = document.documentElement;
     function reflect() {
-      const selected =
-        root.dataset[key] ?? (key === 'paper' ? 'white' : mobile.matches ? 'sans' : 'serif');
+      const selected = root.dataset[key] ?? (key === 'paper' ? 'white' : 'sans');
       options.forEach((option) =>
         option.setAttribute('aria-pressed', String(option.dataset[key] === selected)),
       );
     }
     reflect();
-    if (key === 'font') mobile.addEventListener('change', reflect);
     options.forEach((option) =>
       option.addEventListener('click', () => {
         const value = option.dataset[key]!;
@@ -98,47 +106,43 @@ const papers = [
   }
 </script>
 <style>
-  .cat {
+  .back-top {
     position: fixed;
-    right: calc(var(--gutter) - 9px);
-    width: 44px;
-    bottom: calc(var(--controls-bottom) + 72px);
+    right: calc(var(--gutter) - 10px);
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border-radius: var(--radius-small);
+    color: var(--body);
+    bottom: calc(var(--controls-bottom) + 60px);
     opacity: 0;
     visibility: hidden;
-    transform: translateY(38px) scale(0.76) rotate(-12deg);
+    transform: translateY(38px) scale(0.8);
     transition:
       transform 920ms var(--ease-arrive),
       opacity 480ms ease,
+      color 360ms ease,
+      box-shadow 440ms ease,
       visibility 480ms;
     z-index: 6;
   }
-  .cat[data-shown],
-  .cat:focus-visible {
+  .back-top[data-shown],
+  .back-top:focus-visible {
     opacity: 1;
     visibility: visible;
     transform: none;
   }
-  .cat img {
-    border-radius: 50%;
-    box-shadow: var(--shadow);
-  }
-  .cat::after {
-    content: '';
-    position: absolute;
-    width: 10px;
-    height: 10px;
-    left: 17px;
-    top: -11px;
-    border: solid var(--accent);
-    border-width: 1.5px 1.5px 0 0;
-    transform: rotate(-45deg);
+  .back-top svg {
     transition: transform 680ms var(--ease-spring);
   }
-  .cat:is(:hover, :focus-visible) {
-    transform: translateY(-6px) rotate(6deg);
+  .back-top:is(:hover, :focus-visible) {
+    transform: translateY(-4px);
+    color: var(--secondary);
+    box-shadow: var(--shadow-lifted);
   }
-  .cat:is(:hover, :focus-visible)::after {
-    transform: translateY(-5px) rotate(-45deg);
+  .back-top:is(:hover, :focus-visible) svg {
+    transform: translateY(-3px);
   }
   details {
     position: fixed;
@@ -179,6 +183,7 @@ const papers = [
       color: var(--scene-ink);
       text-shadow: var(--scene-shadow);
     }
+    .back-top,
     details[open],
     details[data-floating]:not([open]) summary {
       background-color: var(--paper);
@@ -252,12 +257,12 @@ const papers = [
       display: none;
     }
     details,
-    .cat {
+    .back-top {
       right: 10px;
     }
   }
   @media (max-width: 860px) {
-    .cat,
+    .back-top,
     summary span {
       display: none;
     }
