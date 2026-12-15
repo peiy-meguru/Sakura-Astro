@@ -1,13 +1,47 @@
 ---
-import Icon from './Icon.astro';
+import { getImage } from 'astro:assets';
+interface Props {
+  previews?: { image: ImageMetadata; title: string }[];
+}
+const { previews = [] } = Astro.props;
+const thumbnails = await Promise.all(
+  previews.map(async ({ image, title }) => ({
+    title,
+    src: (await getImage({ src: image, width: 144, format: 'webp' })).src,
+  })),
+);
 ---
 
 <dialog id="viewer" aria-label="图片查看器">
+  <div class="light" aria-hidden="true">
+    <canvas width="4" height="3"></canvas>
+    <canvas width="4" height="3"></canvas>
+  </div>
   <button data-close aria-label="关闭图片">
-    <Icon name="times" />
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      aria-hidden="true"
+    >
+      <path d="M5 5l14 14M5 19 19 5" />
+    </svg>
   </button>
   <button data-move="-1" aria-label="上一张图片">
-    <Icon name="chevron-left" />
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      aria-hidden="true"
+    >
+      <path d="M11 4l-8 8 8 8M3 12h19" />
+    </svg>
   </button>
   <figure>
     <div class="photo-stage">
@@ -15,8 +49,29 @@ import Icon from './Icon.astro';
     </div>
     <figcaption aria-live="polite"></figcaption>
   </figure>
+  {thumbnails.length > 1 && (
+    <div class="strip" role="group" aria-label="选择图片">
+      {thumbnails.map(({ title, src }, i) => (
+        <button
+          type="button"
+          aria-label={`查看第 ${i + 1} 张，${title}`}
+          style={{ '--preview': `url("${src}")` }}
+        ></button>
+      ))}
+    </div>
+  )}
   <button data-move="1" aria-label="下一张图片">
-    <Icon name="chevron-right" />
+    <svg
+      width="26"
+      height="26"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      aria-hidden="true"
+    >
+      <path d="M13 4l8 8-8 8M21 12H2" />
+    </svg>
   </button>
 </dialog>
 <script>
@@ -27,6 +82,22 @@ import Icon from './Icon.astro';
   const full = viewer.querySelector('img')!;
   const caption = viewer.querySelector('figcaption')!;
   const motion = getComputedStyle(viewer);
+  const previews = [...viewer.querySelectorAll<HTMLButtonElement>('.strip button')];
+  const lights = viewer.querySelectorAll('canvas');
+  let light = 0;
+  // Two tiny colour fields crossfade without reading pixels or filtering the full-size photo.
+  function illuminate(photo: HTMLImageElement) {
+    const last = lights[light];
+    light = 1 - light;
+    const layer = lights[light];
+    const brush = layer.getContext('2d');
+    if (!brush) return;
+    brush.imageSmoothingQuality = 'high';
+    brush.clearRect(0, 0, layer.width, layer.height);
+    brush.drawImage(photo, 0, 0, layer.width, layer.height);
+    last.classList.remove('lit');
+    layer.classList.add('lit');
+  }
   let index = 0;
   let request = 0;
   let move: Animation | undefined;
@@ -138,7 +209,18 @@ import Icon from './Icon.astro';
     full.alt = image.alt;
     full.hidden = false;
     displayed = image;
-    caption.textContent = `${image.alt} · ${index + 1} / ${images.length}`;
+    illuminate(next);
+    previews.forEach((button, i) => {
+      if (i === index) button.setAttribute('aria-current', 'true');
+      else button.removeAttribute('aria-current');
+    });
+    const preview = previews[index];
+    if (preview?.offsetWidth)
+      preview.scrollIntoView({ block: 'nearest', inline: 'center', behavior: 'smooth' });
+    const count = document.createElement('span');
+    count.textContent = `${index + 1} / ${images.length}`;
+    caption.replaceChildren(image.alt);
+    if (images.length > 1) caption.append(' ', count);
 
     const from = sliding
       ? { transform: `translateX(${direction * 20}%) scale(0.95)`, opacity: 0 }
@@ -189,9 +271,19 @@ import Icon from './Icon.astro';
     button.hidden = images.length < 2;
     button.addEventListener('click', () => step(Number(button.dataset.move)));
   });
-  viewer.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowRight') step(1);
-    if (e.key === 'ArrowLeft') step(-1);
+  previews.forEach((button, i) => {
+    button.addEventListener('click', () => {
+      if (viewer.hasAttribute('data-leaving')) return;
+      if (i !== index || (!viewer.hasAttribute('aria-busy') && images[i] !== displayed))
+        show(i, Math.sign(i - index));
+    });
+  });
+  // Rotation can hide the focused preview and leave focus on the document body.
+  document.addEventListener('keydown', (e) => {
+    if (!viewer.open || e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+    e.preventDefault();
+    step(e.key === 'ArrowRight' ? 1 : -1);
   });
   async function dismiss() {
     if (!viewer.open || viewer.hasAttribute('data-leaving')) return;
@@ -213,6 +305,8 @@ import Icon from './Icon.astro';
       displayed.removeAttribute('data-enlarged');
     }
     viewer.close();
+    lights[light].classList.remove('lit');
+    previews.forEach((button) => button.removeAttribute('aria-current'));
     move?.cancel();
     viewer.removeAttribute('data-leaving');
   }
@@ -225,7 +319,10 @@ import Icon from './Icon.astro';
   viewer.addEventListener(
     'touchstart',
     (e) => {
-      touch = e.touches.length === 1 ? e.touches[0] : undefined;
+      touch =
+        e.touches.length === 1 && !(e.target as Element).closest('.strip')
+          ? e.touches[0]
+          : undefined;
     },
     { passive: true },
   );
@@ -304,11 +401,32 @@ import Icon from './Icon.astro';
       opacity: 0;
     }
   }
+  .light,
+  canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity var(--motion-dialog) ease;
+  }
+  .light {
+    z-index: -1;
+    mask-image: radial-gradient(ellipse farthest-side, #000 48%, #0002 100%);
+    filter: saturate(1.4);
+  }
+  #viewer[open]:not([data-leaving]) .light {
+    opacity: 0.32;
+  }
+  canvas.lit {
+    opacity: 1;
+  }
   .photo-stage {
     position: relative;
     filter: drop-shadow(0 12px 27px #13395633) drop-shadow(0 3px 6px #07203b1c);
   }
-  dialog[data-leaving] :is(button, figcaption) {
+  dialog[data-leaving] :is(button, figcaption, .strip) {
     opacity: 0;
     transition: opacity 360ms ease;
   }
@@ -325,17 +443,37 @@ import Icon from './Icon.astro';
     display: none;
   }
   figcaption {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 18px;
+    font-weight: 550;
     text-align: center;
     padding-top: 20px;
     color: var(--title);
     font-size: max(1.0625rem, 17px);
     transition: opacity 360ms ease;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.025em;
   }
-  button {
+  figcaption :global(span) {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    color: var(--ink);
+    font: 500 max(1rem, 16px)/1.4 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  figcaption :global(span)::before {
+    content: '';
+    width: 32px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+  }
+  dialog > button {
     position: fixed;
     z-index: 1;
-    top: calc(50% - 28px);
     width: 56px;
     height: 56px;
     font-size: 23px;
@@ -347,12 +485,16 @@ import Icon from './Icon.astro';
       color 400ms ease;
   }
   @starting-style {
-    dialog[open] button {
+    dialog[open] > button {
       opacity: 0;
       transform: scale(0.7);
     }
   }
-  button:hover {
+  dialog > button svg {
+    display: block;
+    margin: auto;
+  }
+  dialog > button:hover {
     color: var(--accent);
     transform: scale(1.14);
   }
@@ -360,14 +502,20 @@ import Icon from './Icon.astro';
     top: max(4px, env(safe-area-inset-top));
     right: 12px;
   }
-  [data-close]:hover {
+  dialog > [data-close]:hover {
     transform: rotate(90deg);
+  }
+  [data-move] {
+    top: calc(50% - 28px);
   }
   [data-move='-1'] {
     left: 6px;
   }
   [data-move='1'] {
     right: 6px;
+  }
+  .strip {
+    display: none;
   }
   @media (max-width: 840px) and (min-height: 521px), (max-width: 480px) {
     [data-move] {
@@ -377,6 +525,66 @@ import Icon from './Icon.astro';
     figure img {
       max-width: calc(100vw - 24px);
       max-height: calc(100dvh - 180px);
+    }
+  }
+  @media (max-width: 840px) and (min-height: 521px) and (orientation: portrait) {
+    .strip {
+      display: flex;
+      position: fixed;
+      bottom: max(4px, env(safe-area-inset-bottom));
+      left: 50%;
+      translate: -50% 0;
+      max-width: calc(100vw - 124px);
+      gap: clamp(2px, 5vw - 14px, 10px);
+      padding: 6px 5px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      transition:
+        transform 900ms var(--ease-arrive),
+        opacity 560ms ease;
+    }
+    @starting-style {
+      dialog[open] .strip {
+        opacity: 0;
+        transform: translateY(26px);
+      }
+    }
+    .strip button {
+      flex: none;
+      width: clamp(44px, 16vw - 7px, 74px);
+      height: 44px;
+      border-radius: var(--radius-control);
+      position: relative;
+      transition: transform var(--motion-dialog) var(--ease-arrive);
+    }
+    .strip button::before {
+      content: '';
+      position: absolute;
+      inset: 6px 2px;
+      background: var(--preview) center / cover;
+      opacity: 0.65;
+      border-radius: var(--radius-control);
+      transition:
+        opacity 440ms ease,
+        transform var(--motion-dialog) var(--ease-arrive),
+        box-shadow 540ms ease;
+    }
+    .strip button:is([aria-current], :hover, :focus-visible)::before {
+      opacity: 1;
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+    .strip button::after {
+      content: '';
+      position: absolute;
+      inset: auto 28% 1px;
+      height: 2px;
+      background: var(--accent);
+      transform: scaleX(0);
+      transition: transform var(--motion-dialog) var(--ease-spring);
+    }
+    .strip button[aria-current]::after {
+      transform: none;
     }
   }
   @media (min-width: 481px) and (max-height: 520px) {
