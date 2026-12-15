@@ -15,6 +15,7 @@ const posts = defineCollection({
       tags: z.array(label).default([]),
       cover: image(),
       bannerPosition: z.tuple([z.number().min(0).max(100), z.number().min(0).max(100)]).optional(),
+      thumbnailZoom: z.number().min(1).max(2).optional(),
       alt: text,
       format: z.enum(['post', 'image', 'status']).default('post'),
       comments: z.array(text).default([]),

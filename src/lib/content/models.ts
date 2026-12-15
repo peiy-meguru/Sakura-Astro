@@ -14,6 +14,7 @@ export interface Post {
   tags: string[];
   cover: PostCover;
   bannerPosition?: [number, number];
+  thumbnailZoom?: number;
   alt: string;
   format: PostFormat;
   comments: string[];

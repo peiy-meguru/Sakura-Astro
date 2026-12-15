@@ -2,8 +2,7 @@
 import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
 import { formatPostDate, published, postUrl, postTransitionName } from '@/lib/posts';
-import Icon from '@/components/Icon.astro';
-import PostImage from '@/components/PostImage.astro';
+import PostThumbnail from '@/components/PostThumbnail.astro';
 const posts = await published();
 ---
 
@@ -30,33 +29,43 @@ const posts = await published();
               aria-hidden="true"
               style={`--view-transition-name:${postTransitionName(post.id, 'cover')}`}
             >
-              <PostImage
-                src={post.cover}
-                alt=""
-                width={480}
-                height={300}
-                widths={[160, 240, 320, 480]}
-                sizes="(max-width: 600px) clamp(74px, 22vw, 94px), clamp(112px, 18vw, 156px)"
-              />
+              <PostThumbnail {post} variant="timeline" />
             </span>
           </a>
         </li>
       ))}
     </ol>
     <a class="end" href="/archive/">
-      <Icon name="archive" /> 文章归档
+      文章归档
+      <svg
+        viewBox="0 0 24 24"
+        width="22"
+        height="22"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.8"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        aria-hidden="true"
+      >
+        <path d="M3 12h17m-7-7 7 7-7 7" />
+      </svg>
     </a>
   </div>
 </Site>
 <style>
+  .page {
+    --axis: 130px;
+    --inset: 36px;
+  }
   ol {
-    margin: 0 0 0 130px;
+    margin: 0 0 0 var(--axis);
     list-style: none;
     padding: 0;
     border-left: 1px solid var(--line);
   }
   li {
-    padding: 0 0 42px 36px;
+    padding: 0 0 42px var(--inset);
     position: relative;
   }
   .entry {
@@ -69,6 +78,7 @@ const posts = await published();
     min-width: 0;
   }
   .cover {
+    position: relative;
     view-transition-class: post-cover;
     display: block;
     aspect-ratio: 1.5;
@@ -81,9 +91,6 @@ const posts = await published();
       box-shadow 640ms ease;
   }
   .cover :global(img) {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
     transition: transform 1.25s var(--ease-glide);
   }
   li:is(:hover, :focus-within) .cover {
@@ -146,16 +153,37 @@ const posts = await published();
     margin-top: 8px;
   }
   .end {
-    margin-left: 123px;
-    color: var(--muted);
+    display: inline-flex;
+    position: relative;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    margin-left: var(--axis);
+    padding-left: calc(var(--inset) + 1px);
+    font-weight: 600;
+    color: var(--secondary);
+  }
+  .end::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: calc(var(--inset) - 10px);
+    height: 50%;
+    border: solid var(--line);
+    border-width: 0 0 1px 1px;
+    border-bottom-left-radius: var(--radius-small);
+  }
+  .end svg {
+    transition: transform 820ms var(--ease-spring);
+  }
+  .end:is(:hover, :focus-visible) svg {
+    transform: translateX(7px);
   }
   @media (max-width: 600px) {
-    ol,
-    .end {
-      margin-left: 10px;
-    }
-    li {
-      padding-left: 20px;
+    .page {
+      --axis: 10px;
+      --inset: 20px;
     }
     .entry {
       grid-template-columns: minmax(0, 1fr) clamp(74px, 22vw, 94px);

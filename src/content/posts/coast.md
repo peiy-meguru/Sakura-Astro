@@ -6,6 +6,7 @@ category: 旅行
 tags: [散步, 海边]
 cover: ../../assets/harbor.webp
 bannerPosition: [18, 87]
+thumbnailZoom: 1.45
 alt: 海湾上空的白云与电线杆
 format: image
 ---

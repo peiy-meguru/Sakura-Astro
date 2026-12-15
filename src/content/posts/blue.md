@@ -6,6 +6,7 @@ category: 创作
 tags: [绘画, 海边]
 cover: ../../assets/harbor.webp
 bannerPosition: [70, 8]
+thumbnailZoom: 1.55
 alt: 夏日海湾的云层
 format: image
 ---

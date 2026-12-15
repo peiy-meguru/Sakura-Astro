@@ -10,9 +10,15 @@ interface Props {
   priority?: boolean;
   sizes?: string;
   widths?: number[];
+  crop?: { x: number; y: number; zoom: number };
 }
 
-const { src, alt, width, height, priority = false, sizes, widths } = Astro.props;
+const { src, alt, width, height, priority = false, sizes, widths, crop } = Astro.props;
+const focus = crop && {
+  '--crop-x': crop.x + '%',
+  '--crop-y': crop.y + '%',
+  '--thumbnail-zoom': crop.zoom,
+};
 const candidates = widths ?? (priority ? [720, 1080, 1440] : [400, 640, 860]);
 const responsiveWidths = [
   ...new Set([...candidates.filter((candidate) => candidate < width), width]),
@@ -21,6 +27,8 @@ const responsiveWidths = [
 
 {typeof src === 'string' ? (
   <img
+    style={focus}
+    data-thumbnail={crop && true}
     src={src}
     alt={alt}
     width={width}
@@ -35,7 +43,8 @@ const responsiveWidths = [
     alt={alt}
     width={width}
     data-art
-    style={{ '--photo-aspect': src.width / src.height }}
+    data-thumbnail={crop && true}
+    style={{ ...focus, '--photo-aspect': src.width / src.height }}
     widths={responsiveWidths}
     sizes={
       sizes ?? (priority ? '100vw' : '(max-width: 768px) 92vw, (max-width: 1280px) 46vw, 590px')
@@ -46,3 +55,18 @@ const responsiveWidths = [
     fetchpriority={priority ? 'high' : 'auto'}
   />
 )}
+<style>
+  [data-thumbnail] {
+    --photo-zoom: var(--thumbnail-zoom);
+    position: absolute;
+    max-width: none;
+    width: calc(100% * var(--photo-zoom, 1));
+    height: calc(100% * var(--photo-zoom, 1));
+    left: var(--crop-x, 50%);
+    top: var(--crop-y, 50%);
+    translate: calc(-1 * var(--crop-x, 50%)) calc(-1 * var(--crop-y, 50%));
+    object-fit: cover;
+    object-position: var(--crop-x, 50%) var(--crop-y, 50%);
+    transform-origin: var(--crop-x, 50%) var(--crop-y, 50%);
+  }
+</style>

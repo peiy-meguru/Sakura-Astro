@@ -6,6 +6,7 @@ category: 创作
 tags: [绘画, 代码]
 cover: ../../assets/comet.webp
 bannerPosition: [65, 20]
+thumbnailZoom: 1.38
 alt: 流星掠过紫色山谷
 ---
 

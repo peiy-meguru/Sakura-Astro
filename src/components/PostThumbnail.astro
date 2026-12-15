@@ -1,0 +1,46 @@
+---
+import PostImage from './PostImage.astro';
+import type { Post } from '@/lib/posts';
+
+interface Props {
+  post: Post;
+  variant: 'archive' | 'timeline' | 'result';
+}
+const { post, variant } = Astro.props;
+const { bannerPosition: [x, y] = [50, 50], thumbnailZoom: zoom = 1 } = post;
+
+// Size the uncropped pixels behind each object-fit: cover frame.
+const aspect = typeof post.cover === 'string' ? 1 : post.cover.width / post.cover.height;
+const factor = (ratio: number, scale = zoom) => Math.max(1, aspect / ratio) * scale;
+const px = (n: number, ratio = 1.5) => `${Math.ceil(n * factor(ratio))}px`;
+const vw = (n: number, ratio: number, scale = zoom) =>
+  `${Number((n * factor(ratio, scale)).toFixed(2))}vw`;
+const resultWidth = 92 * 0.28; // 28% of the 92vw reading column, capped at 780px.
+const frames = {
+  archive: {
+    width: zoom > 1 ? 400 : 320,
+    height: zoom > 1 ? 268 : 214,
+    widths: [96, 144, 192, 256, 320],
+    sizes: `(max-width: 360px) ${px(68)}, (max-width: 600px) ${px(78)}, ${px(112)}`,
+  },
+  timeline: {
+    width: zoom > 1 ? 640 : 480,
+    height: zoom > 1 ? 400 : 300,
+    widths: [160, 192, 240, 320, 400, 480],
+    sizes: `(max-width: 600px) clamp(${px(74, 1.25)}, ${vw(22, 1.25)}, ${px(94, 1.25)}), clamp(${px(112)}, ${vw(18, 1.5)}, ${px(156)})`,
+  },
+  result: {
+    width: zoom > 1 ? 800 : 640,
+    height: zoom > 1 ? 500 : 400,
+    widths: [160, 192, 240, 320, 400, 480, 640],
+    sizes: `(max-width: 680px) ${vw(resultWidth, 0.9, 1)}, min(${vw(resultWidth, 1.48)}, ${px(219, 1.48)})`,
+  },
+};
+---
+
+<PostImage
+  src={post.cover}
+  alt={variant === 'result' ? post.alt : ''}
+  {...frames[variant]}
+  crop={{ x, y, zoom }}
+/>

@@ -6,6 +6,7 @@ category: 旅行
 tags: [片刻, 夜空]
 cover: ../../assets/comet.webp
 bannerPosition: [42, 76]
+thumbnailZoom: 1.65
 alt: 掠过山脊的流星雨
 ---
 

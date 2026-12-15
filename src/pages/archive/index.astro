@@ -2,7 +2,7 @@
 import SectionHeading from '@/components/SectionHeading.astro';
 import { published, postUrl, postTransitionName, groups, labelUrl } from '@/lib/posts';
 import Site from '@/layouts/Site.astro';
-import PostImage from '@/components/PostImage.astro';
+import PostThumbnail from '@/components/PostThumbnail.astro';
 import Icon from '@/components/Icon.astro';
 const posts = await published();
 const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
@@ -43,14 +43,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
                 aria-hidden="true"
                 style={`--view-transition-name:${postTransitionName(post.id, 'cover')}`}
               >
-                <PostImage
-                  src={post.cover}
-                  alt=""
-                  width={320}
-                  height={214}
-                  widths={[96, 144, 192, 256, 320]}
-                  sizes="(max-width: 360px) 68px, (max-width: 600px) 78px, 112px"
-                />
+                <PostThumbnail {post} variant="archive" />
               </span>
               <span class="copy">
                 <span
@@ -109,6 +102,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     margin-top: 8px;
   }
   summary {
+    min-height: 44px;
     list-style: none;
     display: flex;
     align-items: center;
@@ -136,6 +130,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
   #toggle {
     display: block;
     margin-left: auto;
+    min-height: 44px;
     padding-block: 6px;
     color: var(--accent);
   }
@@ -174,6 +169,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     font-weight: 620;
   }
   .cover {
+    position: relative;
     view-transition-class: post-cover;
     display: block;
     width: 112px;
@@ -184,10 +180,6 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     box-shadow: var(--shadow-ambient);
   }
   .cover :global(img) {
-    display: block;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
     transition: transform 1.1s var(--ease-glide);
   }
   .entry:is(:hover, :focus-visible) .cover :global(img) {

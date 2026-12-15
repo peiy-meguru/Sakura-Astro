@@ -1,6 +1,6 @@
 ---
 import { formatPostDate, postUrl, postTransitionName, type Post } from '@/lib/posts';
-import PostImage from './PostImage.astro';
+import PostThumbnail from './PostThumbnail.astro';
 interface Props {
   posts: Post[];
   searchText?: (post: Post) => string;
@@ -17,22 +17,12 @@ const { posts, searchText } = Astro.props;
       data-search={searchText?.(post)}
     >
       <a
-        style={{
-          '--view-transition-name': postTransitionName(post.id, 'cover'),
-          '--crop-x': post.bannerPosition && post.bannerPosition[0] + '%',
-          '--crop-y': post.bannerPosition && post.bannerPosition[1] + '%',
-        }}
+        style={`--view-transition-name:${postTransitionName(post.id, 'cover')}`}
         tabindex="-1"
         aria-hidden="true"
         href={postUrl(post)}
       >
-        <PostImage
-          src={post.cover}
-          width={640}
-          height={400}
-          sizes="(max-width:680px) 46vw, 302px"
-          alt={post.alt}
-        />
+        <PostThumbnail {post} variant="result" />
       </a>
       <div>
         <header>
@@ -91,16 +81,6 @@ const { posts, searchText } = Astro.props;
     box-shadow: var(--shadow-lifted);
   }
   .results :global(img) {
-    position: absolute;
-    max-width: none;
-    width: calc(100% * var(--photo-zoom, 1));
-    height: calc(100% * var(--photo-zoom, 1));
-    left: var(--crop-x, 50%);
-    top: var(--crop-y, 50%);
-    translate: calc(-1 * var(--crop-x, 50%)) calc(-1 * var(--crop-y, 50%));
-    object-fit: cover;
-    object-position: var(--crop-x, 50%) var(--crop-y, 50%);
-    transform-origin: var(--crop-x, 50%) var(--crop-y, 50%);
     transition: transform var(--motion-photo) var(--ease-expand);
   }
   article:is(:hover, :focus-within) :global(img) {
@@ -165,12 +145,10 @@ const { posts, searchText } = Astro.props;
     line-height: 1.9;
     overflow-wrap: anywhere;
   }
-  @media (min-width: 681px) {
-    article > a {
-      --photo-zoom: 1.38;
-    }
-  }
   @media (max-width: 680px) {
+    .results :global(img) {
+      --photo-zoom: 1;
+    }
     article:not([hidden]) {
       align-items: start;
     }
