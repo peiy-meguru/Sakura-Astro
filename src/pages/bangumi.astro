@@ -16,20 +16,36 @@ const status = (show: (typeof shows)[number]) =>
           {filter}
         </button>
       ))}
+      <span class="marker" aria-hidden="true"></span>
     </div>
     <div class="entries">
       {shows.map((show, i) => (
         <article data-status={status(show)}>
           <div class="show" data-reveal="card" style={{ '--stagger': `${(i % 2) * 120}ms` }}>
-            <Image src={show.image} width={400} height={500} fit="cover" alt="" />
-            <div>
+            <div class="poster">
+              <Image
+                src={show.image}
+                widths={[224, 256, 320, 400, 480, 640, 800, 960, 1200]}
+                sizes="(max-width: 500px) calc(70vw - 28px), (max-width: 920px) min(64.4vw, 370px), min(33.44vw, 386px)"
+                style={{ objectPosition: show.position }}
+                quality={88}
+                alt=""
+              />
+            </div>
+            <div class="summary">
               <h2>{show.title}</h2>
               <p>{show.note}</p>
-              <small>
-                {status(show)} · {show.watched} / {show.total} 话
-              </small>
+            </div>
+            <div class="episodes">
+              <div class="stats">
+                <span>{status(show)}</span>
+                <span>
+                  {show.watched} / {show.total} 话
+                </span>
+              </div>
               <progress
                 aria-label={`${show.title}观看进度`}
+                style={{ '--episodes': show.total <= 24 ? show.total : 1 }}
                 value={show.watched}
                 max={show.total}
               />
@@ -45,14 +61,16 @@ const status = (show: (typeof shows)[number]) =>
 
   const filters = document.querySelector<HTMLElement>('.filters')!;
   const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
+  const marker = filters.querySelector<HTMLElement>('.marker')!;
   const grid = document.querySelector<HTMLElement>('.entries')!;
   const entries = [...grid.querySelectorAll<HTMLElement>('article')];
   const motion = getComputedStyle(grid);
   filters.hidden = false;
-  for (const button of buttons) {
+  for (const [index, button] of buttons.entries()) {
     button.addEventListener('click', () => {
       if (button.getAttribute('aria-pressed') === 'true') return;
       const filter = button.dataset.filter;
+      marker.style.setProperty('--watch-index', String(index));
       for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
 
       // Read the positions currently on screen, even if the previous filter is still moving.
@@ -136,31 +154,40 @@ const status = (show: (typeof shows)[number]) =>
 </script>
 <style>
   .filters:not([hidden]) {
-    display: flex;
-    gap: clamp(24px, 4vw, 54px);
-    margin-bottom: clamp(38px, 4vw, 56px);
+    --space: clamp(10px, 4vw, 44px);
+    --tab: max(44px, 2.3em);
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    width: min(100%, 4 * var(--tab) + 3 * var(--space));
+    gap: var(--space);
+    margin-bottom: clamp(32px, 3.4vw, 50px);
   }
   button {
-    position: relative;
-    padding: 5px 2px 11px;
+    min-height: 44px;
+    padding: 5px 0 9px;
     font-size: max(1rem, 16px);
   }
-  button::after {
-    content: '';
+  /* Animate the selected slot. Actual distances always follow the grid. */
+  @property --watch-index {
+    syntax: '<number>';
+    inherits: false;
+    initial-value: 0;
+  }
+  .marker {
     position: absolute;
-    bottom: 0;
-    left: 0;
-    width: 100%;
+    inset: auto 0 0;
+    grid-column: 1 / 2;
     height: 2px;
+    pointer-events: none;
+    border-radius: var(--radius-inline);
     background: var(--accent);
-    transform: scaleX(0);
-    transition: transform var(--motion-dialog) var(--ease-spring);
+    transform: translateX(calc(var(--watch-index, 0) * (100% + var(--space))));
+    transition: --watch-index 920ms var(--ease-arrive);
   }
   button[aria-pressed='true'] {
     color: var(--accent);
-  }
-  button[aria-pressed='true']::after {
-    transform: scaleX(1);
+    font-weight: 600;
   }
   button:hover {
     transform: translateY(-3px);
@@ -172,26 +199,66 @@ const status = (show: (typeof shows)[number]) =>
     align-content: start;
     gap: clamp(32px, 4vw, 66px) clamp(30px, 4vw, 64px);
   }
+  article {
+    container-type: inline-size;
+  }
   .show {
     display: grid;
-    grid-template-columns: 38% 1fr;
-    gap: clamp(18px, 2vw, 32px);
+    grid-template-columns: 38% minmax(0, 1fr);
+    column-gap: clamp(18px, 2vw, 32px);
     align-items: center;
+    grid-template-rows: 1fr auto auto 1fr;
   }
-  article img {
-    width: 100%;
+  .summary {
+    grid-row: 2;
+    grid-column: 2;
+  }
+  .episodes {
+    grid-row: 3;
+    grid-column: 2;
+  }
+  .poster {
+    position: relative;
+    grid-column: 1;
+    grid-row: 1 / -1;
+    aspect-ratio: 4 / 5;
+    overflow: clip;
+    background: var(--soft);
     border-radius: var(--radius-card);
     box-shadow: var(--shadow-ambient), var(--shadow);
     transition:
       transform 1000ms var(--ease-arrive),
       box-shadow 560ms ease;
   }
-  article:hover img {
+  article:hover .poster {
     transform: translateY(-6px) rotate(-2deg) scale(1.04);
     box-shadow: var(--shadow-lifted);
   }
+  .poster::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      142deg,
+      var(--veil-photo-sun),
+      transparent 42%,
+      var(--veil-photo-lagoon)
+    );
+    mask-image: linear-gradient(80deg, transparent, #000);
+  }
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform var(--motion-photo) var(--ease-expand);
+  }
+  article:hover img {
+    transform: scale(1.05);
+  }
   h2 {
-    font-size: clamp(19px, 1.9vw, 26px);
+    font-size: max(1.25rem, clamp(21px, 1.9vw, 26px));
+    line-height: 1.4;
+    overflow-wrap: anywhere;
     font-weight: 600;
     color: var(--title);
   }
@@ -199,18 +266,41 @@ const status = (show: (typeof shows)[number]) =>
     color: var(--body);
     margin: 12px 0 18px;
     line-height: 1.8;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
-  small {
+  .stats {
+    display: flex;
+    gap: 2px 12px;
+    align-items: baseline;
+    justify-content: space-between;
+    flex-wrap: wrap;
     color: var(--muted);
-    font: max(1rem, 16px)/1.6 var(--sans);
+    font: 500 max(1rem, 16px)/1.6 var(--sans);
+    font-variant-numeric: tabular-nums;
+  }
+  [data-status='在看'] {
+    --status: var(--accent);
+    --tip: var(--coral);
+  }
+  [data-status='看过'] {
+    --status: var(--secondary);
+    --tip: var(--lagoon);
+  }
+  .stats span:first-child {
+    color: var(--status, var(--muted));
+    font-weight: 600;
   }
   progress {
     appearance: none;
     display: block;
     width: 100%;
-    height: 4px;
+    height: 5px;
     border: 0;
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-inline);
+    mask: linear-gradient(90deg, #000 calc(100% - 2px), transparent 0) 0 0 /
+      calc(100% / var(--episodes)) 100%;
+    --fill: linear-gradient(90deg, var(--status, var(--muted)), var(--tip, var(--line)));
     overflow: clip;
     margin-top: 9px;
     background: var(--line);
@@ -219,21 +309,46 @@ const status = (show: (typeof shows)[number]) =>
     background: transparent;
   }
   progress::-webkit-progress-value {
-    background: var(--accent);
+    background: var(--fill);
   }
   progress::-moz-progress-bar {
-    background: var(--accent);
+    background: var(--fill);
+  }
+  @media (width > 920px) {
+    p {
+      min-height: 2lh;
+    }
   }
   @media (max-width: 920px) {
     .entries {
       grid-template-columns: 1fr;
     }
     .show {
-      grid-template-columns: min(35%, 185px) 1fr;
+      grid-template-columns: min(35%, 185px) minmax(0, 1fr);
     }
     p {
       margin: 8px 0;
       font-size: max(1rem, 16px);
+    }
+  }
+  @container (width < 18em) {
+    .show {
+      grid-template-rows: auto auto;
+      row-gap: 14px;
+    }
+    .poster,
+    .summary {
+      grid-row: 1;
+    }
+    .poster {
+      align-self: start;
+    }
+    .episodes {
+      grid-row: 2;
+      grid-column: 1 / -1;
+    }
+    p {
+      margin-bottom: 0;
     }
   }
 </style>

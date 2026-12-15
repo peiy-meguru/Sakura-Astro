@@ -68,6 +68,7 @@ export const shows = [
   {
     title: '樱色电车',
     image: sakura,
+    position: '9% 50%',
     watched: 6,
     total: 12,
     note: '只有在樱花盛开的那一周，山坡上才会响起电车的铃声。',
@@ -75,6 +76,7 @@ export const shows = [
   {
     title: '小镇风向标',
     image: harbor,
+    position: '36% 50%',
     watched: 4,
     total: 8,
     note: '在海边长大的两个好朋友，决定为小镇做一份天气预报。',
@@ -82,6 +84,7 @@ export const shows = [
   {
     title: '星砂博物馆',
     image: comet,
+    position: '78% 50%',
     watched: 0,
     total: 10,
     note: '一间只在流星雨来临前开门的博物馆。',
@@ -89,6 +92,7 @@ export const shows = [
   {
     title: '黄昏来信',
     image: dusk,
+    position: '56% 50%',
     watched: 12,
     total: 12,
     note: '放学后的信箱里，有一张寄自明天的明信片。',
