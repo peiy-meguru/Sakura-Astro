@@ -42,6 +42,9 @@ export const menu = [
   { label: '友人帐', icon: 'link', url: '/links/' },
   { label: '关于', icon: 'leaf', url: '/about/' },
 ];
+export function linkRel(href: string, page: URL) {
+  return new URL(href, page).origin !== page.origin ? 'external' : undefined;
+}
 export const featured = [
   { label: '风景集', url: '/gallery/', cover: shore },
   { label: '时光轴', url: '/timeline/', cover: comet },

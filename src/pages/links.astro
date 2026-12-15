@@ -1,8 +1,9 @@
 ---
+import LinkArrow from '@/components/LinkArrow.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
 import { Image } from 'astro:assets';
-import { friends } from '@/site';
+import { friends, linkRel } from '@/site';
 ---
 
 <Site title="友人帐">
@@ -17,9 +18,7 @@ import { friends } from '@/site';
               data-reveal="friend"
               style={{ '--stagger': i % 2 ? '110ms' : '0ms' }}
               href={link.url}
-              rel={
-                new URL(link.url, Astro.url).origin !== Astro.url.origin ? 'external' : undefined
-              }
+              rel={linkRel(link.url, Astro.url)}
             >
               <span class="portrait">
                 <Image
@@ -35,19 +34,7 @@ import { friends } from '@/site';
               </span>
               <h3>{link.title}</h3>
               <p>{link.note}</p>
-              <svg
-                viewBox="0 0 24 24"
-                width="22"
-                height="22"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 12h17m-7-7 7 7-7 7" />
-              </svg>
+              <LinkArrow />
             </a>
           ))}
         </div>
@@ -110,20 +97,10 @@ import { friends } from '@/site';
     opacity: 1;
     transform: none;
   }
-  svg {
+  a > :global(svg) {
     color: var(--secondary);
     grid-row: 1 / 3;
     grid-column: 3;
-    transition: translate var(--motion-dialog) var(--ease-spring);
-  }
-  a[rel='external'] svg {
-    rotate: -45deg;
-  }
-  a:is(:hover, :focus-visible) svg {
-    translate: 6px;
-  }
-  a[rel='external']:is(:hover, :focus-visible) svg {
-    translate: 5px -5px;
   }
   .portrait {
     grid-row: 1 / 3;

@@ -1,4 +1,5 @@
 ---
+import LinkArrow from '@/components/LinkArrow.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
 import { formatPostDate, published, postUrl, postTransitionName } from '@/lib/posts';
@@ -37,19 +38,7 @@ const posts = await published();
     </ol>
     <a class="end" href="/archive/">
       文章归档
-      <svg
-        viewBox="0 0 24 24"
-        width="22"
-        height="22"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.8"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M3 12h17m-7-7 7 7-7 7" />
-      </svg>
+      <LinkArrow />
     </a>
   </div>
 </Site>
@@ -173,12 +162,6 @@ const posts = await published();
     border: solid var(--line);
     border-width: 0 0 1px 1px;
     border-bottom-left-radius: var(--radius-small);
-  }
-  .end svg {
-    transition: transform 820ms var(--ease-spring);
-  }
-  .end:is(:hover, :focus-visible) svg {
-    transform: translateX(7px);
   }
   @media (max-width: 600px) {
     .page {

@@ -44,7 +44,7 @@ Astro 7 升级指南列出了旧版转场内部 API 的移除情况。本站采�
 - **样式**使用[组件作用域](https://docs.astro.build/en/guides/styling/)。基础排版和主题变量由布局引入，Markdown 生成的元素用正文容器限定 `:global()`。Vite 8 通过 Lightning CSS 压缩生产样式，因此要在正式构建中复查透明度、换行和响应式断点。
 - **中日文字体**在布局中[导入 npm 包的样式](https://docs.astro.build/en/guides/styling/#import-a-stylesheet-from-an-npm-package)。[Noto CJK](https://github.com/notofonts/noto-cjk) 的简中和日文可变字体使用 Fontsource 提供的 `unicode-range` 分片。浏览器可跨页面缓存样式表，按文字和阅读偏好请求对应的 WOFF2 文件。
 - **数学字体**按 [Astro 字体指南](https://docs.astro.build/en/guides/fonts/)用 `fontProviders.local()` 读取 [STIX Two Math](https://github.com/stipub/stixfonts) 的 WOFF2 文件。包内的默认样式限制了字符范围，无法覆盖公式中的希腊字母等符号。布局中的 `<Font>` 声明 `--math` 并保留系统数学字体回退，普通页面无需预加载公式字体。
-- **图片**优先放入 `src/assets/`，使用 [`astro:assets`](https://docs.astro.build/en/reference/modules/astro-assets/) 的 `Image` 生成带尺寸的图片。按[图片指南](https://docs.astro.build/en/guides/images/)仅为首屏关键图设置 `priority`。站点图标放在 `public/`，供页面通过固定路径 `/cat.svg` 引用。
+- **图片**优先放入 `src/assets/`，使用 [`astro:assets`](https://docs.astro.build/en/reference/modules/astro-assets/) 的 `Image` 生成带尺寸的图片。按[图片指南](https://docs.astro.build/en/guides/images/)仅为首屏关键图设置 `priority`。`src/assets/blossom.svg` 同时提供浏览器标签页图标和页眉、页脚的樱花标志。标签页使用构建后的资源地址，页面内嵌 SVG 继承当前主题颜色。
 - **交互**按[客户端脚本指南](https://docs.astro.build/en/guides/client-side-scripts/)使用普通 `<script>`，由 Astro 处理 TypeScript、打包并按页去重。每个壁纸区域独立绑定操作。唯一的 `is:inline` 脚本在首次绘制前恢复字体和纸张偏好，存储不可用时保留默认样式。
 
 ## 开发与验收

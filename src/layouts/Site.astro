@@ -8,6 +8,7 @@ import 'font-awesome/css/font-awesome.min.css';
 import '@/styles/global.css';
 import '@/styles/reveal.css';
 import '@/styles/navigation.css';
+import favicon from '@/assets/blossom.svg';
 import Blossom from '@/components/Blossom.astro';
 import Header from '@/components/Header.astro';
 import Tools from '@/components/Tools.astro';
@@ -29,7 +30,7 @@ const { title, description = site.description, home = false, standalone = false 
     <meta name="description" content={description} />
     <meta name="referrer" content="same-origin" />
     <meta name="generator" content={Astro.generator} />
-    <link rel="icon" href="/cat.svg" type="image/svg+xml" />
+    <link rel="icon" href={favicon.src} type="image/svg+xml" />
     <Font cssVariable="--math" />
     <title>{title ? `${title} – ${site.name}` : site.name}</title>
     <script is:inline>

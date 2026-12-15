@@ -1,41 +1,45 @@
 ---
+import LinkArrow from '@/components/LinkArrow.astro';
 import { Image } from 'astro:assets';
-import { featured } from '@/site';
+import { featured, linkRel } from '@/site';
 ---
 
 <div class="featured">
   {featured.map(({ cover, label, url }, index) => (
-    <a href={url} data-reveal="card" style={{ '--stagger': `${index * 110}ms` }}>
+    <a
+      href={url}
+      rel={linkRel(url, Astro.url)}
+      data-reveal="card"
+      style={{ '--stagger': `${index * 110}ms` }}
+    >
       {cover.format === 'svg' ? (
         <img src={cover.src} width={cover.width} height={cover.height} alt="" loading="lazy" />
       ) : (
         <Image
           src={cover}
           alt=""
-          widths={[480, 720, 1050, 1320]}
-          sizes="(max-width:680px) 92vw, (max-width:1200px) 52vw, 650px"
+          widths={
+            index === 0
+              ? [320, 480, 600, 720, 960, 1050, 1320, 1440]
+              : [240, 288, 320, 400, 480, 600, 640, 720, 800, 960]
+          }
+          sizes={
+            index === 0
+              ? '(max-width: 680px) max(92vw, 295px), clamp(504px, 56vw, 700px)'
+              : '(max-width: 680px) max(46vw, clamp(231px, 60.8vw, 292px)), (max-width: 860px) 39vw, min(36.3vw, 460px)'
+          }
           quality={88}
         />
       )}
       <span>{label}</span>
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.5"
-        aria-hidden="true"
-      >
-        <path d="M4 20 19 5M5 5h14v14" />
-      </svg>
+      <LinkArrow />
     </a>
   ))}
 </div>
 <style>
   .featured {
     display: grid;
-    grid-template-columns: 1.37fr 1fr;
+    grid-template-columns: minmax(0, 1.37fr) minmax(0, 1fr);
     grid-template-rows: repeat(2, clamp(150px, 16.5vw, 205px));
     gap: clamp(14px, 1.5vw, 22px);
   }
@@ -46,6 +50,7 @@ import { featured } from '@/site';
     display: flex;
     justify-content: space-between;
     align-items: end;
+    gap: 6px;
     padding: clamp(20px, 2.3vw, 30px);
     border-radius: var(--radius-card);
     background: #252039;
@@ -93,7 +98,7 @@ import { featured } from '@/site';
       radial-gradient(ellipse 72% 72% at 12% 96%, #0b2135ab 20%, transparent 86%);
   }
   span,
-  svg {
+  a > :global(svg) {
     position: relative;
     z-index: 1;
   }
@@ -101,17 +106,17 @@ import { featured } from '@/site';
     transition: transform 1.35s var(--ease-glide);
   }
   span {
-    font: 600 clamp(22px, 2.05vw, 30px)/1.2 var(--font);
+    overflow-wrap: anywhere;
+    font: 600 max(1.375rem, clamp(22px, 2.05vw, 30px))/1.2 var(--font);
     letter-spacing: 0.09em;
     text-shadow: 0 2px 12px #15102761;
     transition: transform 820ms var(--ease-arrive);
   }
   a:first-child span {
-    font-size: clamp(28px, 2.8vw, 42px);
+    font-size: max(1.625rem, clamp(28px, 2.8vw, 42px));
   }
-  svg {
+  a > :global(svg) {
     margin-bottom: 5px;
-    transition: transform 790ms var(--ease-spring);
   }
   a:is(:hover, :focus-visible) {
     color: #fff;
@@ -129,9 +134,6 @@ import { featured } from '@/site';
   a:is(:hover, :focus-visible) span {
     transform: translateX(6px);
   }
-  a:is(:hover, :focus-visible) svg {
-    transform: translate(5px, -6px);
-  }
   @media (max-width: 680px) {
     .featured {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -143,15 +145,20 @@ import { featured } from '@/site';
     }
     a {
       padding: clamp(12px, 4.5vw, 24px);
-      border-radius: var(--radius-card);
     }
     span {
-      font-size: 20px;
+      font-size: max(1.125rem, 20px);
+      letter-spacing: 0.04em;
     }
-    svg {
-      width: 17px;
-      height: 17px;
+    a > :global(svg) {
+      width: 18px;
+      height: 18px;
       margin-bottom: 2px;
+    }
+  }
+  @media (max-width: 360px) {
+    a:not(:first-child) {
+      padding: 12px;
     }
   }
 </style>
