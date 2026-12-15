@@ -44,9 +44,15 @@ const url = postUrl(post);
           <path d="M1 8h29m-7-7 7 7-7 7" />
         </svg>
       </a>
-      <a class="comments" href={`${url}#comments`}>
-        <Icon name="comment-o" /> {comments.length} 条评论
-      </a>
+      {comments.length > 0 ? (
+        <a class="comments" href={`${url}#comments`}>
+          <Icon name="comment-o" /> {comments.length} 条评论
+        </a>
+      ) : (
+        <span class="comments">
+          <Icon name="comment-o" /> 0 条评论
+        </span>
+      )}
     </div>
   </div>
 </article>
