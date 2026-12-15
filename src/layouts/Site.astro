@@ -85,41 +85,48 @@ const { title, description = site.description, home = false, standalone = false 
         }
       }
 
-      // Register before first paint, including history traversal from the back/forward cache.
-      function pairPost(transition, otherUrl) {
-        if (!transition || !otherUrl) return;
-        const other = new URL(otherUrl);
-        const [post, list] = location.pathname.startsWith('/posts/')
-          ? [location, other]
-          : [other, location];
+      function isBack(activation) {
+        return (
+          activation?.navigationType === 'traverse' &&
+          activation.from?.index > activation.entry?.index
+        );
+      }
+
+      // On back, the article contracts into its original card, even on another article.
+      function pairPost(transition, activation) {
+        if (!transition || !activation?.from?.url || !activation.entry?.url) return;
+        const from = new URL(activation.from.url);
+        const to = new URL(activation.entry.url);
+        const [post, source] = isBack(activation) ? [from, to] : [to, from];
         if (
           post.hash ||
+          post.pathname === source.pathname ||
           !post.pathname.startsWith('/posts/') ||
-          !/^\/(?:\d+\/|search\/|(?:category|tag)\/[^/]+\/)?$/.test(list.pathname)
+          !/^\/(?:\d+\/|(?:archive|timeline|search)\/|(?:posts|category|tag)\/[^/]+\/)?$/.test(
+            source.pathname,
+          )
         )
           return;
         const match = [...document.querySelectorAll('[data-post]')].find(
-          (item) => item.dataset.post === post.pathname && !item.hidden,
+          (item) =>
+            item.dataset.post === post.pathname &&
+            !item.hidden &&
+            !item.closest('details:not([open])'),
         );
         if (!match) return;
         match.setAttribute('data-sharing', '');
         transition.finished.then(() => match.removeAttribute('data-sharing'));
       }
       window.addEventListener('pageswap', (event) => {
-        pairPost(event.viewTransition, event.activation?.entry?.url);
+        pairPost(event.viewTransition, event.activation);
       });
       window.addEventListener('pagereveal', (event) => {
         const activation = Reflect.get(window, 'navigation')?.activation;
-        if (
-          activation?.navigationType === 'traverse' &&
-          activation.from?.index > activation.entry?.index
-        ) {
-          event.viewTransition?.types?.add('back');
-        }
-        pairPost(event.viewTransition, activation?.from?.url);
+        if (isBack(activation)) event.viewTransition?.types?.add('back');
+        pairPost(event.viewTransition, activation);
         const target = document.querySelector('[data-sharing]');
         if (target) {
-          if (target.matches('article')) target.setAttribute('data-restored', '');
+          target.closest('[data-reveal]')?.setAttribute('data-restored', '');
           event.viewTransition?.ready.then(alignTitleInk, () => {});
         }
       });

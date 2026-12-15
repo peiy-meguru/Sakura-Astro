@@ -85,6 +85,9 @@ const { posts, searchText } = Astro.props;
     color: var(--title);
     overflow-wrap: anywhere;
     width: fit-content;
+    max-width: 100%;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
   }
   time {
     font:
@@ -107,7 +110,8 @@ const { posts, searchText } = Astro.props;
       border-radius: var(--radius-small);
     }
     .results :global(img) {
-      object-position: 30% center;
+      --crop-x: 30%;
+      object-position: var(--crop-x) center;
     }
     header {
       gap: 4px;

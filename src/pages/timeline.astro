@@ -1,7 +1,7 @@
 ---
 import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
-import { published, postUrl } from '@/lib/posts';
+import { published, postUrl, postTransitionName } from '@/lib/posts';
 import Icon from '@/components/Icon.astro';
 import PostImage from '@/components/PostImage.astro';
 const posts = await published();
@@ -14,12 +14,22 @@ const posts = await published();
       {posts.map((post, i) => (
         <li data-reveal="timeline" style={{ '--stagger': `${(i % 4) * 85}ms` }}>
           <time datetime={post.date}>{post.date}</time>
-          <a class="entry" href={postUrl(post)}>
+          <a
+            class="entry"
+            href={postUrl(post)}
+            data-post={post.format !== 'status' ? postUrl(post) : undefined}
+          >
             <span class="copy">
-              <h2>{post.title}</h2>
+              <h2 style={`--view-transition-name:${postTransitionName(post.id, 'title')}`}>
+                {post.title}
+              </h2>
               <p>{post.description}</p>
             </span>
-            <span class="cover" aria-hidden="true">
+            <span
+              class="cover"
+              aria-hidden="true"
+              style={`--view-transition-name:${postTransitionName(post.id, 'cover')}`}
+            >
               <PostImage
                 src={post.cover}
                 alt=""
@@ -59,6 +69,7 @@ const posts = await published();
     min-width: 0;
   }
   .cover {
+    view-transition-class: post-cover;
     display: block;
     aspect-ratio: 1.5;
     overflow: clip;
@@ -120,6 +131,12 @@ const posts = await published();
     white-space: nowrap;
   }
   h2 {
+    view-transition-class: post-title;
+    width: fit-content;
+    max-width: 100%;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     font-size: clamp(20px, 2vw, 26px);
     font-weight: 600;
     color: var(--title);

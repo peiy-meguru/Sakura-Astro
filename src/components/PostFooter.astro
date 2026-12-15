@@ -1,5 +1,5 @@
 ---
-import { type Post, labelUrl, postUrl } from '@/lib/posts';
+import { type Post, labelUrl, postUrl, postTransitionName } from '@/lib/posts';
 import PostImage from './PostImage.astro';
 import Icon from './Icon.astro';
 interface Props {
@@ -30,16 +30,35 @@ const { post, newer, older } = Astro.props;
   {[older, newer].map(
     (entry, index) =>
       entry && (
-        <a href={postUrl(entry)}>
-          <PostImage
-            src={entry.cover}
-            alt=""
-            width={800}
-            height={300}
-            sizes="(max-width:640px) 92vw, 390px"
-          />
-          <small>{index === 0 ? 'PREVIOUS POST' : 'NEXT POST'}</small>
-          <strong>{entry.title}</strong>
+        <a
+          href={postUrl(entry)}
+          class:list={{ newer: index === 1 }}
+          data-post={entry.format !== 'status' ? postUrl(entry) : undefined}
+        >
+          <span
+            class="photo"
+            style={`--view-transition-name:${postTransitionName(entry.id, 'cover')}`}
+          >
+            <PostImage
+              src={entry.cover}
+              alt=""
+              width={1120}
+              height={520}
+              sizes={
+                older && newer ? '(max-width:620px) 92vw, 380px' : '(max-width:850px) 92vw, 780px'
+              }
+            />
+          </span>
+          <small>
+            <Icon name={index ? 'long-arrow-right' : 'long-arrow-left'} />
+            {index ? '下一篇' : '上一篇'}
+          </small>
+          <strong
+            class="title"
+            style={`--view-transition-name:${postTransitionName(entry.id, 'title')}`}
+          >
+            {entry.title}
+          </strong>
         </a>
       ),
   )}
@@ -105,44 +124,73 @@ const { post, newer, older } = Astro.props;
   }
   nav {
     display: flex;
-    overflow: clip;
-    border-radius: var(--radius-card);
-    background: #322032;
+    gap: clamp(20px, 2.3vw, 32px);
     margin-bottom: 48px;
   }
   nav a {
-    display: flex;
     flex: 1;
     min-width: 0;
-    flex-direction: column;
-    justify-content: center;
-    color: #fff;
-    min-height: 190px;
-    font-size: 19px;
-    text-shadow: 0 1px 5px #220b2a;
-    padding: 0 24px;
-    isolation: isolate;
-    position: relative;
-    overflow: hidden;
+    color: var(--title);
+    font-size: max(1.25rem, 20px);
+    overflow-wrap: anywhere;
   }
-  nav a + a {
-    text-align: right;
+  .title {
+    display: inline-block;
+    view-transition-class: post-title;
+    width: fit-content;
+    max-width: 100%;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
-  nav :global(img) {
+  .photo {
+    view-transition-class: post-cover;
+    display: block;
+    width: 100%;
+    aspect-ratio: 2.1;
+    max-height: 248px;
+    border-radius: var(--radius-card);
+    overflow: clip;
+    box-shadow: var(--shadow);
+    transition:
+      transform 940ms var(--ease-arrive),
+      box-shadow 740ms ease;
+  }
+  .photo :global(img) {
     width: 100%;
     height: 100%;
-    position: absolute;
-    inset: 0;
     object-fit: cover;
-    z-index: -1;
-    opacity: 0.54;
-    transition:
-      transform 1380ms var(--ease-expand),
-      opacity 620ms ease;
+    transition: transform 1380ms var(--ease-expand);
+  }
+  nav small {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--secondary);
+    font: 500 max(1rem, 16px)/1.6 var(--font);
+    margin: 18px 0 4px;
+  }
+  .newer {
+    text-align: right;
+  }
+  .newer small {
+    flex-direction: row-reverse;
+  }
+  nav small :global(i) {
+    transition: transform 840ms var(--ease-spring);
+  }
+  nav a:is(:hover, :focus-visible) .photo {
+    transform: translateY(-5px);
+    box-shadow: var(--shadow-lifted);
   }
   nav a:is(:hover, :focus-visible) :global(img) {
     transform: scale(1.06);
-    opacity: 0.72;
+  }
+  nav a:is(:hover, :focus-visible) :global(i) {
+    transform: translateX(-5px);
+  }
+  .newer:is(:hover, :focus-visible) :global(i) {
+    transform: translateX(5px);
   }
   button {
     min-height: 44px;
@@ -170,11 +218,6 @@ const { post, newer, older } = Astro.props;
     }
   }
 
-  nav small {
-    font: 500 max(1rem, 16px)/1.6 var(--sans);
-    letter-spacing: 0.15em;
-    margin-bottom: 6px;
-  }
   summary {
     list-style: none;
     text-align: center;
@@ -203,9 +246,13 @@ const { post, newer, older } = Astro.props;
   @media (max-width: 620px) {
     nav {
       flex-direction: column;
+      gap: 34px;
     }
-    nav a {
-      min-height: 140px;
+    .newer {
+      text-align: left;
+    }
+    .newer small {
+      justify-content: flex-end;
     }
   }
 </style>

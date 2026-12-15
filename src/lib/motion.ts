@@ -1,0 +1,5 @@
+// CSS minification may turn 1080ms into 1.08s. Web Animations always takes milliseconds.
+export function motionDuration(style: CSSStyleDeclaration, name: 'dialog' | 'reveal') {
+  const value = style.getPropertyValue(`--motion-${name}`).trim();
+  return parseFloat(value) * (value.endsWith('ms') ? 1 : 1000);
+}

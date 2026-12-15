@@ -1,6 +1,6 @@
 ---
 import SectionHeading from '@/components/SectionHeading.astro';
-import { published, postUrl, groups, labelUrl } from '@/lib/posts';
+import { published, postUrl, postTransitionName, groups, labelUrl } from '@/lib/posts';
 import Site from '@/layouts/Site.astro';
 import PostImage from '@/components/PostImage.astro';
 import Icon from '@/components/Icon.astro';
@@ -29,12 +29,20 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
         <summary>{month.replace('-', ' 年 ')} 月</summary>
         <div class="entries">
           {entries.map((post) => (
-            <a class="entry" href={postUrl(post)}>
+            <a
+              class="entry"
+              href={postUrl(post)}
+              data-post={post.format !== 'status' ? postUrl(post) : undefined}
+            >
               <time datetime={post.date}>
                 <span>{post.date.slice(8)}</span>
                 <span>日</span>
               </time>
-              <span class="cover" aria-hidden="true">
+              <span
+                class="cover"
+                aria-hidden="true"
+                style={`--view-transition-name:${postTransitionName(post.id, 'cover')}`}
+              >
                 <PostImage
                   src={post.cover}
                   alt=""
@@ -45,7 +53,12 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
                 />
               </span>
               <span class="copy">
-                <span class="title">{post.title}</span>
+                <span
+                  class="title"
+                  style={`--view-transition-name:${postTransitionName(post.id, 'title')}`}
+                >
+                  {post.title}
+                </span>
                 <span class="description">{post.description}</span>
               </span>
               <Icon name="angle-right" />
@@ -161,6 +174,7 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     font-weight: 620;
   }
   .cover {
+    view-transition-class: post-cover;
     display: block;
     width: 112px;
     aspect-ratio: 1.5;
@@ -186,6 +200,12 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
     overflow-wrap: anywhere;
   }
   .title {
+    view-transition-class: post-title;
+    width: fit-content;
+    max-width: 100%;
+    letter-spacing: 0.04em;
+    text-wrap: balance;
+    overflow-wrap: anywhere;
     color: var(--title);
     font-size: clamp(max(1rem, 17px), 1.4vw, 19px);
     font-weight: 600;

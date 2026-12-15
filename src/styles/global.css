@@ -16,8 +16,8 @@
   --secondary: #066d75;
   --petal: #fba6b9;
   --dawn:
-    radial-gradient(ellipse 64% 78% at 9% 35%, #ffb9c62b, transparent 78%),
-    radial-gradient(ellipse 70% 76% at 90% 34%, #62dada2e, transparent 83%);
+    radial-gradient(ellipse 64% 56% at 9% 44%, #ffb9c62b, transparent 78%),
+    radial-gradient(ellipse 70% 54% at 90% 45%, #62dada2e, transparent 83%);
   --coral: #f6557c;
   --lagoon: #22bfbe;
   --serif:
@@ -139,7 +139,7 @@ time {
 :root[data-paper='night'] {
   color-scheme: dark;
   --paper: #232327;
-  --dawn: radial-gradient(ellipse 90% 74% at 88% 36%, #4881a625, transparent 85%);
+  --dawn: radial-gradient(ellipse 90% 52% at 88% 45%, #4881a625, transparent 85%);
   --surface: #323238;
   --ink: #e1ecf4;
   --title: #f2f8ff;

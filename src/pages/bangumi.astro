@@ -41,6 +41,8 @@ const status = (show: (typeof shows)[number]) =>
   </div>
 </Site>
 <script>
+  import { motionDuration } from '@/lib/motion';
+
   const filters = document.querySelector<HTMLElement>('.filters')!;
   const buttons = filters.querySelectorAll<HTMLButtonElement>('button');
   const grid = document.querySelector<HTMLElement>('.entries')!;
@@ -54,26 +56,38 @@ const status = (show: (typeof shows)[number]) =>
       for (const item of buttons) item.setAttribute('aria-pressed', String(item === button));
 
       // Read the positions currently on screen, even if the previous filter is still moving.
-      const before = entries.map((entry) => entry.getBoundingClientRect());
+      const before = entries.map((entry) => {
+        const { opacity, transform, width } = getComputedStyle(entry);
+        return {
+          rect: entry.getBoundingClientRect(),
+          left: entry.offsetLeft,
+          top: entry.offsetTop,
+          width,
+          opacity,
+          transform,
+        };
+      });
       const bounds = grid.getBoundingClientRect();
       for (const animation of grid.getAnimations()) animation.cancel();
       for (const [i, entry] of entries.entries()) {
-        for (const animation of entry.getAnimations()) animation.cancel();
         const show = filter === '全部' || entry.dataset.status === filter;
+        if (!show && entry.style.position) continue;
+        for (const animation of entry.getAnimations()) animation.cancel();
         entry.removeAttribute('style');
         if (show) {
           entry.hidden = false;
         } else if (!entry.hidden) {
-          const { left, top, width } = before[i];
+          // Keep the current transform separate from the untransformed grid position.
+          const { left, top, width, opacity, transform } = before[i];
           Object.assign(entry.style, {
             position: 'absolute',
-            width: `${width}px`,
-            left: `${left - bounds.left}px`,
-            top: `${top - bounds.top}px`,
+            width,
+            left: `${left}px`,
+            top: `${top}px`,
           });
           const exit = entry.animate(
             [
-              { opacity: 1, transform: 'none' },
+              { opacity, transform },
               { opacity: 0, transform: 'translateY(-22px) scale(.94)' },
             ],
             { duration: 420, easing: 'ease-in-out', fill: 'forwards' },
@@ -88,7 +102,7 @@ const status = (show: (typeof shows)[number]) =>
       }
       // All new positions are measured together. Movement and image hover use different elements.
       const after = entries.map((entry) => entry.getBoundingClientRect());
-      const duration = parseFloat(motion.getPropertyValue('--motion-reveal'));
+      const duration = motionDuration(motion, 'reveal');
       const easing = motion.getPropertyValue('--ease-expand');
       const height = grid.offsetHeight;
       if (bounds.height !== height)
@@ -98,14 +112,19 @@ const status = (show: (typeof shows)[number]) =>
         });
       for (const [i, entry] of entries.entries()) {
         if (entry.hidden || entry.style.position) continue;
-        const dx = before[i].left - after[i].left;
-        const dy = before[i].top - after[i].top;
-        const visible = before[i].width > 0;
+        const { rect, opacity } = before[i];
+        const next = after[i];
+        const dx = rect.left - next.left + (rect.width - next.width) / 2;
+        const dy = rect.top - next.top + (rect.height - next.height) / 2;
+        const scale = rect.width / next.width;
+        const visible = rect.width > 0;
         entry.animate(
           [
             {
-              opacity: visible ? 1 : 0,
-              transform: visible ? `translate(${dx}px,${dy}px)` : 'translateY(40px) scale(.96)',
+              opacity: visible ? opacity : 0,
+              transform: visible
+                ? `translate(${dx}px,${dy}px) scale(${scale})`
+                : 'translateY(40px) scale(.96)',
             },
             { opacity: 1, transform: 'none' },
           ],

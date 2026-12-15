@@ -34,10 +34,7 @@ const { title, date, category, format, cover } = post;
       alt={post.alt}
     />
   )}
-  <article
-    class:list={['wrap', { page: format !== 'image', status: format === 'status' }]}
-    data-reading
-  >
+  <article class:list={['wrap', { 'page status': format === 'status' }]} data-reading>
     {format !== 'status' && <ReadingProgress />}
     <header>
       {format === 'status' && <h1 class="page-title">{title}</h1>}

@@ -56,6 +56,11 @@ import Lightbox from './Lightbox.astro';
     margin: 24px 0 12px;
     color: var(--title);
   }
+  /* The page or cover already provides the opening space. */
+  .prose > :global(:is(h2, h3):first-child),
+  .prose > :global(div:first-child > :is(h2, h3):first-child) {
+    margin-top: 0;
+  }
   .prose :global(a) {
     color: var(--accent);
     border-bottom: 1px dashed;
