@@ -14,7 +14,7 @@ const searchTextByPost = new Map<string, string>(
     <SectionHeading title="站内搜索" eyebrow="SEARCH" />
     <form data-requires-js id="query" action="/search/" role="search">
       <input name="q" type="search" aria-label="关键词" placeholder="搜索文章、分类和标签" />
-      <button class="pill">搜索</button>
+      <button class="pill primary">搜索</button>
     </form>
     <noscript>请启用 JavaScript 筛选下方文章，或使用浏览器的页面查找。</noscript>
     <Results
@@ -47,19 +47,28 @@ const searchTextByPost = new Map<string, string>(
 <style>
   #query:not([hidden]) {
     display: flex;
-    gap: 12px;
-    margin: 0 auto 40px;
-    width: 100%;
+    gap: clamp(10px, 2vw, 16px);
     margin-bottom: clamp(42px, 5vw, 64px);
   }
   input {
     border-radius: var(--radius-small);
-    padding: 0 20px;
+    padding: 0 clamp(8px, 2vw, 18px);
     min-width: 0;
     flex: 1;
+    background-color: color-mix(in srgb, var(--surface) 78%, transparent);
+    border-color: color-mix(in srgb, var(--secondary) 56%, var(--line));
+    transition:
+      background-color 0.36s,
+      border-color 0.36s,
+      box-shadow var(--motion-touch);
   }
-  input:focus {
-    border-color: var(--accent);
+  input:is(:hover, :focus-visible) {
+    background-color: var(--surface);
+    border-color: var(--secondary);
+    box-shadow: var(--shadow-ambient);
+  }
+  button {
+    padding: 10px clamp(14px, 4vw, 32px);
   }
   .empty a {
     color: var(--accent);

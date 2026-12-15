@@ -1,19 +1,23 @@
 ---
+import Coast from '@/components/Coast.astro';
 import Site from '@/layouts/Site.astro';
 import Icon from '@/components/Icon.astro';
 ---
 
 <Site standalone title="找不到页面">
-  <div class="lost wrap">
+  <div class="lost">
     <h1 aria-label="404 找不到页面">
       4<img src="/cat.svg" alt="" width="180" height="180" />4
     </h1>
+    <div class="bay">
+      <Coast />
+    </div>
     <p>这条小路走到尽头了。</p>
     <nav>
       <a class="pill" id="back" href="/archive/">
         返回上一页
       </a>
-      <a class="pill" href="/">
+      <a class="pill primary" href="/">
         返回首页
       </a>
     </nav>
@@ -36,51 +40,78 @@ import Icon from '@/components/Icon.astro';
 </script>
 <style>
   .lost {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
     text-align: center;
-    min-height: 100vh;
-    padding: clamp(60px, 30vh, 320px) 0 60px;
+    min-height: 100svh;
+    padding: clamp(20px, 6svh, 60px) 4vw;
+    background-image: var(--dawn);
   }
   h1 {
     display: flex;
-    justify-content: center;
     align-items: center;
-    gap: 2%;
-    font: 700 min(30vw, 200px)/1.1 var(--sans);
-    color: #ffacae;
+    gap: 0.08em;
+    font: 700 min(27vw, 22svh, 188px)/1 var(--sans);
+    color: var(--accent);
+    animation: appear var(--motion-reveal) var(--ease-arrive) both;
   }
   img {
-    width: min(26vw, 180px);
-    transform: rotate(-12deg);
+    width: 0.78em;
+    transform-origin: center bottom;
+    animation: drift 5.6s ease-in-out infinite;
+    filter: drop-shadow(0 0.06em 0.055em #7d35411c);
+  }
+  .bay {
+    width: min(92vw, 72svh, 560px);
+    margin: max(-4vw, -3svh, -20px) auto 0;
+    animation: appear var(--motion-reveal) var(--ease-arrive) 130ms both;
+  }
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(24px);
+    }
+  }
+  @keyframes drift {
+    0%,
+    100% {
+      transform: translateY(-4%) rotate(-8deg);
+    }
+    50% {
+      transform: translateY(3%) rotate(5deg);
+    }
   }
   p {
-    margin: 18px 0 54px;
-    color: var(--muted);
+    margin: clamp(12px, 3svh, 28px) 0 clamp(20px, 5svh, 40px);
+    color: var(--title);
+    font-size: clamp(18px, 2vw, 23px);
+    letter-spacing: 0.07em;
   }
   nav {
-    display: flex;
-    gap: 6%;
-    justify-content: center;
+    width: min(100%, 410px);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(12px, 4vw, 24px);
   }
   .pill {
-    width: min(47%, 202px);
-    padding: 8px;
-    color: var(--secondary);
+    padding: 10px 6px;
+  }
+  #back {
     border-color: var(--secondary);
+    color: var(--secondary);
   }
-  .pill:hover,
-  .pill:last-child {
-    background: var(--secondary);
-    color: white;
-  }
-  .pill:last-child:hover {
-    background: var(--accent);
-    border-color: var(--accent);
+  #back:is(:hover, :focus-visible) {
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    transform: translateY(-3px);
   }
   form {
-    width: min(100%, 284px);
+    width: min(100%, 328px);
     display: flex;
-    border-bottom: 1px solid var(--line);
-    margin: 52px auto 0;
+    border-bottom: 1px solid var(--muted);
+    margin-top: clamp(16px, 6svh, 54px);
     text-align: left;
   }
   input {
@@ -90,6 +121,18 @@ import Icon from '@/components/Icon.astro';
     padding: 8px;
   }
   button {
-    width: 35px;
+    width: 44px;
+    height: 44px;
+  }
+  @media (max-height: 440px) {
+    .lost {
+      padding-block: 12px;
+    }
+    p {
+      margin: 4px 0 12px;
+    }
+    form {
+      margin-top: 10px;
+    }
   }
 </style>

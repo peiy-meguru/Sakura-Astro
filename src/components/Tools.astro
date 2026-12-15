@@ -1,13 +1,13 @@
 ---
 const papers = [
-  ['white', '白纸', '#fff'],
-  ['cream', '米黄', '#fdf6e3'],
-  ['pink', '樱粉', '#ffe2ea'],
-  ['mint', '薄荷', '#d5f7e9'],
-  ['sky', '天空', '#cee7ff'],
-  ['dots', '圆点', 'radial-gradient(#aaa 1px, white 1px) 0 0/6px 6px'],
-  ['grid', '方格', 'repeating-linear-gradient(45deg,#ddd,#ddd 2px,#fff 2px,#fff 5px)'],
-  ['night', '夜间', '#323238'],
+  ['white', '白纸'],
+  ['cream', '米黄'],
+  ['pink', '樱粉'],
+  ['mint', '薄荷'],
+  ['sky', '天空'],
+  ['dots', '圆点'],
+  ['grid', '方格'],
+  ['night', '夜间'],
 ];
 ---
 
@@ -32,8 +32,8 @@ const papers = [
   </summary>
   <div class="options">
     <div class="palette">
-      {papers.map(([value, label, color]) => (
-        <button aria-label={label} title={label} style={{ background: color }} data-paper={value} />
+      {papers.map(([value, label]) => (
+        <button aria-label={label} title={label} class="paper-swatch" data-paper={value} />
       ))}
     </div>
     <div class="fonts">
@@ -202,13 +202,18 @@ const papers = [
     padding: 6px 20px 20px;
   }
   .palette {
+    --panel-paper: var(--paper);
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 14px;
     margin: 8px 0 20px;
   }
   .palette button {
-    border: 1px solid var(--line);
+    background-color: var(--paper);
+    background-image: var(--pattern);
+    background-size: var(--pattern-size);
+    background-position: center;
+    border: 1px solid color-mix(in srgb, var(--muted) 42%, transparent);
     width: 36px;
     height: 36px;
     border-radius: 50%;
@@ -235,7 +240,7 @@ const papers = [
   }
   .palette [aria-pressed='true'] {
     box-shadow:
-      0 0 0 3px var(--paper),
+      0 0 0 3px var(--panel-paper),
       0 0 0 5px var(--accent);
   }
   .fonts [aria-pressed='true'] {

@@ -2,7 +2,7 @@
 
 一个以文字和插画为主的中文静态博客主题。在满屏风景中切换季节，沿时间轴翻阅手记，或从文章里的插图进入大图阅读。示例站点随仓库提供，可直接在本地运行。
 
-![樱树、秋千与月光下的首页](docs/images/home.jpg)
+![樱树、海湾与秋千猫的清亮首页](docs/images/home.jpg)
 
 [文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
 

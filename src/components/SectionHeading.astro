@@ -1,4 +1,6 @@
 ---
+import Coast from './Coast.astro';
+
 interface Props {
   title: string;
   eyebrow: string;
@@ -15,28 +17,9 @@ const { title, eyebrow, as: Heading = 'h1', landscape = Heading === 'h1' } = Ast
   <span class="label">{title}</span>
   <span class="horizon" aria-hidden="true">
     {landscape && (
-      <svg class="coast" viewBox="0 0 280 88" fill="none">
-        <circle cx="216" cy="32" r="17" fill="#ffad89" />
-        <path fill="#b6e5e9" d="M10 60l25-4 20-7 23 6 22-11 11 4 26-8 23 5 12-2 14 4 36-6 38 18z" />
-        <path fill="#82cbd0" d="M74 60l15-3 27-8 13 2 10-4 19 6 23-6 21-1 39 9 21 5z" />
-        <path fill="#52b7b3" d="M162 60l41-5 15-5 19-2 13 5 10 5 17 2z" />
-        <path
-          fill="#86dbdb"
-          d="M34 61h232l-42 3-8 2-21 1 16 2-28 2-67-2 34-3-55-1zM92 73h67l-17 2zM173 76h48l-32 2zM64 66h23l-11 2z"
-        />
-        <path fill="#ffcb98" d="M191 62h39l-26 2 13 1-29 1zM205 69h20l-8 2z" />
-        <g class="boat">
-          <path d="M105 59l-4 4H77l-4-4z" fill="#346289" />
-          <path d="M91 29v28H76q9-10 15-28" fill="#ff7290" />
-          <path d="M93 38l10 19H93z" fill="#fff9e7" />
-        </g>
-        <path
-          d="M123 22q6-2 10 3 3-6 9-6m5-8q5-1 8 3 2-5 7-5m-1 19q4-1 6 2 2-4 6-4"
-          stroke="#5386a3"
-          stroke-width="1.8"
-          stroke-linecap="round"
-        />
-      </svg>
+      <span class="coast">
+        <Coast />
+      </span>
     )}
   </span>
 </Heading>
@@ -76,24 +59,6 @@ const { title, eyebrow, as: Heading = 'h1', landscape = Heading === 'h1' } = Ast
   @container (width < 104px) {
     .coast {
       display: none;
-    }
-  }
-  :global([data-paper='night']) .coast {
-    filter: brightness(0.82) saturate(0.85);
-  }
-  .boat {
-    transform-origin: 90px 61px;
-    animation: sailing 12s ease-in-out infinite alternate;
-  }
-  @keyframes sailing {
-    0% {
-      transform: translateX(-14px) rotate(-2deg);
-    }
-    46% {
-      transform: translate(2px, -1px) rotate(3deg);
-    }
-    100% {
-      transform: translateX(23px) rotate(-3deg);
     }
   }
   .horizon::before {
