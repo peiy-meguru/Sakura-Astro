@@ -74,7 +74,14 @@ const { title, eyebrow, as: Heading = 'h1', landscape = Heading === 'h1' } = Ast
     );
     transform-origin: left;
   }
-  @supports (animation-trigger: --enter play-once) and (trigger-scope: --enter) {
+  .section-heading[data-arrival] .horizon::before {
+    animation: draw-line 1320ms var(--ease-expand) 90ms both;
+  }
+  .section-heading[data-arrival='pending'] .horizon::before {
+    animation-play-state: paused;
+  }
+  @supports (animation-trigger: --enter play-once) and
+    (timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%) and (trigger-scope: --enter) {
     .horizon::before {
       animation: draw-line 1320ms var(--ease-expand) 90ms both;
       animation-trigger: --enter play-once;

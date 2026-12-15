@@ -144,6 +144,11 @@ const { title, description = site.description, home = false, standalone = false 
     <main id="main" class:list={{ inset: !home && !standalone }}>
       <slot />
     </main>
+    <script>
+      import { observeReveals } from '@/lib/reveal';
+
+      observeReveals(document.querySelectorAll('[data-reveal], .prose img, .prose blockquote'));
+    </script>
     {!standalone && (
       <Fragment>
         <footer>

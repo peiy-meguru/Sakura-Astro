@@ -46,8 +46,21 @@
     animation-range: entry 0% entry 60%;
   }
 }
+/* Start the same timed spring when an observer signals entry. */
+:where([data-arrival]) {
+  animation: var(--arrival, result-arrive) var(--motion-reveal) var(--ease-arrive)
+    var(--stagger, 0ms) backwards;
+  animation-timeline: auto;
+  animation-range: normal;
+}
+:where([data-arrival='pending']) {
+  animation-play-state: paused;
+}
 @supports (animation-trigger: --enter play-once) and
   (timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%) and (trigger-scope: --enter) {
+  :root {
+    --native-reveal: 1;
+  }
   :where([data-reveal], .prose img, .prose blockquote) {
     trigger-scope: --enter;
     timeline-trigger: --enter view(-46px 0px) entry 0% exit 100%;
@@ -65,6 +78,6 @@
   animation: none;
 }
 /* A transforming entrance isn't a stable scroll anchor on history traversal. */
-[data-reveal] {
+:where([data-reveal], .prose img, .prose blockquote) {
   overflow-anchor: none;
 }

@@ -59,6 +59,8 @@ const first = page.currentPage === 1;
   </div>
 </Site>
 <script>
+  import { observeReveals } from '@/lib/reveal';
+
   const link = document.querySelector<HTMLAnchorElement>('a[rel="next"]');
   link?.addEventListener('click', async (event) => {
     if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
@@ -73,6 +75,7 @@ const first = page.currentPage === 1;
       const posts = page.querySelectorAll('#posts article');
       if (!posts.length) throw new Error();
       document.querySelector('#posts')!.append(...posts);
+      observeReveals(posts);
       const next = page.querySelector('a[rel="next"]')?.getAttribute('href');
       if (next) {
         link.href = next;

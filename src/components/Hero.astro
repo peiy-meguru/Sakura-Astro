@@ -191,6 +191,8 @@ const petals = [
 </script>
 <style>
   .hero {
+    /* The moving artwork must not shift the user's scroll position. */
+    overflow-anchor: none;
     isolation: isolate;
     color: var(--scene-ink);
     transition: color 620ms ease;

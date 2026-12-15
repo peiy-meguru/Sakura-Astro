@@ -25,25 +25,26 @@ const searchTextByPost = new Map<string, string>(
       没有找到匹配的文章。<a href="/archive/">浏览归档</a>
     </p>
   </div>
+  <script>
+    // Filter before the layout measures reveal styles and captures the incoming page.
+    const params = new URLSearchParams(location.search);
+    const term = (params.get('q') ?? params.get('s') ?? '').trim();
+    const form = document.querySelector<HTMLFormElement>('#query')!;
+    form.querySelector('input')!.value = term;
+    const terms = term.toLowerCase().split(/\s+/);
+    const rows = document.querySelectorAll<HTMLElement>('[data-search]');
+    let hits = 0;
+    for (const row of rows) {
+      const index = row.dataset.search + ' ' + row.textContent?.toLowerCase();
+      row.hidden = !terms.every((word) => index.includes(word));
+      if (!row.hidden) hits++;
+    }
+    if (term) {
+      document.querySelector('main h1 .label')!.textContent = `「${term}」`;
+    }
+    document.querySelector<HTMLElement>('main .empty')!.hidden = hits > 0;
+  </script>
 </Site>
-<script>
-  const params = new URLSearchParams(location.search);
-  const term = (params.get('q') ?? params.get('s') ?? '').trim();
-  const form = document.querySelector<HTMLFormElement>('#query')!;
-  form.querySelector('input')!.value = term;
-  const terms = term.toLowerCase().split(/\s+/);
-  const rows = document.querySelectorAll<HTMLElement>('[data-search]');
-  let hits = 0;
-  for (const row of rows) {
-    const index = row.dataset.search + ' ' + row.textContent?.toLowerCase();
-    row.hidden = !terms.every((word) => index.includes(word));
-    if (!row.hidden) hits++;
-  }
-  if (term) {
-    document.querySelector('main h1 .label')!.textContent = `「${term}」`;
-  }
-  document.querySelector<HTMLElement>('main .empty')!.hidden = hits > 0;
-</script>
 <style>
   #query:not([hidden]) {
     display: flex;
