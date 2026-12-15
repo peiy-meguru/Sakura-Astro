@@ -19,7 +19,7 @@ const { post, newer, older } = Astro.props;
   </p>
   <div data-requires-js>
     <button id="share">
-      <Icon name="share-alt" /> <span role="status">复制链接</span>
+      <Icon name="share-alt" /> <span aria-live="polite">复制链接</span>
     </button>
     <button id="like" aria-pressed="false" aria-label="喜欢这篇文章">
       <Icon name="heart" /> <span>0</span>
@@ -75,24 +75,19 @@ const { post, newer, older } = Astro.props;
   <p class="hint">评论区仅供阅读。</p>
 </details>
 <script>
+  import { bindCopy } from '@/lib/clipboard';
+
   const like = document.querySelector<HTMLButtonElement>('#like')!;
   like.addEventListener('click', () => {
     const liked = like.getAttribute('aria-pressed') === 'true';
     like.setAttribute('aria-pressed', String(!liked));
     like.querySelector('span')!.textContent = liked ? '0' : '1';
   });
-  const status = document.querySelector('#share span')!;
-  document.querySelector('#share')!.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(location.origin + location.pathname);
-      status.textContent = '已复制';
-    } catch {
-      status.textContent = '请复制地址栏链接';
-    }
-    setTimeout(() => {
-      status.textContent = '复制链接';
-    }, 2000);
-  });
+  bindCopy(
+    document.querySelector<HTMLButtonElement>('#share')!,
+    () => location.origin + location.pathname,
+    '请复制地址栏链接',
+  );
   function showComments() {
     if (location.hash === '#comments')
       document.querySelector<HTMLDetailsElement>('#comments')!.open = true;
@@ -193,6 +188,7 @@ const { post, newer, older } = Astro.props;
     transform: translateX(5px);
   }
   button {
+    min-width: 44px;
     min-height: 44px;
   }
   button:is(:hover, :focus-visible) {

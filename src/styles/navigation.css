@@ -80,7 +80,7 @@
   overflow: clip;
 }
 /* Preserve the entire artwork inside a moving crop. The card and banner
-   share its focal point, even though their frames have different shapes. */
+   each keep their own focal point while the frame changes shape. */
 @supports (view-transition-group: contain) and selector(::view-transition-group-children(photo)) {
   [data-sharing] > :is(a, .cover, .photo) {
     position: relative;
@@ -178,13 +178,13 @@ li:has(> [data-sharing]) > time {
 }
 
 /* Keep the lead-in and the date above the expanding image. */
-.banner[data-sharing] :is(.category, time) {
+.banner[data-sharing] :is(.category, .byline) {
   view-transition-class: post-meta;
 }
 .banner[data-sharing] .category {
   view-transition-name: post-category;
 }
-.banner[data-sharing] time {
+.banner[data-sharing] .byline {
   view-transition-name: post-date;
 }
 ::view-transition-group(*.post-meta) {

@@ -38,6 +38,8 @@
   --sans-ja:
     'Noto Sans JP Variable', Arial, 'Noto Sans JP', 'Yu Gothic', 'Hiragino Sans',
     'Noto Sans CJK JP', Meiryo, var(--sans);
+  --mono:
+    ui-monospace, 'Cascadia Mono', Consolas, 'SFMono-Regular', Menlo, 'Liberation Mono', monospace;
   --font: var(--sans);
   --font-ja: var(--sans-ja);
   --prose-size: max(1rem, 16px);
@@ -501,6 +503,7 @@ main:has(> .page),
   text-wrap: pretty;
 }
 :where(code, pre) {
+  font-family: var(--mono);
   font-variant-ligatures: none;
 }
 

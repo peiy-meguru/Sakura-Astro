@@ -5,6 +5,7 @@ description: 傍晚沿着河堤散步，花瓣一片片落进水里。回程的�
 category: 日常
 tags: [散步, 春日]
 cover: ../../assets/sakura.webp
+bannerPosition: [47, 40]
 alt: 星月下的樱树和秋千
 comments:
   - 读到最后才发现，秋千上的小客人是一只猫。

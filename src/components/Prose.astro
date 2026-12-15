@@ -6,27 +6,33 @@ import Lightbox from './Lightbox.astro';
   <slot />
 </div>
 <Lightbox />
+<template id="copy-code">
+  <button type="button">
+    <svg
+      width="18"
+      height="18"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.5"
+      aria-hidden="true"
+    >
+      <rect x="7" y="7" width="10" height="11" rx="1.5" />
+      <path d="M4.5 13H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 2h7a1.5 1.5 0 0 1 1.5 1.5V5" />
+    </svg>
+    <span aria-live="polite">复制代码</span>
+  </button>
+</template>
 <script>
-  document.querySelectorAll('.prose pre').forEach((pre) => {
-    const code = pre.querySelector('code');
+  import { bindCopy } from '@/lib/clipboard';
+
+  const template = document.querySelector<HTMLTemplateElement>('#copy-code')!;
+  document.querySelectorAll('.prose .code-header').forEach((header) => {
+    const code = header.nextElementSibling?.querySelector('code');
     if (!code) return;
-    const copy = document.createElement('button');
-    copy.textContent = '复制代码';
-    const wrapper = document.createElement('div');
-    wrapper.className = 'code';
-    pre.replaceWith(wrapper);
-    wrapper.append(copy, pre);
-    copy.addEventListener('click', async () => {
-      try {
-        await navigator.clipboard.writeText(code.innerText);
-        copy.textContent = '已复制';
-      } catch {
-        copy.textContent = '请手动复制';
-      }
-      setTimeout(() => {
-        copy.textContent = '复制代码';
-      }, 1800);
-    });
+    const copy = document.importNode(template.content.querySelector('button')!, true);
+    header.append(copy);
+    bindCopy(copy, () => code.innerText, '请手动复制');
   });
 </script>
 <style>
@@ -42,19 +48,19 @@ import Lightbox from './Lightbox.astro';
   .prose :global(:is(p, ul, ol, pre, table, blockquote)) {
     margin: 0 0 18px;
   }
-  .prose :global(h2) {
-    font-size: 21px;
+  .prose :global(:is(h2, h3)) {
     color: var(--title);
-    margin: 36px 0 18px;
+    font-weight: 650;
+    line-height: 1.45;
+    text-wrap: balance;
   }
-  .prose :global(h2::before) {
-    content: '#';
-    color: var(--accent);
-    margin-right: 0.5em;
+  .prose :global(h2) {
+    font-size: clamp(max(24px, 1.5rem), 2.1vw, max(29px, 1.75rem));
+    margin: clamp(36px, 5vw, 54px) 0 16px;
   }
   .prose :global(h3) {
-    margin: 24px 0 12px;
-    color: var(--title);
+    font-size: max(21px, 1.25rem);
+    margin: 32px 0 12px;
   }
   /* The page or cover already provides the opening space. */
   .prose > :global(:is(h2, h3):first-child),
@@ -69,9 +75,18 @@ import Lightbox from './Lightbox.astro';
     color: var(--secondary);
   }
   .prose :global(img) {
-    margin: 25px auto;
+    margin: 30px auto;
     cursor: zoom-in;
     border-radius: var(--radius-small);
+    box-shadow: var(--shadow);
+    transition: box-shadow var(--motion-dialog) ease;
+  }
+  .prose :global(a:has(> img:only-child)) {
+    display: block;
+    border: none;
+  }
+  .prose :global(a:is(:hover, :focus-visible) > img) {
+    box-shadow: var(--shadow-lifted);
   }
   .prose :global(blockquote) {
     padding: 40px 60px 20px;
@@ -103,20 +118,63 @@ import Lightbox from './Lightbox.astro';
     bottom: 0;
   }
   .prose :global(pre) {
-    padding: 30px 20px 20px;
+    padding: 16px clamp(12px, 3vw, 20px) 20px;
     border-radius: var(--radius-card);
     font-size: max(1rem, 16px);
     line-height: 1.65;
+    overflow-x: auto;
+    background: var(--shiki-light-bg, var(--surface));
+  }
+  .prose :global(.astro-code),
+  .prose :global(.astro-code span) {
+    color: var(--shiki-light);
+  }
+  :global([data-paper='night']) .prose :global(pre) {
+    background: var(--shiki-dark-bg, var(--surface));
+  }
+  :global([data-paper='night']) .prose :global(.astro-code),
+  :global([data-paper='night']) .prose :global(.astro-code span) {
+    color: var(--shiki-dark);
   }
   .prose :global(.code) {
-    position: relative;
+    margin: 26px 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow);
   }
-  .prose :global(.code button) {
-    position: absolute;
-    top: 6px;
-    right: 12px;
-    color: #ccc;
+  .prose :global(.code pre) {
+    border-radius: 0 0 var(--radius-card) var(--radius-card);
+    margin: 0;
+  }
+  .prose :global(.code-header) {
+    min-height: 49px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 10px;
+    flex-wrap: wrap;
+    padding: 2px clamp(12px, 3vw, 20px);
+    border-radius: var(--radius-card) var(--radius-card) 0 0;
+    border-bottom: 1px solid var(--line);
+    background: linear-gradient(105deg, var(--veil-lagoon), transparent 74%), var(--surface);
     font-size: max(1rem, 16px);
+    font-weight: 550;
+    line-height: 1.5;
+    color: var(--title);
+  }
+  .prose :global(.code-header) button {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    margin-left: auto;
+    min-height: 44px;
+    color: var(--secondary);
+  }
+  .prose :global(.code-header) svg {
+    transition: transform var(--motion-touch) var(--ease-spring);
+  }
+  .prose :global(.code-header) button:is(:hover, :focus-visible) svg {
+    transform: translateY(-2px) rotate(-8deg);
   }
   .prose :global(:not(pre) > code) {
     background: var(--soft);

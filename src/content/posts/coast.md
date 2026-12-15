@@ -5,6 +5,7 @@ description: 午后两点，穿过长长的隧道，窗外忽然亮了起来。�
 category: 旅行
 tags: [散步, 海边]
 cover: ../../assets/harbor.webp
+bannerPosition: [18, 87]
 alt: 海湾上空的白云与电线杆
 format: image
 ---

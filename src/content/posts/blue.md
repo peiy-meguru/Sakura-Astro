@@ -5,6 +5,7 @@ description: 从晴空到夜幕，一本用来练习配色的小册子。
 category: 创作
 tags: [绘画, 海边]
 cover: ../../assets/harbor.webp
+bannerPosition: [70, 8]
 alt: 夏日海湾的云层
 format: image
 ---

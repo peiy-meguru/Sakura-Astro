@@ -4,7 +4,7 @@
 
 ![海湾上空的云层与右侧左对齐的站名](docs/images/home.jpg)
 
-[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
+[文章列表](docs/images/feed.jpg) · [文章阅读](docs/images/article.jpg) · [手机目录](docs/images/contents.jpg) · [手机首页](docs/images/mobile.jpg) · [手机列表](docs/images/phone.jpg) · [Astro 7 架构与开发指南](docs/astro-7.md) · [设计方向与动效方案](docs/design-direction.md) · [视觉验收](docs/visual-review.md)
 
 ## 快速开始
 
@@ -53,6 +53,7 @@ description: 在雨停后等一班电车。
 category: 旅行
 tags: [海边, 散步]
 cover: ../../assets/harbor.webp
+bannerPosition: [18, 87]
 alt: 海边车站上方的云层
 format: post
 ---
@@ -61,6 +62,8 @@ format: post
 ```
 
 - `format` 支持普通文章 `post`、带横幅的 `image` 和短札 `status`。`comments` 可选，填写用于展示的字符串数组。
+- 可选的 `bannerPosition` 控制文章横幅的取景。第一个数表示横向位置，第二个表示纵向位置，范围均为 0–100。`[18, 87]` 取景偏左下，`[70, 8]` 偏右上。列表图和正文插图保持原样。
+- 有两个及以上章节标题时自动生成目录。宽屏目录跟随阅读位置，窄屏可以从文章日期旁打开目录。关闭脚本后仍能使用正文前的章节链接。
 - `draft: true` 将文章排除在发布列表、正文路由和搜索之外。存入公开仓库的草稿和资源仍可被读取。
 - 分类和标签可包含文字、数字、下划线和连字符。归档及分类页在构建时自动生成。调整示例内容后检查推荐链接中引用的示例路径。
 - 独立页面放在 `src/content/pages/`，需要 `title` 和 `description`。文件名应避开已有路由。字段定义见 [内容模型](src/content.config.ts)。
@@ -70,6 +73,7 @@ format: post
 全站默认使用本地 Noto Sans SC 和 Noto Sans JP。西文也优先使用这两款可变字体，缺失时回退到 Arial。桌面右下角和手机顶部的主题按钮都能切换字体，选择会保存在当前浏览器中。衬线模式下，中日文使用 Noto Serif SC 和 Noto Serif JP，西文优先使用 Georgia。全站普通文字和控件不小于 16 CSS px，衬线模式的中文正文至少为 17px，字重 500，并略微提高文字对比度。字体随依赖安装，生成的站点按需加载本地文件，加载失败时回退到系统字体。[字体许可](public/fonts/OFL.txt) 随站点一起发布。
 
 - 写日文时用 `<span lang="ja">桜の季節</span>` 标明语言，日文汉字也会使用日本字形。站名按语言分段配置在 `src/site.ts` 的 `nameParts` 中。中日混排示例见 [关于页](src/content/pages/about.md)。
+- Markdown 围栏代码块在构建时高亮。代码区可独立横向滚动，配色随夜间纸张切换。Windows 上优先使用系统等宽字体 Cascadia Mono 或 Consolas。
 - 数学符号可写为 `<span class="math">∑</span>`。带分数、根号或上下标的公式使用原生 MathML，独立公式加 `display="block"`，见[星光手记](src/content/posts/starlight.md)。公式使用 STIX Two Math，切换阅读字体时保持不变。
 
 ## 代码组织

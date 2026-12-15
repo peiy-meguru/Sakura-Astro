@@ -13,6 +13,7 @@ export interface Post {
   category: string;
   tags: string[];
   cover: PostCover;
+  bannerPosition?: [number, number];
   alt: string;
   format: PostFormat;
   comments: string[];

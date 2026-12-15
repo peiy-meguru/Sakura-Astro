@@ -5,6 +5,7 @@ description: 等到屋顶的最后一盏灯熄灭，山脊上才出现了第一�
 category: 旅行
 tags: [片刻, 夜空]
 cover: ../../assets/comet.webp
+bannerPosition: [42, 76]
 alt: 掠过山脊的流星雨
 ---
 

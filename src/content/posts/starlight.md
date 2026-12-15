@@ -5,6 +5,7 @@ description: 把星星的坐标写进画布。给每一颗星星留一点亮度�
 category: 创作
 tags: [绘画, 代码]
 cover: ../../assets/comet.webp
+bannerPosition: [65, 20]
 alt: 流星掠过紫色山谷
 ---
 

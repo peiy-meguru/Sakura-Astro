@@ -7,8 +7,21 @@ import type { PostRepository } from './repository';
 type AstroPost = CollectionEntry<'posts'>;
 
 function toPost(entry: AstroPost): Post {
-  const { title, description, date, category, tags, cover, alt, format, comments } = entry.data;
-  return { id: entry.id, title, description, date, category, tags, cover, alt, format, comments };
+  const { title, description, date, category, tags, cover, bannerPosition, alt, format, comments } =
+    entry.data;
+  return {
+    id: entry.id,
+    title,
+    description,
+    date,
+    category,
+    tags,
+    cover,
+    bannerPosition,
+    alt,
+    format,
+    comments,
+  };
 }
 
 async function publishedEntries() {

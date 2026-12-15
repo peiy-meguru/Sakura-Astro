@@ -1,0 +1,274 @@
+---
+import type { PostHeading } from '@/lib/posts';
+interface Props {
+  headings: PostHeading[];
+}
+const { headings } = Astro.props;
+---
+
+<aside>
+  <nav id="article-contents" aria-label="文章目录">
+    <div class="head">
+      文章目录
+      <button
+        type="button"
+        aria-label="关闭目录"
+        popovertarget="article-contents"
+        popovertargetaction="hide"
+      >
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.6"
+          aria-hidden="true"
+        >
+          <path d="M4 4L16 16M16 4L4 16" />
+        </svg>
+      </button>
+    </div>
+    <div class="chapters">
+      {headings.map(({ depth, slug, text }) => (
+        <a class:list={{ nested: depth > 2 }} href={`#${slug}`}>
+          {text}
+        </a>
+      ))}
+    </div>
+  </nav>
+</aside>
+<script>
+  const contents = document.querySelector<HTMLElement>('#article-contents');
+  if (contents) {
+    const nav = contents;
+    const trigger = document.querySelector<HTMLButtonElement>(
+      '.banner [popovertarget="article-contents"]',
+    );
+    const chapters = nav.querySelector<HTMLElement>('.chapters')!;
+    const entries = Array.from(chapters.querySelectorAll('a')).flatMap((link) => {
+      const heading = document.getElementById(link.getAttribute('href')!.slice(1));
+      return heading ? [{ link, heading, top: 0 }] : [];
+    });
+    const compact = matchMedia('(max-width: 1180px)');
+    let active: HTMLAnchorElement | undefined;
+    let frame = 0;
+    let inset = 0;
+    let measure = true;
+    let anchored: (typeof entries)[number] | undefined;
+
+    function positionMarker() {
+      if (!active || !nav.clientHeight) return;
+      const top = active.offsetTop;
+      const height = active.offsetHeight;
+      chapters.style.setProperty('--mark', `${top + height / 2}px`);
+      if (top < chapters.scrollTop || top + height > chapters.scrollTop + chapters.clientHeight)
+        chapters.scrollTop = top - (chapters.clientHeight - height) / 2;
+    }
+
+    function update() {
+      frame = 0;
+      if (measure) {
+        measure = false;
+        inset = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        for (const entry of entries)
+          entry.top = entry.heading.getBoundingClientRect().top + scrollY;
+        // Reflow above a settled fragment should not move the reader to another chapter.
+        if (anchored?.heading.matches(':target') && Math.abs(anchored.top - scrollY - inset) > 1)
+          anchored.heading.scrollIntoView({ behavior: 'instant' });
+      }
+      const line = scrollY + Math.max(inset + 12, Math.min(168, innerHeight / 5));
+      let current = entries.findLast((entry) => entry.top <= line) ?? entries.at(0);
+      // Several fragments can land at the same scroll limit on a tall screen.
+      if (scrollY + innerHeight >= document.documentElement.scrollHeight - 1) {
+        const target = document.querySelector('.prose :target');
+        const selected = entries.find(
+          (entry) => entry.heading === target && entry.top >= scrollY + inset - 1,
+        );
+        current = selected ?? (scrollY > 0 ? entries.at(-1) : current);
+      }
+      anchored =
+        current &&
+        current.heading.matches(':target') &&
+        Math.abs(current.top - scrollY - inset) <= 1
+          ? current
+          : undefined;
+      if (!current || active === current.link) return;
+      active?.removeAttribute('aria-current');
+      active = current.link;
+      active.setAttribute('aria-current', 'location');
+      positionMarker();
+    }
+    function schedule() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    function remeasure() {
+      measure = true;
+      schedule();
+    }
+    function place() {
+      if (compact.matches && trigger && 'popover' in nav) nav.popover = 'auto';
+      else nav.removeAttribute('popover');
+      remeasure();
+    }
+    trigger?.addEventListener('click', () => trigger.focus({ preventScroll: true }));
+    nav.addEventListener('click', (event) => {
+      if (!nav.popover) return;
+      const target = event.target as Element;
+      if (target.closest('button')) trigger?.focus({ preventScroll: true });
+      if (target.closest('a')) nav.hidePopover();
+    });
+    compact.addEventListener('change', place);
+    place();
+    window.addEventListener('scroll', schedule, { passive: true });
+    window.addEventListener('hashchange', schedule);
+    window.addEventListener('pageshow', remeasure);
+    window.addEventListener('resize', remeasure);
+    const resize = new ResizeObserver(() => {
+      remeasure();
+      positionMarker();
+    });
+    resize.observe(chapters);
+    for (const { link } of entries) resize.observe(link);
+    const banner = document.querySelector('.banner');
+    if (banner) resize.observe(banner);
+    resize.observe(document.querySelector('.prose')!);
+  }
+</script>
+<style>
+  aside {
+    position: sticky;
+    top: 108px;
+    height: 0;
+  }
+  nav {
+    position: absolute;
+    right: calc(100% + 30px);
+    width: min(190px, calc(50vw - 440px));
+    font-size: max(1rem, 16px);
+    line-height: 1.55;
+    color: var(--muted);
+  }
+  .head {
+    display: none;
+  }
+  .chapters {
+    position: relative;
+    max-height: min(65dvh, 100dvh - 128px);
+    overflow: auto;
+    overscroll-behavior: contain;
+    background: linear-gradient(var(--line), var(--line)) right / 1px 100% no-repeat;
+  }
+  .chapters::after {
+    content: '';
+    position: absolute;
+    top: -12px;
+    right: 0;
+    width: 3px;
+    height: 24px;
+    background: var(--accent);
+    transform: translateY(var(--mark, -24px));
+    transition: transform var(--motion-dialog) var(--ease-arrive);
+  }
+  a {
+    display: block;
+    padding: 8px 16px 8px 2px;
+    overflow-wrap: anywhere;
+    outline-offset: -2px;
+  }
+  .nested {
+    margin-left: 1em;
+  }
+  a[aria-current] {
+    color: var(--accent);
+    font-weight: 600;
+  }
+  @media (max-width: 1180px) {
+    aside {
+      position: static;
+      height: auto;
+    }
+    nav {
+      position: static;
+      width: auto;
+      margin-bottom: 32px;
+    }
+    /* Let light dismiss consume the click before a link or photo underneath can open. */
+    aside:has(nav:popover-open)::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      z-index: 20;
+    }
+    nav[popover] {
+      position: fixed;
+      inset: auto 0 max(16px, env(safe-area-inset-bottom)) 0;
+      margin: 0 auto;
+      width: min(440px, 92%);
+      opacity: 0;
+      pointer-events: none;
+      transform: translateY(48px);
+      transition:
+        opacity 380ms ease,
+        transform 420ms ease,
+        overlay 420ms allow-discrete,
+        display 420ms allow-discrete;
+      padding: 12px 20px 20px;
+      border: none;
+      border-radius: var(--radius-card);
+      background: var(--paper) var(--pattern) 0 0 / var(--pattern-size);
+      box-shadow: var(--shadow-lifted);
+      text-align: left;
+    }
+    nav[popover]:popover-open {
+      opacity: 1;
+      pointer-events: auto;
+      transform: none;
+      transition:
+        opacity 460ms ease,
+        transform var(--motion-dialog) var(--ease-arrive);
+    }
+    nav::backdrop {
+      opacity: 0;
+      pointer-events: none;
+      background: linear-gradient(#10263822, #0d253c75);
+      transition:
+        opacity 420ms ease,
+        overlay 420ms allow-discrete,
+        display 420ms allow-discrete;
+    }
+    nav:popover-open::backdrop {
+      opacity: 1;
+    }
+    @starting-style {
+      nav[popover]:popover-open {
+        opacity: 0;
+        transform: translateY(48px);
+      }
+      nav:popover-open::backdrop {
+        opacity: 0;
+      }
+    }
+    nav[popover] .chapters {
+      max-height: min(65dvh, 100dvh - 114px - max(16px, env(safe-area-inset-bottom)));
+    }
+    nav[popover] .head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 6px;
+      font-weight: 650;
+      color: var(--title);
+    }
+    button {
+      display: grid;
+      place-items: center;
+      width: 44px;
+      height: 44px;
+      margin-right: -10px;
+    }
+    a {
+      padding-block: 11px;
+    }
+  }
+</style>

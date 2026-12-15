@@ -2,29 +2,48 @@
 import { site } from '@/site';
 import { formatPostDate, postTransitionName } from '@/lib/posts';
 import PostImage from './PostImage.astro';
-import type { PostCover } from '@/lib/content/models';
+import type { Post, PostCover } from '@/lib/content/models';
 interface Props {
   title: string;
   cover?: PostCover;
+  position?: Post['bannerPosition'];
   postId?: string;
   date?: string;
   category?: string;
   alt?: string;
 }
-const { title, cover = site.defaultCover, postId, date, category, alt = '' } = Astro.props;
+const {
+  title,
+  cover = site.defaultCover,
+  postId,
+  date,
+  category,
+  position,
+  alt = '',
+} = Astro.props;
 const coverTransition = postId && postTransitionName(postId, 'cover');
 const titleTransition = postId && postTransitionName(postId, 'title');
 ---
 
 <header class="banner" data-post={postId && Astro.url.pathname}>
-  <div class="backdrop" style={coverTransition && `--view-transition-name:${coverTransition}`}>
+  <div
+    class="backdrop"
+    style={{
+      '--view-transition-name': coverTransition,
+      '--banner-x': position && position[0] + '%',
+      '--banner-y': position && position[1] + '%',
+    }}
+  >
     <PostImage src={cover} alt={alt} width={1920} height={1200} priority />
     <span class="shade" aria-hidden="true"></span>
   </div>
   <div class="heading">
     {category && <p class="category">{category}</p>}
     <h1 style={titleTransition && `--view-transition-name:${titleTransition}`}>{title}</h1>
-    {date && <time datetime={date}>{formatPostDate(date)}</time>}
+    <div class="byline">
+      {date && <time datetime={date}>{formatPostDate(date)}</time>}
+      <slot />
+    </div>
   </div>
 </header>
 <style>
@@ -53,9 +72,9 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     background:
       radial-gradient(
         ellipse 69% 98% at 19% 70%,
-        #123550cc 0%,
-        #0d3a57a8 40%,
-        #1d577544 72%,
+        #123550d1 0%,
+        #0d3a57b0 40%,
+        #1d57754a 72%,
         transparent 92%
       ),
       linear-gradient(transparent 80%, #1e587033),
@@ -67,8 +86,8 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     width: 100%;
     height: 100%;
     object-fit: cover;
-    --crop-x: 48%;
-    --crop-y: 53%;
+    --crop-x: var(--banner-x, 48%);
+    --crop-y: var(--banner-y, 53%);
     object-position: var(--crop-x) var(--crop-y);
   }
   .heading {
@@ -81,7 +100,7 @@ const titleTransition = postId && postTransitionName(postId, 'title');
   .category {
     color: #fff9fa;
     font: 500 max(1rem, 16px)/1.5 var(--sans);
-    letter-spacing: 0.19em;
+    letter-spacing: 0.1em;
     margin-bottom: 16px;
     display: flex;
     align-items: center;
@@ -89,15 +108,15 @@ const titleTransition = postId && postTransitionName(postId, 'title');
   }
   .category::before {
     content: '';
-    width: 38px;
-    height: 1px;
+    width: 32px;
+    height: 2px;
     background: currentColor;
   }
   h1 {
     width: fit-content;
     view-transition-class: post-title;
-    font: 620 clamp(34px, 4.4vw, 68px)/1.35 var(--font);
-    letter-spacing: 0.04em;
+    font: 650 clamp(34px, 4.4vw, 68px)/1.32 var(--font);
+    letter-spacing: 0.005em;
     text-align: left;
     max-width: 100%;
     text-wrap: balance;
@@ -107,9 +126,15 @@ const titleTransition = postId && postTransitionName(postId, 'title');
     -webkit-box-orient: vertical;
     overflow: hidden;
   }
-  time {
-    display: block;
+  .byline {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 6px 20px;
+    width: fit-content;
     margin-top: 18px;
+  }
+  time {
     font: 500 max(1rem, 16px)/1.6 var(--sans);
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.035em;
@@ -130,7 +155,7 @@ const titleTransition = postId && postTransitionName(postId, 'title');
       font-size: max(1rem, 16px);
       margin-bottom: 12px;
     }
-    time {
+    .byline {
       margin-top: 10px;
     }
     .shade {
@@ -141,8 +166,8 @@ const titleTransition = postId && postTransitionName(postId, 'title');
         linear-gradient(122deg, transparent 45%, var(--veil-photo-rose) 83%, transparent);
     }
     .backdrop :global(img) {
-      --crop-x: 28%;
-      --crop-y: 50%;
+      --crop-x: var(--banner-x, 28%);
+      --crop-y: var(--banner-y, 50%);
     }
   }
 </style>
