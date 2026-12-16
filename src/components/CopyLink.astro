@@ -1,0 +1,15 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div data-requires-js>
+  <button class="lift" id="share">
+    <Icon name="share-alt" /> <span aria-live="polite">复制链接</span>
+  </button>
+</div>
+<script>
+  import { bindCopy } from '@/lib/clipboard';
+
+  const share = document.querySelector<HTMLButtonElement>('#share');
+  if (share) bindCopy(share, () => location.origin + location.pathname, '请复制地址栏链接');
+</script>

@@ -2,6 +2,7 @@
 import Coast from '@/components/Coast.astro';
 import Site from '@/layouts/Site.astro';
 import Icon from '@/components/Icon.astro';
+import { features } from '@/config/features';
 ---
 
 <Site standalone title="找不到页面">
@@ -24,19 +25,27 @@ import Icon from '@/components/Icon.astro';
     </div>
     <p>找不到这个页面</p>
     <nav>
-      <a class="pill lift" id="back" href="/archive/">
-        浏览归档
+      <a class="pill lift" id="back" href={features.pages.archive ? '/archive/' : '/'}>
+        浏览文章
       </a>
       <a class="pill primary lift" href="/">
         返回首页
       </a>
     </nav>
-    <form role="search" action="/search/">
-      <input aria-label="站内搜索" type="search" name="q" placeholder="试试搜索其他文章" required />
-      <button aria-label="搜索">
-        <Icon name="search" />
-      </button>
-    </form>
+    {features.pages.search && (
+      <form role="search" action="/search/">
+        <input
+          aria-label="站内搜索"
+          type="search"
+          name="q"
+          placeholder="试试搜索其他文章"
+          required
+        />
+        <button aria-label="搜索">
+          <Icon name="search" />
+        </button>
+      </form>
+    )}
   </div>
 </Site>
 <script>

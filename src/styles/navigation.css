@@ -3,33 +3,106 @@
 [data-sharing] :is(h1, h2, h3, .title) {
   view-transition-name: var(--view-transition-name);
 }
+/* Keep the viewport scrollable throughout capture. WebKit can lose the page
+   if a font change first creates a scrollbar while snapshots are active. */
+:root:active-view-transition body:not(:has(dialog[open])) {
+  overflow-y: scroll;
+}
+/* Do not carry a hovered submenu into the outgoing page image. */
+:root:active-view-transition:not(:active-view-transition-type(entering)) .mast .submenu {
+  visibility: hidden;
+  transition: none;
+}
+/* Keep the outgoing viewport intact. On arrival capture only the page content
+   and mast artwork, leaving the real links available for the next click. */
+:root:active-view-transition-type(entering) {
+  view-transition-name: none;
+}
+:root:active-view-transition-type(entering) main {
+  view-transition-name: page;
+}
+:root:active-view-transition-type(entering) footer {
+  view-transition-name: credits;
+}
+.back-top {
+  view-transition-name: back-top;
+}
+#tools {
+  view-transition-name: reading-tools;
+}
 ::view-transition {
+  pointer-events: none;
   background-color: var(--paper);
+  --travel: 42px;
+  --ease-photo: cubic-bezier(0.3, 0.05, 0.24, 1.14);
+}
+@supports (animation-timing-function: linear(0, 1)) {
+  ::view-transition {
+    --ease-photo: linear(
+      0,
+      0.055,
+      0.183,
+      0.344,
+      0.502,
+      0.65,
+      0.77,
+      0.87,
+      0.94,
+      0.99,
+      1.018,
+      1.032,
+      1.035,
+      1.031,
+      1.023,
+      1.015,
+      1.008,
+      1.003,
+      1
+    );
+  }
+}
+:root:active-view-transition-type(post)::view-transition {
+  --travel: 118px;
+  --motion-page: 560ms;
+  --motion-photo: 600ms;
+  --page-fade: article-in;
+}
+/* Bound live snapshots so WebKit paints text and images over the outgoing
+   page. Leave room for accents, shadows and the edge of the mast. */
+::view-transition-new(*) {
+  overflow: clip;
+  overflow-clip-margin: 32px;
 }
 ::view-transition-group(*) {
+  --distance: var(--travel);
   animation-duration: var(--motion-page);
 }
-::view-transition-group(site-mast) {
-  animation-duration: 780ms;
+::view-transition-group(mast-surface),
+::view-transition-group(back-top),
+::view-transition-group(reading-tools),
+::view-transition-group(*.mast-label) {
+  animation-duration: min(780ms, var(--motion-page));
   z-index: 3;
 }
-::view-transition-group(nav-underline) {
+::view-transition-group(*.mast-label) {
   z-index: 4;
-  animation-duration: 920ms;
+}
+::view-transition-group(nav-underline) {
+  z-index: 5;
+  animation-duration: min(920ms, var(--motion-page));
   animation-timing-function: var(--ease-nav);
 }
-::view-transition-group(root) {
-  --distance: 42px;
-}
-:root:active-view-transition-type(back)::view-transition-group(root) {
-  --distance: -42px;
+:root:active-view-transition-type(back)::view-transition-group(*) {
+  --distance: calc(-1 * var(--travel));
 }
 ::view-transition-old(root) {
   animation: page-out var(--motion-page) both;
 }
-::view-transition-new(root) {
+::view-transition-new(root),
+::view-transition-new(page),
+::view-transition-new(credits) {
   animation:
-    page-in var(--motion-page) both,
+    var(--page-fade, page-in) var(--motion-page) both,
     page-arrive var(--motion-page) var(--ease-arrive) both;
 }
 @keyframes page-out {
@@ -52,6 +125,16 @@
     opacity: 1;
   }
 }
+@keyframes article-in {
+  0%,
+  10% {
+    opacity: 0;
+  }
+  65%,
+  100% {
+    opacity: 1;
+  }
+}
 @keyframes page-arrive {
   from {
     transform: translateY(var(--distance));
@@ -64,7 +147,7 @@
 ::view-transition-group(*.post-title) {
   z-index: 1;
   animation-duration: var(--motion-photo);
-  animation-timing-function: var(--ease-expand);
+  animation-timing-function: var(--ease-photo);
 }
 ::view-transition-group(*.post-title) {
   z-index: 2;
@@ -79,6 +162,7 @@
   width: 100%;
   object-fit: cover;
   overflow: clip;
+  overflow-clip-margin: 0;
 }
 /* Preserve the entire artwork inside a moving crop. The card and banner
    each keep their own focal point while the frame changes shape. */
@@ -105,14 +189,11 @@
   [data-sharing] .backdrop > img[data-art] + .shade {
     view-transition-name: post-shade;
   }
-  ::view-transition-group-children(*.post-cover) {
-    overflow: clip;
-  }
+  /* The nested cover group follows these timings in Site.astro. */
   ::view-transition-group(post-art),
-  ::view-transition-group(post-shade),
-  ::view-transition-group-children(*.post-cover) {
+  ::view-transition-group(post-shade) {
     animation-duration: var(--motion-photo);
-    animation-timing-function: var(--ease-expand);
+    animation-timing-function: var(--ease-photo);
   }
   ::view-transition-group(post-shade) {
     z-index: 1;
@@ -131,21 +212,21 @@
 /* The snapshots have different ink on paper and on the cover. Swap ink as they cross. */
 ::view-transition-image-pair(*.post-title) {
   isolation: isolate;
-  animation: title-shadow 880ms ease both;
+  animation: title-shadow 560ms ease both;
 }
 ::view-transition-old(*.post-title),
 ::view-transition-new(*.post-title) {
   height: 100%;
   width: 100%;
   mix-blend-mode: plus-lighter;
-  animation: title-ink 280ms 100ms ease-in-out both;
+  animation: title-ink 180ms 60ms ease-in-out both;
 }
 ::view-transition-old(*.post-title) {
   animation-direction: reverse;
 }
 :root:not(:has(.banner[data-sharing]))::view-transition-old(*.post-title),
 :root:not(:has(.banner[data-sharing]))::view-transition-new(*.post-title) {
-  animation-delay: 150ms;
+  animation-delay: 95ms;
 }
 @keyframes title-ink {
   from {
@@ -168,15 +249,15 @@ li:has(> [data-sharing]) > time {
 }
 ::view-transition-old(post-source-summary),
 ::view-transition-old(post-source-note) {
-  animation: page-out 480ms ease both;
-  --distance: 12px;
+  animation: page-out 240ms ease both;
+  --distance: 26px;
 }
 ::view-transition-new(post-source-summary),
 ::view-transition-new(post-source-note) {
   animation:
-    page-in 660ms 520ms both,
-    page-arrive 620ms 590ms var(--ease-arrive) both;
-  --distance: -10px;
+    page-in 320ms 140ms both,
+    page-arrive 340ms 140ms var(--ease-arrive) both;
+  --distance: -22px;
 }
 
 /* Keep the lead-in and the date above the expanding image. */
@@ -194,13 +275,13 @@ li:has(> [data-sharing]) > time {
 }
 ::view-transition-new(*.post-meta) {
   animation:
-    page-in 750ms 430ms both,
-    page-arrive 790ms 360ms var(--ease-arrive) both;
-  --distance: 22px;
+    page-in 350ms 120ms both,
+    page-arrive 380ms 110ms var(--ease-arrive) both;
+  --distance: 58px;
 }
 ::view-transition-old(*.post-meta) {
-  animation: page-out 490ms ease-in both;
-  --distance: 20px;
+  animation: page-out 250ms ease-in both;
+  --distance: 42px;
 }
 @keyframes title-shadow {
   0%,

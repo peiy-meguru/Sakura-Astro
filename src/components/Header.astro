@@ -2,38 +2,47 @@
 import { menu, site } from '@/site';
 import Icon from './Icon.astro';
 import Blossom from './Blossom.astro';
+import { features } from '@/config/features';
 interface Props {
   home: boolean;
 }
-const extras = [
-  { label: '风景集', url: '/gallery/', icon: 'picture-o' },
-  { label: '留言板', url: '/guestbook/', icon: 'comments-o' },
-];
+const extras = features.pages.about
+  ? [
+      ...(features.pages.gallery ? [{ label: '风景集', url: '/gallery/', icon: 'picture-o' }] : []),
+      ...(features.pages.guestbook
+        ? [{ label: '留言板', url: '/guestbook/', icon: 'comments-o' }]
+        : []),
+    ]
+  : [];
+const archiveFallback = features.pages.archive ? '/archive/' : '/';
 const path = Astro.url.pathname;
 const section = extras.some(({ url }) => path === url)
   ? '/about/'
   : /^\/(posts|category|tag)\//.test(path)
-    ? '/archive/'
+    ? archiveFallback
     : /^\/\d+\/$/.test(path)
       ? '/'
       : path;
 ---
 
-<header style="view-transition-name:site-mast" class:list={['mast', { home: Astro.props.home }]}>
+<header class:list={['mast', { home: Astro.props.home }]}>
+  <span class="mast-surface" aria-hidden="true"></span>
   <a class="brand" href="/">
-    <Blossom />
-    {site.nameParts.map(({ lang, text }) => (
-      <span lang={lang}>{text}</span>
-    ))}
+    <span class="brand-label">
+      <Blossom />
+      {site.nameParts.map(({ lang, text }) => (
+        <span lang={lang}>{text}</span>
+      ))}
+    </span>
   </a>
   <nav aria-label="主导航">
-    {menu.map((item) => (
+    {menu.map((item, index) => (
       <div class="group" data-current={section === item.url ? '' : undefined}>
         <a href={item.url} aria-current={path === item.url ? 'page' : undefined}>
-          {item.label}
+          <span style={{ viewTransitionName: `mast-link-${index}` }}>{item.label}</span>
         </a>
         {section === item.url && <span class="marker" aria-hidden="true"></span>}
-        {item.url === '/about/' && (
+        {item.url === '/about/' && extras.length > 0 && (
           <div class="submenu">
             {extras.map((x) => (
               <a href={x.url} aria-current={path === x.url ? 'page' : undefined}>
@@ -44,25 +53,27 @@ const section = extras.some(({ url }) => path === url)
         )}
       </div>
     ))}
-    <a class="search-link" href="/search/" aria-label="搜索">
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.7"
-        aria-hidden="true"
-      >
-        <circle cx="10.5" cy="10.5" r="7.5" />
-        <path d="m16 16 5 5" />
-      </svg>
-    </a>
+    {features.pages.search && (
+      <a class="search-link" href="/search/" aria-label="搜索">
+        <svg
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.7"
+          aria-hidden="true"
+        >
+          <circle cx="10.5" cy="10.5" r="7.5" />
+          <path d="m16 16 5 5" />
+        </svg>
+      </a>
+    )}
     {!menu.some((item) => section === item.url) && (
       <span class="marker" hidden aria-hidden="true"></span>
     )}
   </nav>
-  <a class="menu" href="/archive/" aria-label="浏览归档">
+  <a class="menu" href={archiveFallback} aria-label="浏览文章">
     <span></span>
   </a>
 </header>
@@ -72,9 +83,11 @@ const section = extras.some(({ url }) => path === url)
       <Icon name="times" />
     </button>
   </form>
-  <form action="/search/" role="search">
-    <input type="search" name="q" aria-label="搜索文章" placeholder="搜索手记…" />
-  </form>
+  {features.pages.search && (
+    <form action="/search/" role="search">
+      <input type="search" name="q" aria-label="搜索文章" placeholder="搜索手记…" />
+    </form>
+  )}
   <nav aria-label="移动导航">
     {[...menu, ...extras].map((item, index) => (
       <a
@@ -87,27 +100,29 @@ const section = extras.some(({ url }) => path === url)
     ))}
   </nav>
 </dialog>
-<dialog id="search" aria-label="站内搜索">
-  <form method="dialog">
-    <button aria-label="关闭搜索">
-      <Icon name="times" />
-    </button>
-  </form>
-  <form role="search" action="/search/">
-    <label for="keyword">搜索手记</label>
-    <div>
-      <Icon name="search" />
-      <input
-        autofocus
-        id="keyword"
-        name="q"
-        type="search"
-        placeholder="输入关键词，按回车搜索"
-        required
-      />
-    </div>
-  </form>
-</dialog>
+{features.pages.search && (
+  <dialog id="search" aria-label="站内搜索">
+    <form method="dialog">
+      <button aria-label="关闭搜索">
+        <Icon name="times" />
+      </button>
+    </form>
+    <form role="search" action="/search/">
+      <label for="keyword">搜索手记</label>
+      <div>
+        <Icon name="search" />
+        <input
+          autofocus
+          id="keyword"
+          name="q"
+          type="search"
+          placeholder="输入关键词，按回车搜索"
+          required
+        />
+      </div>
+    </form>
+  </dialog>
+)}
 <script>
   import { underline, springNavigation } from '@/lib/underline';
   const header = document.querySelector<HTMLElement>('.mast')!;
@@ -120,12 +135,30 @@ const section = extras.some(({ url }) => path === url)
     group.addEventListener('pointerenter', () => point(group));
     group.addEventListener('focusin', () => point(group));
   }
+  // Let the submenu paint above the moving page as soon as it opens.
+  const more = nav.querySelector<HTMLElement>('.group:has(.submenu)');
+  const revealOverlay = () => Reflect.get(document, 'activeViewTransition')?.skipTransition();
+  nav.addEventListener('click', (event) => {
+    if (
+      event.button !== 0 ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey ||
+      event.altKey ||
+      !(event.target instanceof Element) ||
+      !event.target.closest('.group > a')
+    )
+      return;
+    revealOverlay();
+  });
+  more?.addEventListener('pointermove', revealOverlay);
+  more?.addEventListener('focusin', revealOverlay);
   nav.addEventListener('pointerleave', restore);
   nav.addEventListener('focusout', (event) => {
     if (!(event.relatedTarget instanceof Element && event.relatedTarget.closest('.group')))
       point(selected);
   });
-  nav.querySelector('.search-link')!.addEventListener('pointerenter', restore);
+  nav.querySelector('.search-link')?.addEventListener('pointerenter', restore);
   if (selected) {
     // WebKit can reveal the page before deferred modules have run.
     if (Reflect.get(document, 'activeViewTransition')) springNavigation();
@@ -162,16 +195,15 @@ const section = extras.some(({ url }) => path === url)
   window.addEventListener('resize', schedule);
   header.addEventListener('focusin', () => header.removeAttribute('data-away'));
   header.addEventListener('pointerenter', () => header.removeAttribute('data-away'));
-  for (const [trigger, id] of [
-    ['.menu', 'drawer'],
-    ['.search-link', 'search'],
-  ]) {
-    const dialog = document.getElementById(id) as HTMLDialogElement;
-    const link = header.querySelector<HTMLAnchorElement>(trigger)!;
+  function bindDialog(trigger: string, id: string) {
+    const dialog = document.getElementById(id) as HTMLDialogElement | null;
+    const link = header.querySelector<HTMLAnchorElement>(trigger);
+    if (!dialog || !link) return;
     link.setAttribute('aria-haspopup', 'dialog');
     link.addEventListener('click', (e) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
       e.preventDefault();
+      revealOverlay();
       link.focus({ preventScroll: true });
       dialog.showModal();
     });
@@ -179,6 +211,8 @@ const section = extras.some(({ url }) => path === url)
       if (e.target === dialog) dialog.close();
     });
   }
+  bindDialog('.menu', 'drawer');
+  if (nav.querySelector('.search-link')) bindDialog('.search-link', 'search');
 </script>
 <style>
   .mast {
@@ -195,24 +229,34 @@ const section = extras.some(({ url }) => path === url)
     padding: 0 var(--gutter);
     z-index: 10;
     color: var(--title);
-    background: var(--paper);
     transition:
       transform var(--motion-dialog) var(--ease-arrive),
       height 360ms var(--ease-arrive),
       color 210ms ease,
-      background-color 210ms ease,
-      box-shadow 280ms ease,
       text-shadow 210ms ease;
+  }
+  .mast-surface {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: -1;
+    background: var(--paper);
+    transition:
+      background-color 210ms ease,
+      box-shadow 280ms ease;
+    view-transition-name: mast-surface;
   }
   .mast[data-away]:not(:focus-within, :has(details[open])) {
     transform: translateY(calc(-100% - 14px));
     pointer-events: none;
   }
-  :global(body:has(main > .page)) .mast:not([data-scrolled]) {
+  :global(body:has(main > .page)) .mast:not([data-scrolled]) .mast-surface {
     background: transparent;
   }
   .mast[data-scrolled] {
     height: var(--mast-compact);
+  }
+  .mast[data-scrolled] .mast-surface {
     background: color-mix(in srgb, var(--paper) 94%, transparent);
     box-shadow:
       0 1px 0 color-mix(in srgb, var(--line) 54%, transparent),
@@ -235,10 +279,10 @@ const section = extras.some(({ url }) => path === url)
       animation-fill-mode: both;
       animation-timeline: scroll(root block) !important;
       animation-range: 0px 120px;
-      transition-property: transform, color, background-color, box-shadow, text-shadow;
+      transition-property: transform, color, text-shadow;
     }
   }
-  .mast[data-scrolled]::before {
+  .mast[data-scrolled] .mast-surface::before {
     content: '';
     position: absolute;
     inset: 0 0 -16px;
@@ -247,9 +291,12 @@ const section = extras.some(({ url }) => path === url)
     backdrop-filter: blur(13px);
     mask-image: linear-gradient(#000 50%, transparent);
   }
-  .brand {
+  .brand-label {
     display: flex;
+    view-transition-name: mast-brand;
     align-items: center;
+  }
+  .brand {
     font-size: max(1.125rem, 20px);
     white-space: nowrap;
     font-weight: 650;
@@ -274,6 +321,19 @@ const section = extras.some(({ url }) => path === url)
     font: 500 max(1rem, 16px)/44px var(--sans);
     letter-spacing: 0.09em;
   }
+  .brand-label,
+  .group > a > span,
+  .menu span,
+  .search-link svg {
+    view-transition-class: mast-label;
+  }
+  .search-link svg {
+    view-transition-name: mast-search;
+  }
+  .menu span {
+    view-transition-name: mast-menu;
+  }
+  .group > a > span,
   .mast nav a {
     display: block;
   }
@@ -346,14 +406,16 @@ const section = extras.some(({ url }) => path === url)
     .mast.home:not([data-reading]) {
       --brand-tint: var(--scene-flower);
       color: var(--scene-ink);
-      background: transparent;
       text-shadow: var(--scene-shadow);
+    }
+    .mast.home:not([data-reading]) .mast-surface {
+      background: transparent;
       box-shadow: none;
     }
     .mast.home:not([data-reading]) :is(.brand, .group > a, .search-link, .menu):hover {
       color: var(--scene-hover, #ffcfde);
     }
-    .mast.home:not([data-reading])::before {
+    .mast.home:not([data-reading]) .mast-surface::before {
       background: linear-gradient(var(--scene-edge), transparent);
       backdrop-filter: blur(6px);
     }
@@ -445,7 +507,7 @@ const section = extras.some(({ url }) => path === url)
     }
   }
   @media (max-width: 860px) {
-    :global(body:has(main > .page)) .mast:not([data-scrolled]) {
+    :global(body:has(main > .page)) .mast:not([data-scrolled]) .mast-surface {
       background: transparent;
     }
     .mast[data-scrolled] {

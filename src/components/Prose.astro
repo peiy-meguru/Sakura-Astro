@@ -1,40 +1,14 @@
 ---
 import Lightbox from './Lightbox.astro';
+import CodeCopy from './CodeCopy.astro';
+import { features } from '@/config/features';
 ---
 
-<div class="prose zoomable">
+<div class:list={['prose', { zoomable: features.article.imageViewer }]}>
   <slot />
 </div>
-<Lightbox />
-<template id="copy-code">
-  <button type="button">
-    <svg
-      width="18"
-      height="18"
-      viewBox="0 0 20 20"
-      fill="none"
-      stroke="currentColor"
-      stroke-width="1.5"
-      aria-hidden="true"
-    >
-      <rect x="7" y="7" width="10" height="11" rx="1.5" />
-      <path d="M4.5 13H4a1.5 1.5 0 0 1-1.5-1.5v-8A1.5 1.5 0 0 1 4 2h7a1.5 1.5 0 0 1 1.5 1.5V5" />
-    </svg>
-    <span aria-live="polite">复制代码</span>
-  </button>
-</template>
-<script>
-  import { bindCopy } from '@/lib/clipboard';
-
-  const template = document.querySelector<HTMLTemplateElement>('#copy-code')!;
-  document.querySelectorAll('.prose .code-header').forEach((header) => {
-    const code = header.nextElementSibling?.querySelector('code');
-    if (!code) return;
-    const copy = document.importNode(template.content.querySelector('button')!, true);
-    header.append(copy);
-    bindCopy(copy, () => code.innerText, '请手动复制');
-  });
-</script>
+{features.article.imageViewer && <Lightbox />}
+{features.article.codeCopy && <CodeCopy />}
 <style>
   .prose {
     font-size: var(--prose-size);
@@ -59,8 +33,45 @@ import Lightbox from './Lightbox.astro';
     margin: clamp(36px, 5vw, 54px) 0 16px;
   }
   .prose :global(h3) {
+    position: relative;
     font-size: max(21px, 1.25rem);
     margin: 32px 0 12px;
+    padding: 0 0 8px 16px;
+    border-bottom: 1px dashed color-mix(in srgb, var(--line) 82%, var(--muted));
+    color: color-mix(in srgb, var(--title) 78%, var(--muted));
+  }
+  .prose :global(:is(h4, h5)) {
+    position: relative;
+    padding-inline-start: 16px;
+    color: var(--title);
+    font-weight: 620;
+    line-height: 1.5;
+  }
+  .prose :global(h4) {
+    font-size: max(19px, 1.125rem);
+    margin: 26px 0 10px;
+  }
+  .prose :global(h5) {
+    font-size: max(18px, 1.0625rem);
+    margin: 22px 0 8px;
+  }
+  .prose :global(h3)::after,
+  .prose :global(h4)::after,
+  .prose :global(h5)::after {
+    position: absolute;
+    inset-inline-start: 0;
+    top: 0.24em;
+    color: var(--coral);
+    font: 650 0.78em/1 var(--mono);
+  }
+  .prose :global(h3)::after {
+    content: '#';
+  }
+  .prose :global(h4)::after {
+    content: '›';
+  }
+  .prose :global(h5)::after {
+    content: '?';
   }
   /* The page or cover already provides the opening space. */
   .prose > :global(:is(h2, h3):first-child),
@@ -69,10 +80,37 @@ import Lightbox from './Lightbox.astro';
   }
   .prose :global(a) {
     color: var(--accent);
-    border-bottom: 1px dashed;
+    text-decoration-line: underline;
+    text-decoration-style: dotted;
+    text-decoration-color: color-mix(in srgb, var(--accent) 42%, transparent);
+    text-underline-offset: 0.18em;
+    transition:
+      color var(--motion-touch) ease,
+      text-decoration-color var(--motion-touch) ease;
   }
   .prose :global(a:hover) {
     color: var(--secondary);
+    text-decoration-color: currentColor;
+  }
+  .prose :global(:is(ul, ol)) {
+    border: 1px dashed color-mix(in srgb, var(--line) 88%, var(--muted));
+    border-radius: var(--radius-small);
+    padding: 10px 14px 10px 38px;
+    margin-inline: 0;
+  }
+  .prose :global(li) {
+    padding-block: 3px;
+  }
+  .prose :global(li::marker) {
+    color: var(--coral);
+  }
+  .prose :global(ul ul),
+  .prose :global(ul ol),
+  .prose :global(ol ul),
+  .prose :global(ol ol) {
+    border: 0;
+    padding: 4px 8px 2px 24px;
+    margin-block: 0;
   }
   .prose :global(img) {
     margin: 30px auto;
@@ -198,17 +236,61 @@ import Lightbox from './Lightbox.astro';
     transform: translateY(-2px) rotate(-8deg);
   }
   .prose :global(:not(pre) > code) {
-    background: var(--soft);
-    border-radius: var(--radius-inline);
-    padding: 0.1em 0.3em;
+    background: color-mix(in srgb, #ffec9a 40%, var(--surface));
+    color: var(--accent);
+    border-radius: var(--radius-small);
+    padding: 0.08em 0.34em;
+    text-shadow: none;
+  }
+  .prose :global(hr) {
+    position: relative;
+    display: block;
+    height: 1px;
+    margin: 42px 0;
+    border: 0;
+    background: linear-gradient(90deg, transparent, var(--line) 18%, var(--line) 82%, transparent);
+    overflow: visible;
+  }
+  .prose :global(hr)::before {
+    content: '···';
+    position: absolute;
+    inset-inline-start: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    padding: 0 0.75em 0 1.15em;
+    background: var(--surface);
+    color: var(--coral);
+    font: 600 max(1.125rem, 18px)/1 var(--sans);
+    letter-spacing: 0.4em;
   }
   .prose :global(table) {
     display: block;
+    min-width: 100%;
     overflow: auto;
-    border-collapse: collapse;
+    border: 1px solid var(--line);
+    border-collapse: separate;
+    border-spacing: 0;
+    border-radius: var(--radius-small);
   }
   .prose :global(:is(th, td)) {
-    border: 1px solid var(--line);
-    padding: 6px 14px;
+    border-inline-end: 1px solid var(--line);
+    border-block-end: 1px solid var(--line);
+    padding: 8px 14px;
+    text-align: start;
+    vertical-align: top;
+  }
+  .prose :global(th) {
+    background: color-mix(in srgb, var(--soft) 72%, var(--surface));
+    color: var(--title);
+    font-weight: 620;
+  }
+  .prose :global(tr:nth-child(even) td) {
+    background: color-mix(in srgb, var(--soft) 34%, transparent);
+  }
+  .prose :global(tr > :last-child) {
+    border-inline-end: 0;
+  }
+  .prose :global(tbody tr:last-child > *) {
+    border-block-end: 0;
   }
 </style>

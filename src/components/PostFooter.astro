@@ -2,6 +2,8 @@
 import { type Post, labelUrl, postUrl, postTransitionName } from '@/lib/posts';
 import PostImage from './PostImage.astro';
 import Icon from './Icon.astro';
+import CopyLink from './CopyLink.astro';
+import { features } from '@/config/features';
 interface Props {
   post: Post;
   newer?: Post;
@@ -10,112 +12,60 @@ interface Props {
 const { post, newer, older } = Astro.props;
 ---
 
-<div class="actions" data-reveal="actions">
-  {post.tags.length > 0 && (
-    <p class="tags">
-      {post.tags.map((tag) => (
-        <a class="lift" href={labelUrl('tag', tag)}>
-          #{tag}
-        </a>
-      ))}
-    </p>
-  )}
-  <div data-requires-js>
-    <button class="lift" id="share">
-      <Icon name="share-alt" /> <span aria-live="polite">复制链接</span>
-    </button>
-    <button class="lift" id="like" aria-pressed="false" aria-label="喜欢这篇文章">
-      <Icon name="heart" /> <span>0</span>
-    </button>
+{((features.article.tags && features.pages.tags && post.tags.length > 0) ||
+  features.article.share) && (
+  <div class="actions" data-reveal="actions">
+    {features.article.tags && features.pages.tags && post.tags.length > 0 && (
+      <p class="tags">
+        {post.tags.map((tag) => (
+          <a class="lift" href={labelUrl('tag', tag)}>
+            #{tag}
+          </a>
+        ))}
+      </p>
+    )}
+    {features.article.share && <CopyLink />}
   </div>
-</div>
-<nav data-reveal="card" aria-label="相邻文章">
-  {[older, newer].map(
-    (entry, index) =>
-      entry && (
-        <a
-          href={postUrl(entry)}
-          class:list={{ newer: index === 1 }}
-          data-post={entry.format !== 'status' ? postUrl(entry) : undefined}
-        >
-          <span
-            class="photo"
-            style={`--view-transition-name:${postTransitionName(entry.id, 'cover')}`}
-          >
-            <PostImage
-              src={entry.cover}
-              alt=""
-              width={1120}
-              height={520}
-              sizes={
-                older && newer ? '(max-width:620px) 92vw, 380px' : '(max-width:850px) 92vw, 780px'
-              }
-            />
-          </span>
-          <small>
-            <Icon name={index ? 'long-arrow-right' : 'long-arrow-left'} />
-            {index ? '下一篇' : '上一篇'}
-          </small>
-          <strong
-            class="title"
-            style={`--view-transition-name:${postTransitionName(entry.id, 'title')}`}
-          >
-            {entry.title}
-          </strong>
-        </a>
-      ),
-  )}
-</nav>
-{post.comments.length > 0 ? (
-  <details id="comments">
-    <summary>
-      <Icon name="comment-o" /> {post.comments.length} 条评论
-      <svg
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.6"
-        aria-hidden="true"
-      >
-        <path d="m3 7 7 7 7-7" />
-      </svg>
-    </summary>
-    <ul>
-      {post.comments.map((comment) => (
-        <li>{comment}</li>
-      ))}
-    </ul>
-  </details>
-) : (
-  <p id="comments">
-    <Icon name="comment-o" /> 暂无评论
-  </p>
 )}
-<script>
-  import { bindCopy } from '@/lib/clipboard';
-
-  const like = document.querySelector<HTMLButtonElement>('#like')!;
-  like.addEventListener('click', () => {
-    const liked = like.getAttribute('aria-pressed') === 'true';
-    like.setAttribute('aria-pressed', String(!liked));
-    like.querySelector('span')!.textContent = liked ? '0' : '1';
-  });
-  bindCopy(
-    document.querySelector<HTMLButtonElement>('#share')!,
-    () => location.origin + location.pathname,
-    '请复制地址栏链接',
-  );
-  const comments = document.querySelector<HTMLDetailsElement>('details#comments');
-  if (comments) {
-    const showComments = () => {
-      if (location.hash === '#comments') comments.open = true;
-    };
-    showComments();
-    window.addEventListener('hashchange', showComments);
-  }
-</script>
+{features.article.adjacentPosts && (
+  <nav data-reveal="card" aria-label="相邻文章">
+    {[older, newer].map(
+      (entry, index) =>
+        entry && (
+          <a
+            href={postUrl(entry)}
+            class:list={{ newer: index === 1 }}
+            data-post={entry.format !== 'status' ? postUrl(entry) : undefined}
+          >
+            <span
+              class="photo"
+              style={`--view-transition-name:${postTransitionName(entry.id, 'cover')}`}
+            >
+              <PostImage
+                src={entry.cover}
+                alt=""
+                width={1120}
+                height={520}
+                sizes={
+                  older && newer ? '(max-width:620px) 92vw, 380px' : '(max-width:850px) 92vw, 780px'
+                }
+              />
+            </span>
+            <small>
+              <Icon name={index ? 'long-arrow-right' : 'long-arrow-left'} />
+              {index ? '下一篇' : '上一篇'}
+            </small>
+            <strong
+              class="title"
+              style={`--view-transition-name:${postTransitionName(entry.id, 'title')}`}
+            >
+              {entry.title}
+            </strong>
+          </a>
+        ),
+    )}
+  </nav>
+)}
 <style>
   .actions,
   .tags,
@@ -162,19 +112,12 @@ const { post, newer, older } = Astro.props;
   button {
     scroll-margin-block: 12px;
     gap: 8px;
+    min-width: 44px;
+    min-height: 44px;
   }
-  /* Keep the row stable for the eight-character manual copy hint. */
   #share {
     width: calc(9.25em + 8px);
     justify-content: flex-end;
-  }
-  #like {
-    flex: none;
-    color: var(--body);
-    font-size: max(1rem, 16px);
-  }
-  #like[aria-pressed='true'] {
-    color: var(--accent);
   }
   nav {
     display: flex;
@@ -245,87 +188,6 @@ const { post, newer, older } = Astro.props;
   }
   .newer:is(:hover, :focus-visible) :global(i) {
     transform: translateX(8px);
-  }
-  button {
-    min-width: 44px;
-    min-height: 44px;
-  }
-  #like :global(i) {
-    display: inline-block;
-  }
-  #like[aria-pressed='true'] :global(i) {
-    animation: like-pop 490ms both;
-  }
-  @keyframes like-pop {
-    from {
-      transform: scale(0.84) rotate(-14deg);
-      animation-timing-function: var(--ease-glide);
-    }
-    34% {
-      transform: translateY(-7px) scale(1.78) rotate(10deg);
-      animation-timing-function: var(--ease-spring);
-    }
-    100% {
-      transform: none;
-    }
-  }
-
-  #comments {
-    border-block: 1px solid var(--line);
-    color: var(--muted);
-    font-size: max(1rem, 16px);
-  }
-  summary,
-  p#comments {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    min-height: 62px;
-    list-style: none;
-  }
-  summary {
-    font-weight: 550;
-    color: var(--title);
-  }
-  summary::-webkit-details-marker {
-    display: none;
-  }
-  summary:is(:hover, :focus-visible),
-  details[open] summary {
-    color: var(--secondary);
-  }
-  summary svg {
-    margin-left: auto;
-    transition: transform var(--motion-dialog) var(--ease-arrive);
-  }
-  details[open] summary svg {
-    transform: rotate(180deg);
-  }
-  ul {
-    color: var(--prose-color);
-    font-size: var(--prose-size);
-    font-weight: var(--prose-weight);
-    line-height: 1.85;
-    list-style: none;
-    padding: 0;
-    margin: 0 0 22px;
-  }
-  li {
-    overflow-wrap: anywhere;
-    padding: 12px 0;
-  }
-  li + li {
-    border-top: 1px dashed var(--line);
-    padding-top: 18px;
-  }
-  details[open] ul {
-    animation: comments-arrive var(--motion-dialog) var(--ease-arrive) backwards;
-  }
-  @keyframes comments-arrive {
-    from {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
   }
   @media (max-width: 620px) {
     nav {

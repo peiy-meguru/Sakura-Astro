@@ -4,6 +4,7 @@ import Site from '@/layouts/Site.astro';
 import Results from '@/components/Results.astro';
 import SectionHeading from '@/components/SectionHeading.astro';
 import { searchDocuments } from '@/lib/posts';
+import { features } from '@/config/features';
 const documents = await searchDocuments();
 const searchTextByPost = new Map<string, string>(
   documents.map(({ post, text }) => [post.id, text]),
@@ -19,8 +20,8 @@ const searchTextByPost = new Map<string, string>(
     </form>
     <div class="matches" hidden>
       <span role="status"></span>
-      <a href="/search/">
-        全部文章 <LinkArrow size={18} />
+      <a href={features.pages.archive ? '/archive/' : '/'}>
+        浏览文章 <LinkArrow size={18} />
       </a>
     </div>
     <noscript>请启用 JavaScript 筛选下方文章，或使用浏览器的页面查找。</noscript>
@@ -29,7 +30,7 @@ const searchTextByPost = new Map<string, string>(
       searchText={(post) => searchTextByPost.get(post.id) ?? ''}
     />
     <p class="empty" hidden>
-      没有找到匹配的文章。<a href="/archive/">浏览归档</a>
+      没有找到匹配的文章。<a href={features.pages.archive ? '/archive/' : '/'}>浏览文章</a>
     </p>
   </div>
   <script>

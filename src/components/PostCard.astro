@@ -2,11 +2,12 @@
 import Icon from './Icon.astro';
 import PostImage from './PostImage.astro';
 import { formatPostDate, type Post, postUrl, labelUrl, postTransitionName } from '@/lib/posts';
+import { features } from '@/config/features';
 interface Props {
   post: Post;
 }
 const { post } = Astro.props;
-const { cover, alt, title, date, description, comments, category, format } = post;
+const { cover, alt, title, date, description, category, format } = post;
 const url = postUrl(post);
 ---
 
@@ -18,9 +19,11 @@ const url = postUrl(post);
   </a>
   <div class="copy">
     <div class="meta">
-      <a href={labelUrl('category', category)}>
-        <Icon name="folder-open-o" /> {category}
-      </a>
+      {features.pages.categories && (
+        <a href={labelUrl('category', category)}>
+          <Icon name="folder-open-o" /> {category}
+        </a>
+      )}
       <time datetime={date}>
         <Icon name="clock-o" /> {formatPostDate(date)}
       </time>
@@ -44,14 +47,15 @@ const url = postUrl(post);
           <path d="M1 8h29m-7-7 7 7-7 7" />
         </svg>
       </a>
-      {comments.length > 0 ? (
-        <a class="comments" href={`${url}#comments`}>
-          <Icon name="comment-o" /> {comments.length} 条评论
+      {features.likes.enabled && (
+        <a class="comments" href={`${url}#likes`}>
+          <Icon name="heart" /> 喜欢
         </a>
-      ) : (
-        <span class="comments">
-          <Icon name="comment-o" /> 0 条评论
-        </span>
+      )}
+      {features.comments.enabled && (
+        <a class="comments" href={`${url}#comments`}>
+          <Icon name="comment-o" /> 参与讨论
+        </a>
       )}
     </div>
   </div>

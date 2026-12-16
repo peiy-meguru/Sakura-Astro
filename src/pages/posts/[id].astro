@@ -5,8 +5,11 @@ import Site from '@/layouts/Site.astro';
 import Prose from '@/components/Prose.astro';
 import Banner from '@/components/Banner.astro';
 import PostFooter from '@/components/PostFooter.astro';
+import Comments from '@/components/Comments.astro';
+import ArticleLikes from '@/components/ArticleLikes.astro';
 import ArticleContents from '@/components/ArticleContents.astro';
 import ReadingProgress from '@/components/ReadingProgress.astro';
+import { features } from '@/config/features';
 
 export const getStaticPaths = (async () => {
   const posts = await published();
@@ -22,7 +25,7 @@ if (!body) throw new Error(`Published post body not found: ${post.id}`);
 const Content = 'Content' in body ? body.Content : null;
 const html = 'html' in body ? body.html : undefined;
 const { title, date, category, format, cover } = post;
-const hasContents = body.headings.length > 1;
+const hasContents = features.article.tableOfContents && body.headings.length > 1;
 ---
 
 <Site title={title} description={post.description}>
@@ -60,13 +63,17 @@ const hasContents = body.headings.length > 1;
     </Banner>
   )}
   <article class:list={['wrap', { 'page status': format === 'status' }]} data-reading>
-    {format !== 'status' && <ReadingProgress />}
+    {format !== 'status' && features.article.readingProgress && <ReadingProgress />}
     <header>
       {format === 'status' && <h1 class="page-title">{title}</h1>}
       {format === 'status' && (
         <>
           <time datetime={date}>{formatPostDate(date)}</time> ·{' '}
-          <a href={labelUrl('category', category)}>{category}</a>
+          {features.pages.categories ? (
+            <a href={labelUrl('category', category)}>{category}</a>
+          ) : (
+            <span>{category}</span>
+          )}
         </>
       )}
     </header>
@@ -75,6 +82,8 @@ const hasContents = body.headings.length > 1;
   </article>
   <div class="wrap">
     <PostFooter {...Astro.props} />
+    {features.likes.enabled && <ArticleLikes postId={post.id} />}
+    {features.comments.enabled && <Comments postId={post.id} />}
   </div>
 </Site>
 <style>

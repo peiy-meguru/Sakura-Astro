@@ -1,28 +1,69 @@
 ---
 import SectionHeading from '@/components/SectionHeading.astro';
-import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
-import { getCollection, render } from 'astro:content';
+import type { GetStaticPaths } from 'astro';
+import { getCollection, render, type CollectionEntry } from 'astro:content';
 import Site from '@/layouts/Site.astro';
+import RemoteFeed from '@/components/RemoteFeed.astro';
 import Prose from '@/components/Prose.astro';
+import { features, pageModuleNames, type PageModuleName } from '@/config/features';
+import Archive from '@/components/modules/Archive.astro';
+import Timeline from '@/components/modules/Timeline.astro';
+import Bangumi from '@/components/modules/Bangumi.astro';
+import Gallery from '@/components/modules/Gallery.astro';
+import Links from '@/components/modules/Links.astro';
+import Search from '@/components/modules/Search.astro';
+
+const modulePages = {
+  archive: Archive,
+  timeline: Timeline,
+  bangumi: Bangumi,
+  gallery: Gallery,
+  links: Links,
+  search: Search,
+} satisfies Record<PageModuleName, typeof Archive>;
 
 export const getStaticPaths = (async () => {
+  const enabledModules = pageModuleNames.filter((name) => features.pages[name]);
   const pages = await getCollection('pages');
-  return pages.map((page) => ({ params: { page: page.id }, props: { page } }));
+  const moduleSlugs = new Set<string>(enabledModules);
+  const contentPages = pages
+    .filter((page) => page.id !== 'about' || features.pages.about)
+    .filter((page) => page.id !== 'guestbook' || features.pages.guestbook)
+    .filter((page) => !moduleSlugs.has(page.id))
+    .map((page) => ({ params: { page: page.id }, props: { page } }));
+  const moduleRoutes = enabledModules.map((module) => ({
+    params: { page: module },
+    props: { module },
+  }));
+  return [...moduleRoutes, ...contentPages];
 }) satisfies GetStaticPaths;
 
-type Props = InferGetStaticPropsType<typeof getStaticPaths>;
-const { page } = Astro.props;
-const { Content } = await render(page);
+type Props = {
+  page?: CollectionEntry<'pages'>;
+  module?: PageModuleName;
+};
+const { page, module } = Astro.props as Props;
+const ModulePage = module ? modulePages[module] : undefined;
+const renderedPage = page ? await render(page) : undefined;
+const Content = renderedPage?.Content;
 ---
 
-<Site title={page.data.title} description={page.data.description}>
-  <article class="wrap page">
-    <SectionHeading title={page.data.title} />
-    <Prose>
-      <Content />
-    </Prose>
-  </article>
-</Site>
+{ModulePage ? (
+  <ModulePage />
+) : (
+  page &&
+  Content && (
+    <Site title={page.data.title} description={page.data.description}>
+      <article class="wrap page">
+        <SectionHeading title={page.data.title} />
+        <Prose>
+          <Content />
+        </Prose>
+        {features.pages.remoteFeeds && page.data.feed && <RemoteFeed endpoint={page.data.feed} />}
+      </article>
+    </Site>
+  )
+)}
 <style>
   .page {
     padding-bottom: 24px;

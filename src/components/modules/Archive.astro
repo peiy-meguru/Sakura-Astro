@@ -4,6 +4,7 @@ import { published, postUrl, postTransitionName, groups, labelUrl } from '@/lib/
 import Site from '@/layouts/Site.astro';
 import PostThumbnail from '@/components/PostThumbnail.astro';
 import Icon from '@/components/Icon.astro';
+import { features } from '@/config/features';
 const posts = await published();
 const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
 ---
@@ -11,16 +12,20 @@ const months = Map.groupBy(posts, (post) => post.date.slice(0, 7));
 <Site title="文章归档">
   <section class="wrap page">
     <SectionHeading title="文章归档" />
-    <nav data-reveal="filters" aria-label="分类与标签">
-      {[...groups(posts, 'category')].map(([label, entries]) => (
-        <a href={labelUrl('category', label)}>
-          <Icon name="folder-open-o" /> {label} ({entries.length})
-        </a>
-      ))}
-      {[...groups(posts, 'tag').keys()].map((label) => (
-        <a href={labelUrl('tag', label)}>#{label}</a>
-      ))}
-    </nav>
+    {(features.pages.categories || features.pages.tags) && (
+      <nav data-reveal="filters" aria-label="分类与标签">
+        {features.pages.categories &&
+          [...groups(posts, 'category')].map(([label, entries]) => (
+            <a href={labelUrl('category', label)}>
+              <Icon name="folder-open-o" /> {label} ({entries.length})
+            </a>
+          ))}
+        {features.pages.tags &&
+          [...groups(posts, 'tag').keys()].map((label) => (
+            <a href={labelUrl('tag', label)}>#{label}</a>
+          ))}
+      </nav>
+    )}
     <button data-requires-js id="toggle" aria-expanded="true">
       收起全部
     </button>

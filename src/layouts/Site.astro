@@ -12,6 +12,7 @@ import favicon from '@/assets/blossom.svg';
 import Header from '@/components/Header.astro';
 import Tools from '@/components/Tools.astro';
 import { site } from '@/site';
+import { features } from '@/config/features';
 interface Props {
   title?: string;
   description?: string;
@@ -22,12 +23,25 @@ const { title, description = site.description, home = false, standalone = false 
 ---
 
 <!doctype html>
-<html lang="zh-CN">
+<html
+  lang="zh-CN"
+  data-font-preference={features.appearance.fontSwitcher}
+  data-paper-preference={features.appearance.paperSwitcher}
+>
   <head>
     <meta charset="utf-8" />
     <style is:inline>
       @view-transition {
         navigation: auto;
+      }
+      /* Keep this newer pseudo-element intact until the CSS minifier supports it. */
+      @supports (view-transition-group: contain) and
+        selector(::view-transition-group-children(photo)) {
+        ::view-transition-group-children(*.post-cover) {
+          overflow: clip;
+          animation-duration: var(--motion-photo);
+          animation-timing-function: var(--ease-photo);
+        }
       }
     </style>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -41,6 +55,8 @@ const { title, description = site.description, home = false, standalone = false 
       // 在首次绘制前恢复阅读偏好。禁用存储时使用默认样式。
       try {
         for (const key of ['font', 'paper']) {
+          const preference = key === 'font' ? 'fontPreference' : 'paperPreference';
+          if (document.documentElement.dataset[preference] !== 'true') continue;
           const value = localStorage.getItem('reading.' + key);
           if (value) document.documentElement.dataset[key] = value;
         }
@@ -120,6 +136,8 @@ const { title, description = site.description, home = false, standalone = false 
             !item.closest('details:not([open])'),
         );
         if (!match) return;
+        // Settle the source card before its cover and title enter the shared transition.
+        match.closest('[data-reveal]')?.setAttribute('data-restored', '');
         match.setAttribute('data-sharing', '');
         transition.finished.then(() => match.removeAttribute('data-sharing'));
       }
@@ -128,7 +146,16 @@ const { title, description = site.description, home = false, standalone = false 
       });
       window.addEventListener('pagereveal', (event) => {
         const activation = Reflect.get(window, 'navigation')?.activation;
-        if (isBack(activation)) event.viewTransition?.types?.add('back');
+        const types = event.viewTransition?.types;
+        types?.add('entering');
+        if (isBack(activation)) types?.add('back');
+        if (
+          types &&
+          [activation?.from, activation?.entry].some(
+            (entry) => entry?.url && new URL(entry.url).pathname.startsWith('/posts/'),
+          )
+        )
+          types.add('post');
         pairPost(event.viewTransition, activation);
         const target = document.querySelector('[data-sharing]');
         if (target) {
@@ -144,10 +171,10 @@ const { title, description = site.description, home = false, standalone = false 
         <a class="skip" href="#main">
           跳到正文
         </a>
-        <Header home={home} />
+        {features.site.header && <Header home={home} />}
       </Fragment>
     )}
-    <main id="main" class:list={{ inset: !home && !standalone }}>
+    <main id="main" class:list={{ inset: !home && !standalone && features.site.header }}>
       <slot />
     </main>
     <script>
@@ -157,18 +184,22 @@ const { title, description = site.description, home = false, standalone = false 
     </script>
     {!standalone && (
       <Fragment>
-        <footer>
-          <p>
-            ©{' '}
-            {site.nameParts.map(({ lang, text }) => (
-              <span lang={lang}>{text}</span>
-            ))}
-          </p>
-          <p class="credits" lang="en">
-            <a href="/about/">Sakura</a> · Astro
-          </p>
-        </footer>
-        <Tools />
+        {features.site.footer && (
+          <footer>
+            <p>
+              ©{' '}
+              {site.nameParts.map(({ lang, text }) => (
+                <span lang={lang}>{text}</span>
+              ))}
+            </p>
+            <p class="credits" lang="en">
+              <a href={features.pages.about ? '/about/' : '/'}>Sakura</a> · Astro
+            </p>
+          </footer>
+        )}
+        {(features.site.backToTop ||
+          features.appearance.paperSwitcher ||
+          features.appearance.fontSwitcher) && <Tools />}
       </Fragment>
     )}
   </body>

@@ -1,0 +1,148 @@
+---
+import Icon from './Icon.astro';
+import { features } from '@/config/features';
+
+interface Props {
+  postId: string;
+}
+const { postId } = Astro.props;
+const likes = features.likes;
+if (likes.enabled && !likes.endpoint.trim()) {
+  throw new Error(
+    'Article likes are enabled but their API endpoint is empty in src/config/features.ts.',
+  );
+}
+const path = `/posts/${encodeURIComponent(postId)}/`;
+---
+
+{likes.enabled && (
+  <section class="article-likes" id="likes" aria-label="文章喜欢">
+    <button
+      class="like-button"
+      type="button"
+      data-article-like
+      data-endpoint={likes.endpoint}
+      data-path={path}
+      disabled
+    >
+      <Icon name="heart-o" />
+      <span data-like-label>喜欢</span>
+      <span class="like-count" data-like-count aria-label="喜欢数">
+        —
+      </span>
+    </button>
+    <span class="like-status" data-like-status role="status" aria-live="polite"></span>
+  </section>
+)}
+
+<script is:inline type="module">
+  document.querySelectorAll('[data-article-like]').forEach((button) => {
+    const count = button.querySelector('[data-like-count]');
+    const label = button.querySelector('[data-like-label]');
+    const status = button.parentElement?.querySelector('[data-like-status]');
+    const path = button.dataset.path;
+    const endpoint = button.dataset.endpoint;
+    if (!count || !label || !status || !path || !endpoint) return;
+
+    const requestUrl = new URL(endpoint, window.location.origin);
+    requestUrl.searchParams.set('path', path);
+    let liked = false;
+    let busy = false;
+
+    const showState = (data) => {
+      if (!Number.isSafeInteger(data?.count) || data.count < 0 || typeof data.liked !== 'boolean') {
+        throw new Error('Invalid likes API response.');
+      }
+      liked = data.liked;
+      count.textContent = String(data.count);
+      label.textContent = liked ? '已喜欢' : '喜欢';
+      button.setAttribute('aria-pressed', String(liked));
+      button.disabled = false;
+      button.classList.toggle('is-liked', liked);
+    };
+
+    const loadState = async () => {
+      try {
+        const response = await fetch(requestUrl, { headers: { Accept: 'application/json' } });
+        if (!response.ok) throw new Error(`Likes API returned ${response.status}.`);
+        showState(await response.json());
+      } catch {
+        status.textContent = '喜欢功能暂时不可用';
+      }
+    };
+
+    button.addEventListener('click', async () => {
+      if (busy) return;
+      busy = true;
+      button.disabled = true;
+      status.textContent = '';
+      try {
+        const response = await fetch(requestUrl, {
+          method: liked ? 'DELETE' : 'PUT',
+          headers: { Accept: 'application/json' },
+        });
+        if (!response.ok) throw new Error(`Likes API returned ${response.status}.`);
+        showState(await response.json());
+      } catch {
+        status.textContent = '更新失败，请稍后再试';
+        button.disabled = false;
+      } finally {
+        busy = false;
+      }
+    });
+
+    loadState();
+  });
+</script>
+
+<style>
+  .article-likes {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    padding-block: 22px;
+    color: var(--muted);
+  }
+  .like-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    min-width: 44px;
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-small);
+    color: var(--title);
+    background: var(--surface);
+    font: inherit;
+    font-size: max(1rem, 16px);
+    cursor: pointer;
+    transition:
+      color var(--motion-fast) var(--ease-standard),
+      border-color var(--motion-fast) var(--ease-standard),
+      transform var(--motion-fast) var(--ease-spring);
+  }
+  .like-button:hover:not(:disabled) {
+    transform: translateY(-2px);
+    border-color: var(--secondary);
+  }
+  .like-button:disabled {
+    cursor: wait;
+    opacity: 0.72;
+  }
+  .like-button.is-liked {
+    color: var(--secondary);
+    border-color: color-mix(in srgb, var(--secondary) 45%, var(--line));
+  }
+  .like-button :global(svg) {
+    font-size: 17px;
+  }
+  .like-count {
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .like-status {
+    font-size: max(1rem, 16px);
+  }
+</style>

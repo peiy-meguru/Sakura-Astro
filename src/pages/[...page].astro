@@ -6,8 +6,9 @@ import Hero from '@/components/Hero.astro';
 import Featured from '@/components/Featured.astro';
 import Icon from '@/components/Icon.astro';
 import PostCard from '@/components/PostCard.astro';
-import { site } from '@/site';
+import { site, featured } from '@/site';
 import { published } from '@/lib/posts';
+import { features } from '@/config/features';
 
 export const getStaticPaths = (async ({ paginate }) =>
   paginate(await published(), { pageSize: site.pageSize })) satisfies GetStaticPaths;
@@ -15,10 +16,12 @@ export const getStaticPaths = (async ({ paginate }) =>
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { page } = Astro.props;
 const first = page.currentPage === 1;
+const hero = first && features.home.hero;
+const showFeatured = first && features.home.featured && featured.length > 0;
 ---
 
-<Site home={first} title={first ? undefined : `第 ${page.currentPage} 页`}>
-  {first && <Hero />}
+<Site home={hero} title={first ? undefined : `第 ${page.currentPage} 页`}>
+  {hero && <Hero latestPost={page.data[0]} />}
   <div class="discovery-surface">
     <div id="discovery" class="wrap">
       {first && site.notice && (
@@ -26,14 +29,14 @@ const first = page.currentPage === 1;
           <Icon name="bullhorn" /> {site.notice}
         </aside>
       )}
-      {first && (
+      {showFeatured && (
         <section>
-          <SectionHeading as="h2" icon="anchor" title="收藏的片刻" />
+          <SectionHeading as={hero ? 'h2' : 'h1'} icon="anchor" title="收藏的片刻" />
           <Featured />
         </section>
       )}
       <SectionHeading
-        as={first ? 'h2' : 'h1'}
+        as={hero || showFeatured ? 'h2' : 'h1'}
         icon={first ? 'envira' : undefined}
         title={first ? '最近手记' : `第 ${page.currentPage} 页`}
       />
@@ -93,7 +96,7 @@ const first = page.currentPage === 1;
     width: min(86%, 1100px);
     padding-top: clamp(40px, 5.7svh, 76px);
   }
-  .discovery-surface:has(section) #discovery {
+  :global(body:has(.mast.home)) .discovery-surface:has(section) #discovery {
     padding-top: calc(var(--bar) + clamp(22px, 3svh, 46px));
     scroll-margin-top: calc(-1 * var(--bar));
   }

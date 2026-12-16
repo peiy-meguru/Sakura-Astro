@@ -4,6 +4,7 @@ import SectionHeading from '@/components/SectionHeading.astro';
 import Site from '@/layouts/Site.astro';
 import { formatPostDate, published, postUrl, postTransitionName } from '@/lib/posts';
 import PostThumbnail from '@/components/PostThumbnail.astro';
+import { features } from '@/config/features';
 const posts = await published();
 ---
 
@@ -36,10 +37,12 @@ const posts = await published();
         </li>
       ))}
     </ol>
-    <a class="end" href="/archive/">
-      文章归档
-      <LinkArrow />
-    </a>
+    {features.pages.archive && (
+      <a class="end" href="/archive/">
+        文章归档
+        <LinkArrow />
+      </a>
+    )}
   </div>
 </Site>
 <style>

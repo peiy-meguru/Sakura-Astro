@@ -17,7 +17,6 @@ export interface Post {
   thumbnailZoom?: number;
   alt: string;
   format: PostFormat;
-  comments: string[];
 }
 
 export interface SearchDocument {

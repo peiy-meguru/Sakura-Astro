@@ -1,3 +1,4 @@
+import { features } from '@/config/features';
 import sakura from '@/assets/sakura.webp';
 import comet from '@/assets/comet.webp';
 import harbor from '@/assets/harbor.webp';
@@ -5,8 +6,8 @@ import shore from '@/assets/spring/shore.svg';
 import dusk from '@/assets/dusk.webp';
 
 export const landscapes = [
-  { image: harbor, title: '海风穿过小镇', daylight: true },
-  { image: sakura, title: '春夜的秋千', petals: true },
+  { image: harbor, title: '海风穿过小镇', daylight: true, portraitPosition: '76% center' },
+  { image: sakura, title: '春夜的秋千', petals: true, portraitPosition: '26% center' },
   { image: comet, title: '流星划过山间' },
   { image: dusk, title: '日暮时分' },
 ];
@@ -56,36 +57,65 @@ export const socialLinks = [
     daylight: '#b23245',
   },
 ];
+
 export const menu = [
   { label: '首页', icon: 'home', url: '/' },
-  { label: '归档', icon: 'archive', url: '/archive/' },
-  { label: '时光轴', icon: 'clock-o', url: '/timeline/' },
-  { label: '追番', icon: 'television', url: '/bangumi/' },
-  { label: '友人帐', icon: 'link', url: '/links/' },
-  { label: '关于', icon: 'leaf', url: '/about/' },
+  ...(features.pages.archive ? [{ label: '归档', icon: 'archive', url: '/archive/' }] : []),
+  ...(features.pages.timeline ? [{ label: '时光轴', icon: 'clock-o', url: '/timeline/' }] : []),
+  ...(features.pages.bangumi ? [{ label: '追番', icon: 'television', url: '/bangumi/' }] : []),
+  ...(features.pages.links ? [{ label: '友链', icon: 'link', url: '/links/' }] : []),
+  ...(features.pages.about
+    ? [{ label: '关于', icon: 'leaf', url: '/about/' }]
+    : [
+        ...(features.pages.gallery
+          ? [{ label: '风景集', icon: 'picture-o', url: '/gallery/' }]
+          : []),
+        ...(features.pages.guestbook
+          ? [{ label: '留言板', icon: 'comments-o', url: '/guestbook/' }]
+          : []),
+      ]),
 ];
 export function linkRel(href: string, page: URL) {
   return new URL(href, page).origin !== page.origin ? 'external' : undefined;
 }
 export const featured = [
-  { label: '风景集', url: '/gallery/', cover: shore },
-  { label: '时光轴', url: '/timeline/', cover: comet },
-  { label: '友人帐', url: '/links/', cover: dusk },
+  ...(features.pages.gallery ? [{ label: '风景集', url: '/gallery/', cover: shore }] : []),
+  ...(features.pages.timeline ? [{ label: '时光轴', url: '/timeline/', cover: comet }] : []),
+  ...(features.pages.links ? [{ label: '友链', url: '/links/', cover: dusk }] : []),
 ];
-// 示例友链均指向站内栏目。
 export const friends = [
   {
-    name: '画室',
+    name: '原项目与作者',
     entries: [
-      { title: '海风放映室', image: harbor, note: '收藏蓝色的午后。', url: '/gallery/' },
-      { title: '星屑手记', image: comet, note: '从草稿到夜空。', url: '/category/创作/' },
+      {
+        title: '樱花庄的白猫',
+        image: sakura,
+        note: 'Sakura 原项目作者的博客与主题介绍。',
+        url: 'https://2heng.xin/theme-sakura/',
+      },
+      {
+        title: 'Sakura 源码',
+        image: shore,
+        note: '原项目公开的主题代码与更新记录。',
+        url: 'https://github.com/mashirozx/Sakura',
+      },
     ],
   },
   {
-    name: '日记',
+    name: '写作与造站',
     entries: [
-      { title: '春日邮局', image: sakura, note: '写给春天的信。', url: '/guestbook/' },
-      { title: '暮色车站', image: dusk, note: '在下一站下车。', url: '/category/旅行/' },
+      {
+        title: 'Astro',
+        image: comet,
+        note: '构建本站所用的内容优先型 Web 框架。',
+        url: 'https://astro.build/',
+      },
+      {
+        title: 'Bear Blog',
+        image: harbor,
+        note: '面向独立写作者的轻量博客平台。',
+        url: 'https://bearblog.dev/',
+      },
     ],
   },
 ];

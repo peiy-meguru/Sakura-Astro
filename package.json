@@ -13,8 +13,8 @@
     "preview": "astro preview",
     "check": "astro check",
     "verify": "npm run build",
-    "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format": "prettier --write --ignore-unknown .",
+    "format:check": "prettier --check --ignore-unknown ."
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-jp": "^5.3.2",

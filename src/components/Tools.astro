@@ -1,4 +1,6 @@
 ---
+import { features } from '@/config/features';
+
 const papers = [
   ['white', '白纸'],
   ['cream', '米黄'],
@@ -11,21 +13,8 @@ const papers = [
 ];
 ---
 
-<a href="#top" class="back-top lift" aria-label="返回顶部">
-  <svg
-    width="24"
-    height="24"
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke="currentColor"
-    stroke-width="1.5"
-    aria-hidden="true"
-  >
-    <path d="M5 11l7-7 7 7M12 4v16" />
-  </svg>
-</a>
-<details id="tools" data-requires-js>
-  <summary aria-label="切换主题">
+{features.site.backToTop && (
+  <a href="#top" class="back-top lift" aria-label="返回顶部">
     <svg
       width="24"
       height="24"
@@ -35,53 +24,83 @@ const papers = [
       stroke-width="1.5"
       aria-hidden="true"
     >
-      <circle cx="12" cy="12" r="9" />
-      <path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z" />
+      <path d="M5 11l7-7 7 7M12 4v16" />
     </svg>
-    <span>切换主题</span>
-  </summary>
-  <div class="options">
-    <div class="palette">
-      {papers.map(([value, label]) => (
-        <button aria-label={label} title={label} class="paper-swatch" data-paper={value} />
-      ))}
+  </a>
+)}
+{(features.appearance.paperSwitcher || features.appearance.fontSwitcher) && (
+  <details id="tools" data-requires-js>
+    <summary aria-label="阅读外观">
+      <svg
+        width="24"
+        height="24"
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.5"
+        aria-hidden="true"
+      >
+        <circle cx="12" cy="12" r="9" />
+        <path fill="currentColor" stroke="none" d="M12 3a9 9 0 0 0 0 18Z" />
+      </svg>
+      <span>阅读外观</span>
+    </summary>
+    <div class="options">
+      {features.appearance.paperSwitcher && (
+        <div class="palette">
+          {papers.map(([value, label]) => (
+            <button aria-label={label} title={label} class="paper-swatch" data-paper={value} />
+          ))}
+        </div>
+      )}
+      {features.appearance.fontSwitcher && (
+        <div class="fonts">
+          <button data-font="serif">Serif</button>
+          <button data-font="sans">Sans Serif</button>
+        </div>
+      )}
     </div>
-    <div class="fonts">
-      <button data-font="serif">Serif</button>
-      <button data-font="sans">Sans Serif</button>
-    </div>
-  </div>
-</details>
+  </details>
+)}
 <script>
-  const panel = document.querySelector<HTMLDetailsElement>('#tools')!;
-  const backTop = document.querySelector<HTMLAnchorElement>('.back-top')!;
-  const home = document.querySelector('.mast.home');
+  const panel = document.querySelector<HTMLDetailsElement>('#tools');
+  const backTop = document.querySelector<HTMLAnchorElement>('.back-top');
+  const home = document.querySelector('.hero');
   function scrollState() {
-    backTop.toggleAttribute('data-shown', scrollY > 500);
-    panel.toggleAttribute('data-floating', scrollY > 75 || !home);
+    backTop?.toggleAttribute('data-shown', scrollY > 500);
+    panel?.toggleAttribute('data-floating', scrollY > 75 || !home);
   }
   scrollState();
   window.addEventListener('scroll', scrollState, { passive: true });
-  document.addEventListener('click', (e) => {
-    if (!panel.contains(e.target as Node)) panel.open = false;
-  });
-  panel.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
-      panel.open = false;
-      panel.querySelector('summary')?.focus();
-    }
-  });
+  if (panel) {
+    document.addEventListener('click', (event) => {
+      if (!panel.contains(event.target as Node)) panel.open = false;
+    });
+    panel.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape') {
+        panel.open = false;
+        panel.querySelector('summary')?.focus();
+      }
+    });
+  }
   const mobile = matchMedia('(max-width:860px)');
-  const menu = document.querySelector('.mast .menu')!;
+  const menu = document.querySelector<HTMLElement>('.mast .menu');
   function placeTools() {
+    if (!panel) return;
     const focus = panel.querySelector<HTMLElement>(':focus');
-    if (mobile.matches) menu.before(panel);
-    else backTop.after(panel);
+    if (mobile.matches && menu) {
+      menu.before(panel);
+      panel.dataset.mobileMenu = '';
+    } else {
+      delete panel.dataset.mobileMenu;
+      if (panel.parentElement !== document.body) document.body.append(panel);
+    }
     focus?.focus({ preventScroll: true });
   }
   placeTools();
   mobile.addEventListener('change', placeTools);
-  for (const key of ['paper', 'font']) {
+  for (const key of ['paper', 'font'] as const) {
+    if (!panel) break;
     const options = panel.querySelectorAll<HTMLButtonElement>(`button[data-${key}]`);
     const root = document.documentElement;
     function reflect() {
@@ -270,13 +289,24 @@ const papers = [
     summary span {
       display: none;
     }
-    details {
+    details[data-mobile-menu] {
       position: relative;
       inset: auto;
       color: inherit;
       width: 44px;
       height: 44px;
       margin-left: auto;
+    }
+    details:not([data-mobile-menu]) .options {
+      inset: auto 0 calc(100% + 10px) auto;
+      max-height: calc(100dvh - var(--controls-bottom) - 68px);
+      transform-origin: bottom right;
+    }
+    details:not([data-mobile-menu]) {
+      background: var(--paper);
+      box-shadow: var(--shadow);
+      width: 44px;
+      height: 44px;
     }
     summary {
       padding: 0;

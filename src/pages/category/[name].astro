@@ -2,8 +2,10 @@
 import type { GetStaticPaths, InferGetStaticPropsType } from 'astro';
 import Listing from '@/layouts/Listing.astro';
 import { listingPaths } from '@/lib/posts';
+import { features } from '@/config/features';
 
-export const getStaticPaths = (() => listingPaths('category')) satisfies GetStaticPaths;
+export const getStaticPaths = (() =>
+  features.pages.categories ? listingPaths('category') : []) satisfies GetStaticPaths;
 
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 const { posts } = Astro.props;

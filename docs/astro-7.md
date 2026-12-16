@@ -49,8 +49,8 @@ Astro 7 升级指南列出了旧版转场内部 API 的移除情况。本站采�
 
 ## 开发与验收
 
-按[安装指南](https://docs.astro.build/en/install-and-setup/)准备受支持的 Node.js，使用 `npm ci` 复现锁文件。按[编辑器指南](https://docs.astro.build/en/editor-setup/)配置官方 Prettier 插件。构建步骤见 [README](../README.md#开发验证)。
+按[安装指南](https://docs.astro.build/en/install-and-setup/)准备受支持的 Node.js，使用 `npm ci` 复现锁文件。按[编辑器指南](https://docs.astro.build/en/editor-setup/)配置官方 Prettier 插件。静态检查和构建命令见 [README](../README.md#开发与格式整理)。
 
-`astro dev` 和 `astro build` 会转译 TypeScript。仓库的 `npm run build` 在构建前显式执行 `astro check`。
+`astro dev` 和 `astro build` 会转译 TypeScript。仓库的 `npm run build` 在构建前显式执行 `astro check`。页面结构和视觉规则见[视觉复核](visual-review.md)，内容与远程数据接入步骤见[功能模块与数据源指南](features-and-data.md)。
 
 本主题的无后台、无播放器、无站外资源请求以及示例内容匿名化属于项目范围。验证以仓库内的示例文章和资源为输入，无需外部站点、凭据或个人资料。

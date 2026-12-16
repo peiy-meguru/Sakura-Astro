@@ -1,0 +1,184 @@
+---
+import Icon from './Icon.astro';
+import { features } from '@/config/features';
+
+interface Props {
+  postId: string;
+}
+const { postId } = Astro.props;
+const { comments } = features;
+const provider = comments.provider;
+
+if (comments.enabled) {
+  const ready =
+    provider === 'giscus'
+      ? Boolean(
+          comments.giscus.repo &&
+          comments.giscus.repoId &&
+          comments.giscus.category &&
+          comments.giscus.categoryId,
+        )
+      : Boolean(comments.utterances.repo);
+  if (!ready) {
+    throw new Error(
+      `The ${provider} widget is enabled but its setup fields are incomplete in src/config/features.ts.`,
+    );
+  }
+}
+
+const path = `/posts/${encodeURIComponent(postId)}/`;
+---
+
+{comments.enabled && (
+  <details class="discussion" id="comments">
+    <summary>
+      <Icon name="comment-o" />
+      <span>打开文章讨论</span>
+      <svg
+        class="chevron"
+        width="20"
+        height="20"
+        viewBox="0 0 20 20"
+        fill="none"
+        stroke="currentColor"
+        stroke-width="1.6"
+        aria-hidden="true"
+      >
+        <path d="m3 7 7 7 7-7" />
+      </svg>
+    </summary>
+    {provider === 'giscus' ? (
+      <div
+        class="widget"
+        data-discussion-widget
+        data-provider="giscus"
+        data-path={path}
+        data-repo={comments.giscus.repo}
+        data-repo-id={comments.giscus.repoId}
+        data-category={comments.giscus.category}
+        data-category-id={comments.giscus.categoryId}
+        data-theme={comments.giscus.theme}
+        data-language={comments.giscus.language}
+      ></div>
+    ) : (
+      <div
+        class="widget"
+        data-discussion-widget
+        data-provider="utterances"
+        data-path={path}
+        data-repo={comments.utterances.repo}
+        data-label={comments.utterances.label}
+        data-theme={comments.utterances.theme}
+      ></div>
+    )}
+    <noscript>文章讨论需要启用 JavaScript。</noscript>
+  </details>
+)}
+
+<script is:inline type="module">
+  document.querySelectorAll('[data-discussion-widget]').forEach((widget) => {
+    const details = widget.closest('details');
+    if (!details) return;
+    let loaded = false;
+    let loading = false;
+
+    const loadWidget = () => {
+      if (loaded || loading) return;
+      loading = true;
+      const script = document.createElement('script');
+      const attributes =
+        widget.dataset.provider === 'giscus'
+          ? {
+              'data-repo': widget.dataset.repo,
+              'data-repo-id': widget.dataset.repoId,
+              'data-category': widget.dataset.category,
+              'data-category-id': widget.dataset.categoryId,
+              'data-mapping': 'pathname',
+              'data-strict': '0',
+              'data-reactions-enabled': '0',
+              'data-emit-metadata': '0',
+              'data-input-position': 'bottom',
+              'data-theme': widget.dataset.theme,
+              'data-lang': widget.dataset.language,
+              'data-loading': 'lazy',
+            }
+          : {
+              repo: widget.dataset.repo,
+              'issue-term': 'pathname',
+              label: widget.dataset.label,
+              theme: widget.dataset.theme,
+            };
+      script.src =
+        widget.dataset.provider === 'giscus'
+          ? 'https://giscus.app/client.js'
+          : 'https://utteranc.es/client.js';
+      script.async = true;
+      script.crossOrigin = 'anonymous';
+      Object.entries(attributes).forEach(([name, value]) => {
+        if (value != null) script.setAttribute(name, value);
+      });
+      script.addEventListener(
+        'load',
+        () => {
+          loaded = true;
+          loading = false;
+        },
+        { once: true },
+      );
+      script.addEventListener(
+        'error',
+        () => {
+          loading = false;
+          script.remove();
+        },
+        { once: true },
+      );
+      widget.append(script);
+    };
+
+    details.addEventListener('toggle', () => {
+      if (details.open) loadWidget();
+    });
+    if (location.hash === '#comments') details.open = true;
+  });
+</script>
+
+<style>
+  .discussion {
+    border-block: 1px solid var(--line);
+    color: var(--muted);
+    font-size: max(1rem, 16px);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    list-style: none;
+    color: var(--title);
+    font-weight: 550;
+    cursor: pointer;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:is(:hover, :focus-visible),
+  details[open] summary {
+    color: var(--secondary);
+  }
+  .chevron {
+    margin-left: auto;
+    transition: transform var(--motion-dialog) var(--ease-arrive);
+  }
+  details[open] .chevron {
+    transform: rotate(180deg);
+  }
+  .widget {
+    min-height: 1px;
+    padding: 4px 0 24px;
+  }
+  noscript {
+    display: block;
+    padding: 0 0 20px;
+  }
+</style>

@@ -1,9 +1,18 @@
 ---
 import { Image } from 'astro:assets';
 import { site, socialLinks } from '@/site';
+import { features } from '@/config/features';
 import Icon from './Icon.astro';
 import Kitten from './Kitten.astro';
 import SpringScene from './SpringScene.astro';
+import { postUrl, type Post } from '@/lib/posts';
+
+interface Props {
+  latestPost?: Post;
+}
+const { latestPost } = Astro.props;
+const heroFeatures = features.home;
+const wallpapers = heroFeatures.wallpaperSwitcher ? site.wallpapers : site.wallpapers.slice(0, 1);
 
 const number = (value: number) => String(value).padStart(2, '0');
 // Each petal has its own starting position, fall time and apparent distance.
@@ -26,15 +35,19 @@ const petals = [
 <section class="hero" aria-labelledby="site-name">
   <div class="stage">
     <div class="art" aria-hidden="true">
-      {site.wallpapers.map(({ image, petals, daylight }, index) => (
+      {wallpapers.map((wallpaper, index) => (
         <div
           class:list={['scene', { active: index === 0 }]}
-          data-light={daylight}
-          data-blossoms={petals}
+          data-light={wallpaper.daylight}
+          data-blossoms={wallpaper.petals}
+          style={{
+            '--portrait-position':
+              'portraitPosition' in wallpaper ? wallpaper.portraitPosition : undefined,
+          }}
         >
-          {image ? (
+          {wallpaper.image ? (
             <Image
-              src={image}
+              src={wallpaper.image}
               alt=""
               priority={index === 0}
               widths={[960, 1440, 1920]}
@@ -65,23 +78,36 @@ const petals = [
         <Kitten />
       </h1>
       <p class="description">{site.description}</p>
-      <div class="motto shortcuts" role="group" aria-label="社交链接">
-        {socialLinks.map(({ icon, label, url, color, daylight }, index) => (
-          <a
-            href={url}
-            target="_blank"
-            rel="external noopener noreferrer"
-            aria-label={label}
-            title={label}
-            style={{ '--tint': color, '--daylight': daylight, '--beat': `${100 + index * 34}ms` }}
-          >
-            <Icon name={icon} />
-          </a>
-        ))}
-      </div>
+      {heroFeatures.latestPostLink && latestPost && (
+        <a
+          class="latest-entry"
+          href={postUrl(latestPost)}
+          aria-label={`阅读最新手记：${latestPost.title}`}
+        >
+          <span class="latest-label">最新更新</span>
+          <strong>{latestPost.title}</strong>
+          <Icon name="long-arrow-right" />
+        </a>
+      )}
+      {heroFeatures.socialLinks && (
+        <div class="motto shortcuts" role="group" aria-label="社交链接">
+          {socialLinks.map(({ icon, label, url, color, daylight }, index) => (
+            <a
+              href={url}
+              target="_blank"
+              rel="external noopener noreferrer"
+              aria-label={label}
+              title={label}
+              style={{ '--tint': color, '--daylight': daylight, '--beat': `${100 + index * 34}ms` }}
+            >
+              <Icon name={icon} />
+            </a>
+          ))}
+        </div>
+      )}
     </div>
     <div class="controls">
-      {site.wallpapers.length > 1 && (
+      {wallpapers.length > 1 && (
         <div class="switcher" data-requires-js>
           <button data-step="-1" aria-label="上一张背景">
             <svg
@@ -96,7 +122,7 @@ const petals = [
             </svg>
           </button>
           <div class="scene-label" aria-live="polite" aria-atomic="true">
-            {site.wallpapers.map(({ title }, index) => (
+            {wallpapers.map(({ title }, index) => (
               <span aria-hidden={index !== 0}>
                 <b>{number(index + 1)}</b>
                 <span>{title}</span>
@@ -386,6 +412,50 @@ const petals = [
     text-wrap: balance;
     letter-spacing: 0.05em;
     animation: introduce var(--motion-reveal) var(--ease-spring) 50ms backwards;
+  }
+  .latest-entry {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 11px;
+    max-width: min(100%, 32rem);
+    min-height: 46px;
+    margin-top: clamp(8px, 1.4svh, 16px);
+    color: inherit;
+    font-size: max(1rem, 16px);
+    line-height: 1.45;
+    text-align: left;
+    text-shadow: var(--scene-shadow);
+    animation: introduce 520ms var(--ease-spring) 90ms backwards;
+  }
+  .latest-label {
+    flex: none;
+    font-size: 0.94em;
+    font-weight: 550;
+  }
+  .latest-entry strong {
+    display: -webkit-box;
+    min-width: 0;
+    overflow: hidden;
+    font-weight: 650;
+    text-overflow: ellipsis;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+  }
+  .latest-entry :global(i) {
+    flex: none;
+    font-size: 0.95em;
+    transition: transform var(--motion-dialog) var(--ease-spring);
+  }
+  .latest-entry:hover :global(i),
+  .latest-entry:focus-visible :global(i) {
+    transform: translateX(5px);
+  }
+  .latest-entry:hover strong,
+  .latest-entry:focus-visible strong {
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
   }
   @keyframes intro-title {
     from {
@@ -724,12 +794,8 @@ const petals = [
     .scene[data-light][data-blossoms]::after {
       background: radial-gradient(ellipse 15rem 12rem at 50% 28%, #f5ffffaf 50%, transparent);
     }
-    .scene[data-blossoms] > img {
-      object-position: 26% center;
-    }
-    /* Keep the harbour wires below the portrait title and shortcuts. */
-    .scene[data-light]:not([data-blossoms]) > img {
-      object-position: 76% center;
+    .scene > img {
+      object-position: var(--portrait-position, center);
     }
     /* Replace the desktop spotlight so the mountains stay visible on tall screens. */
     .scene[data-light]:not([data-blossoms])::after {
@@ -768,6 +834,9 @@ const petals = [
       grid-template-columns: minmax(0, 1fr) auto;
       right: calc(var(--gutter) - 8px);
       container: scenes / inline-size;
+    }
+    .controls:has(.down:only-child) {
+      grid-template-columns: 1fr auto 1fr;
     }
     .switcher {
       min-width: 0;

@@ -18,12 +18,23 @@ const posts = defineCollection({
       thumbnailZoom: z.number().min(1).max(2).optional(),
       alt: text,
       format: z.enum(['post', 'image', 'status']).default('post'),
-      comments: z.array(text).default([]),
       draft: z.boolean().default(false),
     }),
 });
 const pages = defineCollection({
   loader: glob({ base: './src/content/pages', pattern: '*.md', retainBody: false }),
-  schema: z.object({ title: text, description: text }),
+  schema: z.object({
+    title: text,
+    description: text,
+    feed: text
+      .refine((value) => {
+        if (/[\t\n\r]/.test(value)) return false;
+        if (/^\/(?![\\/])/.test(value)) return true;
+        if (!URL.canParse(value)) return false;
+        const url = new URL(value);
+        return url.protocol === 'https:' && !url.username && !url.password;
+      }, 'feed 请使用站内绝对路径或不含账号密码的 HTTPS 地址')
+      .optional(),
+  }),
 });
 export const collections = { posts, pages };

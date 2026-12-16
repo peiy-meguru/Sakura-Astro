@@ -1,0 +1,113 @@
+---
+interface Props {
+  endpoint: string;
+}
+const { endpoint } = Astro.props;
+---
+
+<section data-feed={endpoint} aria-label="动态内容">
+  <ul hidden></ul>
+  <p role="status"></p>
+  <button type="button" class="pill" hidden>
+    重新加载
+  </button>
+  <noscript>启用 JavaScript 后可查看最新动态。</noscript>
+</section>
+<script>
+  function renderItem(item: unknown) {
+    if (
+      !item ||
+      typeof item !== 'object' ||
+      !('title' in item) ||
+      typeof item.title !== 'string' ||
+      !item.title.trim()
+    ) {
+      throw new Error('Missing feed title');
+    }
+    const row = document.createElement('li');
+    const link = document.createElement('a');
+    if ('url' in item && typeof item.url === 'string' && item.url.trim()) {
+      const url = new URL(item.url, location.href);
+      if (
+        (url.protocol === 'https:' ||
+          (url.protocol === 'http:' && url.origin === location.origin)) &&
+        !url.username &&
+        !url.password
+      ) {
+        link.href = url.href;
+        link.rel = 'noreferrer';
+      }
+    }
+    const title = link.hasAttribute('href') ? link : document.createElement('strong');
+    title.textContent = item.title;
+    row.append(title);
+    if ('description' in item && typeof item.description === 'string') {
+      const description = document.createElement('p');
+      description.textContent = item.description;
+      row.append(description);
+    }
+    return row;
+  }
+  for (const feed of document.querySelectorAll<HTMLElement>('[data-feed]')) {
+    const list = feed.querySelector('ul')!;
+    const status = feed.querySelector('p')!;
+    const retry = feed.querySelector('button')!;
+    const load = async () => {
+      retry.hidden = true;
+      status.textContent = '正在读取动态…';
+      try {
+        const response = await fetch(feed.dataset.feed!, {
+          headers: { Accept: 'application/json' },
+          credentials: 'omit',
+          referrerPolicy: 'no-referrer',
+          signal: AbortSignal.timeout(10000),
+        });
+        if (!response.ok) throw new Error('Feed unavailable');
+        const items: unknown = await response.json();
+        if (!Array.isArray(items)) throw new Error('Expected a list');
+        list.replaceChildren(...items.slice(0, 50).map(renderItem));
+        list.hidden = !items.length;
+        status.textContent = items.length ? '' : '还没有动态。';
+      } catch {
+        status.textContent = '暂时无法读取动态。';
+        retry.hidden = false;
+      }
+    };
+    retry.addEventListener('click', load);
+    load();
+  }
+</script>
+<style>
+  section {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    font-size: var(--prose-size);
+  }
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+  ul :global(li) {
+    padding-block: 1em;
+    border-top: 1px solid var(--line);
+  }
+  ul :global(strong),
+  ul :global(a) {
+    color: var(--title);
+    font-weight: 600;
+  }
+  ul :global(a) {
+    text-decoration: underline;
+    text-decoration-color: var(--accent);
+    text-underline-offset: 0.22em;
+  }
+  ul :global(a:hover) {
+    color: var(--secondary);
+  }
+  button {
+    margin-top: 1em;
+  }
+  [hidden] {
+    display: none;
+  }
+</style>

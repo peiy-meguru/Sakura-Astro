@@ -18,7 +18,6 @@ function toPost(entry: AstroPost): Post {
     thumbnailZoom,
     alt,
     format,
-    comments,
   } = entry.data;
   return {
     id: entry.id,
@@ -32,7 +31,6 @@ function toPost(entry: AstroPost): Post {
     thumbnailZoom,
     alt,
     format,
-    comments,
   };
 }
 
